@@ -21,10 +21,19 @@ from app.modules.auth.models import AppUser
 from app.modules.catalog.models import StageDef
 from app.modules.equipment.service import farm_maintenance_all
 from app.modules.farms.models import Farm
+from app.modules.harvest.models import HarvestEntry, HarvestQuality
+from app.modules.labour.models import Worker
 from app.modules.operations.models import Operation, OperationProduct, OperationType, Product
 from app.modules.phenology.models import BlockSeason, StageObservation, StagePrediction
 from app.modules.plans import calc
-from app.modules.plans.models import AssetMaintenance, CropPlan, CropPlanWeek, PlanChange
+from app.modules.plans.models import (
+    AssetMaintenance,
+    CropPlan,
+    CropPlanWeek,
+    PlanChange,
+    Protocol,
+    ProtocolSignoff,
+)
 from app.modules.plans.schemas import (
     AssetDoneIn,
     AssetMaintenanceIn,
@@ -32,6 +41,7 @@ from app.modules.plans.schemas import (
     ChangeOut,
     CropPlanCreateIn,
     CropPlanOut,
+    CropPlanPatch,
     CropPlanWeekActualOut,
     CropPlanWeekOut,
     CropPlanWeekPatch,
@@ -40,6 +50,14 @@ from app.modules.plans.schemas import (
     DeviationsOut,
     MaintenancePlanItemOut,
     MaintenancePlanOut,
+    ProtocolIn,
+    ProtocolListOut,
+    ProtocolOut,
+    ProtocolPatch,
+    SeasonDeviationOut,
+    SeasonReviewOut,
+    SignoffIn,
+    SignoffOut,
     WorkOrderOut,
 )
 from app.modules.registry.models import Block
@@ -287,6 +305,7 @@ def _plan_out(db: Session, block: Block, plan: CropPlan) -> CropPlanOut:
         id=plan.id,
         block_id=plan.block_id,
         season_year=plan.season_year,
+        target_yield_kg_ha=plan.target_yield_kg_ha,
         version=plan.version,
         weeks=[
             CropPlanWeekOut(
@@ -672,6 +691,313 @@ def maintenance_deviations(db: Session, farm: Farm, block_id: uuid.UUID | None) 
                 select(AssetMaintenance).where(
                     AssetMaintenance.id.in_({change.plan_id for change in rows})
                 )
+            ).all()
+        }
+        if rows
+        else {}
+    )
+    return _deviations(db, rows, names)
+
+
+# --- target yield, season review ---------------------------------------------
+
+
+def update_crop_plan(
+    db: Session,
+    block: Block,
+    user: AppUser,
+    season_year: int,
+    body: CropPlanPatch,
+    if_match: str | None,
+) -> CropPlanOut:
+    plan = _plan_or_404(db, block, season_year)
+    _require_if_match(plan.version, if_match)
+    reason = _clean_reason(body.reason, "crop_plan.reason_required")
+    value = body.target_yield_kg_ha
+    if value is not None and (not value.is_finite() or value < 0):
+        raise AppError("validation_error", 422, {"target_yield_kg_ha": "crop_plan.invalid_number"})
+    if "target_yield_kg_ha" in body.model_fields_set and plan.target_yield_kg_ha != value:
+        now = datetime.now(UTC)
+        db.add(
+            PlanChange(
+                farm_id=plan.farm_id,
+                plan_kind="crop",
+                plan_id=plan.id,
+                block_id=block.id,
+                field="target_yield_kg_ha",
+                old_value=_text(plan.target_yield_kg_ha),
+                new_value=_text(value),
+                reason=reason,
+                user_id=user.id,
+                changed_at=now,
+            )
+        )
+        plan.target_yield_kg_ha = value
+        plan.version += 1
+        plan.updated_at = now
+    db.commit()
+    db.refresh(plan)
+    return _plan_out(db, block, plan)
+
+
+def season_review(db: Session, block: Block, season_year: int) -> SeasonReviewOut:
+    """Season totals for one block, from stored records only (D-112)."""
+    start, end = date(season_year, 1, 1), date(season_year, 12, 31)
+    plan = db.scalar(
+        select(CropPlan).where(CropPlan.block_id == block.id, CropPlan.season_year == season_year)
+    )
+    entries = db.execute(
+        select(HarvestEntry.kg, HarvestQuality.waste_pct)
+        .outerjoin(HarvestQuality, HarvestQuality.harvest_entry_id == HarvestEntry.id)
+        .where(
+            HarvestEntry.block_id == block.id,
+            HarvestEntry.date >= start,
+            HarvestEntry.date <= end,
+        )
+    ).all()
+    total_kg = sum((kg for kg, _ in entries), Decimal(0))
+    area = block.net_area_ha
+    yield_kg_ha = calc_ratio(total_kg if entries else None, area)
+    graded = [(kg, waste) for kg, waste in entries if waste is not None]
+    graded_kg = sum((kg for kg, _ in graded), Decimal(0))
+    marketable = (
+        sum((kg * (Decimal(100) - waste) for kg, waste in graded), Decimal(0)) / graded_kg
+        if graded_kg > 0
+        else None
+    )
+    farm = db.get(Farm, block.farm_id)
+    tz = ZoneInfo(farm.timezone if farm is not None else "UTC")
+    volumes = db.scalars(
+        select(IrrigationEvent.volume_m3).where(
+            IrrigationEvent.block_id == block.id,
+            IrrigationEvent.start_at >= datetime.combine(start, datetime.min.time(), tz),
+            IrrigationEvent.start_at
+            < datetime.combine(end + timedelta(days=1), datetime.min.time(), tz),
+        )
+    ).all()
+    water = calc_ratio(sum(volumes, Decimal(0)) if volumes else None, area)
+    treatments = len(
+        db.scalars(
+            select(Operation.id).where(
+                Operation.block_id == block.id,
+                Operation.type.in_(_TREATMENT_TYPES),
+                Operation.date >= start,
+                Operation.date <= end,
+            )
+        ).all()
+    )
+    deviations: list[SeasonDeviationOut] = []
+    if plan is not None:
+        for change in db.scalars(
+            select(PlanChange)
+            .where(PlanChange.plan_kind == "crop", PlanChange.plan_id == plan.id)
+            .order_by(PlanChange.changed_at, PlanChange.field)
+        ).all():
+            deviations.append(
+                SeasonDeviationOut(
+                    week_start=change.week_start,
+                    field=change.field,
+                    plan=change.old_value,
+                    actual=change.new_value,
+                    why=change.reason,
+                    changed_at=change.changed_at,
+                )
+            )
+    next_exists = (
+        db.scalar(
+            select(CropPlan.id).where(
+                CropPlan.block_id == block.id, CropPlan.season_year == season_year + 1
+            )
+        )
+        is not None
+    )
+    return SeasonReviewOut(
+        block_id=block.id,
+        season_year=season_year,
+        has_plan=plan is not None,
+        yield_kg_ha=yield_kg_ha,
+        target_yield_kg_ha=plan.target_yield_kg_ha if plan is not None else None,
+        marketable_pct=marketable,
+        water_m3_ha=water,
+        treatments=treatments,
+        deviations=deviations,
+        next_season_plan_exists=next_exists,
+    )
+
+
+def calc_ratio(total: Decimal | None, area_ha: Decimal | None) -> Decimal | None:
+    """Per-hectare value: total ÷ net area; None without a total or a positive area."""
+    if total is None or area_ha is None or area_ha <= 0:
+        return None
+    return total / area_ha
+
+
+# --- protocols -----------------------------------------------------------------
+
+
+def _protocol_outs(db: Session, rows: list[Protocol]) -> list[ProtocolOut]:
+    ids = [row.id for row in rows]
+    signoffs: dict[uuid.UUID, list[SignoffOut]] = defaultdict(list)
+    if ids:
+        for protocol_id, worker_id, name, signed_on in db.execute(
+            select(
+                ProtocolSignoff.protocol_id,
+                ProtocolSignoff.worker_id,
+                Worker.name,
+                ProtocolSignoff.signed_on,
+            )
+            .join(Worker, Worker.id == ProtocolSignoff.worker_id)
+            .where(ProtocolSignoff.protocol_id.in_(ids))
+            .order_by(Worker.name)
+        ).all():
+            signoffs[protocol_id].append(
+                SignoffOut(worker_id=worker_id, worker_name=name, signed_on=signed_on)
+            )
+    return [
+        ProtocolOut(
+            id=row.id,
+            job=row.job,
+            rules=row.rules,
+            block_id=row.block_id,
+            signoffs=signoffs.get(row.id, []),
+            updated_at=row.updated_at,
+            version=row.version,
+        )
+        for row in rows
+    ]
+
+
+def list_protocols(db: Session, farm: Farm, block_id: uuid.UUID | None) -> ProtocolListOut:
+    stmt = select(Protocol).where(Protocol.farm_id == farm.id)
+    if block_id is not None:
+        stmt = stmt.where((Protocol.block_id == block_id) | (Protocol.block_id.is_(None)))
+    rows = list(db.scalars(stmt.order_by(Protocol.job, Protocol.id)).all())
+    return ProtocolListOut(protocols=_protocol_outs(db, rows))
+
+
+def _protocol_or_404(db: Session, farm: Farm, protocol_id: uuid.UUID) -> Protocol:
+    row = db.get(Protocol, protocol_id)
+    if row is None or row.farm_id != farm.id:
+        raise AppError("protocol.not_found", 404)
+    return row
+
+
+def create_protocol(db: Session, farm: Farm, body: ProtocolIn) -> ProtocolOut:
+    _check_refs(db, farm, body.block_id, None)
+    job = body.job.strip()
+    rules = body.rules.strip()
+    errors = {}
+    if not job:
+        errors["job"] = "protocol.job_required"
+    if not rules:
+        errors["rules"] = "protocol.rules_required"
+    if errors:
+        raise AppError("validation_error", 422, errors)
+    row = Protocol(farm_id=farm.id, block_id=body.block_id, job=job, rules=rules)
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return _protocol_outs(db, [row])[0]
+
+
+def update_protocol(
+    db: Session,
+    farm: Farm,
+    user: AppUser,
+    protocol_id: uuid.UUID,
+    body: ProtocolPatch,
+    if_match: str | None,
+) -> ProtocolOut:
+    """Edits need a reason; changing the rules clears the sign-offs (staff must read them again)."""
+    row = _protocol_or_404(db, farm, protocol_id)
+    _require_if_match(row.version, if_match)
+    reason = _clean_reason(body.reason, "protocol.reason_required")
+    if "block_id" in body.model_fields_set:
+        _check_refs(db, farm, body.block_id, None)
+    now = datetime.now(UTC)
+    changed = False
+    for field in ("job", "rules", "block_id"):
+        if field not in body.model_fields_set:
+            continue
+        value = getattr(body, field)
+        if isinstance(value, str):
+            value = value.strip()
+            if not value:
+                raise AppError("validation_error", 422, {field: f"protocol.{field}_required"})
+        old = getattr(row, field)
+        if old == value:
+            continue
+        setattr(row, field, value)
+        changed = True
+        db.add(
+            PlanChange(
+                farm_id=farm.id,
+                plan_kind="protocol",
+                plan_id=row.id,
+                block_id=row.block_id,
+                field=field,
+                old_value=_text(old),
+                new_value=_text(value),
+                reason=reason,
+                user_id=user.id,
+                changed_at=now,
+            )
+        )
+        if field == "rules":
+            for signoff in db.scalars(
+                select(ProtocolSignoff).where(ProtocolSignoff.protocol_id == row.id)
+            ).all():
+                db.delete(signoff)
+    if changed:
+        row.version += 1
+        row.updated_at = now
+    db.commit()
+    db.refresh(row)
+    return _protocol_outs(db, [row])[0]
+
+
+def sign_protocol(db: Session, farm: Farm, protocol_id: uuid.UUID, body: SignoffIn) -> ProtocolOut:
+    row = _protocol_or_404(db, farm, protocol_id)
+    worker = db.get(Worker, body.worker_id)
+    if worker is None or worker.farm_id != farm.id:
+        raise AppError("worker.not_found", 404)
+    today = _farm_today(farm)
+    signed_on = body.signed_on or today
+    if signed_on > today:
+        raise AppError("validation_error", 422, {"signed_on": "protocol.date_in_future"})
+    existing = db.scalar(
+        select(ProtocolSignoff).where(
+            ProtocolSignoff.protocol_id == row.id, ProtocolSignoff.worker_id == worker.id
+        )
+    )
+    if existing is None:
+        db.add(ProtocolSignoff(protocol_id=row.id, worker_id=worker.id, signed_on=signed_on))
+    else:
+        existing.signed_on = signed_on
+    db.commit()
+    return _protocol_outs(db, [row])[0]
+
+
+def delete_protocol(db: Session, farm: Farm, protocol_id: uuid.UUID, if_match: str | None) -> None:
+    row = _protocol_or_404(db, farm, protocol_id)
+    _require_if_match(row.version, if_match)
+    db.delete(row)
+    db.commit()
+
+
+def protocol_deviations(db: Session, farm: Farm) -> DeviationsOut:
+    rows = list(
+        db.scalars(
+            select(PlanChange)
+            .where(PlanChange.farm_id == farm.id, PlanChange.plan_kind == "protocol")
+            .order_by(PlanChange.changed_at, PlanChange.field)
+        ).all()
+    )
+    names = (
+        {
+            row.id: row.job
+            for row in db.scalars(
+                select(Protocol).where(Protocol.id.in_({change.plan_id for change in rows}))
             ).all()
         }
         if rows

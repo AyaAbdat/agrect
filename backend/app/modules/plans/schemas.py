@@ -57,6 +57,7 @@ class CropPlanOut(ApiModel):
     id: uuid.UUID
     block_id: uuid.UUID
     season_year: int
+    target_yield_kg_ha: Decimal | None = None
     nutrient_basis: Literal["n_p2o5_k2o"] = "n_p2o5_k2o"
     weeks: list[CropPlanWeekOut]
     version: int
@@ -137,3 +138,69 @@ class AssetMaintenancePatch(BaseModel):
 
 class AssetDoneIn(BaseModel):
     done_on: date | None = None
+
+
+class CropPlanPatch(BaseModel):
+    target_yield_kg_ha: OptionalDecimal = None
+    reason: str | None = None
+
+
+class SeasonDeviationOut(ApiModel):
+    week_start: date | None
+    field: str
+    plan: str | None
+    actual: str | None
+    why: str
+    changed_at: datetime
+
+
+class SeasonReviewOut(ApiModel):
+    block_id: uuid.UUID
+    season_year: int
+    has_plan: bool
+    yield_kg_ha: Decimal | None
+    target_yield_kg_ha: Decimal | None
+    marketable_pct: Decimal | None
+    water_m3_ha: Decimal | None
+    treatments: int
+    deviations: list[SeasonDeviationOut]
+    next_season_plan_exists: bool
+    source: Literal["calculated"] = "calculated"
+
+
+class ProtocolIn(BaseModel):
+    job: str = Field(max_length=200)
+    rules: str
+    block_id: uuid.UUID | None = None
+
+
+class ProtocolPatch(BaseModel):
+    job: str | None = Field(default=None, max_length=200)
+    rules: str | None = None
+    block_id: uuid.UUID | None = None
+    reason: str | None = None
+
+
+class SignoffIn(BaseModel):
+    worker_id: uuid.UUID
+    signed_on: date | None = None
+
+
+class SignoffOut(ApiModel):
+    worker_id: uuid.UUID
+    worker_name: str
+    signed_on: date
+
+
+class ProtocolOut(ApiModel):
+    id: uuid.UUID
+    job: str
+    rules: str
+    block_id: uuid.UUID | None
+    signoffs: list[SignoffOut]
+    updated_at: datetime
+    version: int
+
+
+class ProtocolListOut(ApiModel):
+    protocols: list[ProtocolOut]

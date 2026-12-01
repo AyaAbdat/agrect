@@ -37,6 +37,7 @@ class CropPlan(Base):
         UUID(as_uuid=True), ForeignKey("block.id", ondelete="CASCADE"), nullable=False, index=True
     )
     season_year: Mapped[int] = mapped_column(Integer, nullable=False)
+    target_yield_kg_ha: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
     version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
@@ -139,3 +140,45 @@ class PlanChange(Base):
     changed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+
+
+class Protocol(Base):
+    """Hygiene rules for one job (gloves, disinfection, work direction…), signed off by staff."""
+
+    __tablename__ = "protocol"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    farm_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("farm.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    block_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("block.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    job: Mapped[str] = mapped_column(String(200), nullable=False)
+    rules: Mapped[str] = mapped_column(Text, nullable=False)
+    version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class ProtocolSignoff(Base):
+    """A person confirmed they read the protocol's current rules on a date."""
+
+    __tablename__ = "protocol_signoff"
+    __table_args__ = (UniqueConstraint("protocol_id", "worker_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    protocol_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("protocol.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    worker_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("worker.id", ondelete="CASCADE"), nullable=False
+    )
+    signed_on: Mapped[date] = mapped_column(Date, nullable=False)

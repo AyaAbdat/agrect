@@ -2390,7 +2390,16 @@
         "p_kg_ha": "P",
         "k_kg_ha": "K",
         "treatments": "Traitements",
-        "notes": "Notes"
+        "notes": "Notes",
+        "target_yield_kg_ha": "Rendement visé",
+        "job": "Tâche",
+        "rules": "Règles",
+        "block_id": "Parcelle",
+        "name": "Nom",
+        "task": "Tâche",
+        "interval_days": "Intervalle (jours)",
+        "last_done_date": "Dernière fois",
+        "owner_user_id": "Responsable"
       }
     },
     "errors": {
@@ -2404,6 +2413,38 @@
       "weekNotFound": "Semaine introuvable dans ce plan cultural.",
       "notFound": "Plan cultural introuvable.",
       "save": "Impossible d'enregistrer. Réessayez."
+    },
+    "season": {
+      "yield": "Rendement",
+      "target": "Objectif {{value}} kg/ha",
+      "noTarget": "Aucun objectif",
+      "marketable": "Commercialisable",
+      "water": "Eau utilisée",
+      "treatments": "Traitements",
+      "deviationsTitle": "Écarts et raisons",
+      "noDeviations": "Aucun changement au plan de cette saison",
+      "week": "Semaine",
+      "what": "Quoi",
+      "plan": "Plan",
+      "changedTo": "Modifié en",
+      "why": "Pourquoi",
+      "startNext": "Démarrer le plan de la saison suivante à partir de celui-ci",
+      "nextExists": "Le plan de la saison suivante existe",
+      "nextCreated": "Plan de la saison suivante créé."
+    },
+    "protocols": {
+      "title": "Protocoles",
+      "sub": "Hygiène par tâche : gants, désinfection, sens de travail, rangs en quarantaine",
+      "new": "Nouveau protocole",
+      "empty": "Aucun protocole",
+      "job": "Tâche",
+      "rules": "Règles",
+      "signedOff": "Personnel ayant signé",
+      "updated": "Mis à jour",
+      "person": "Personne",
+      "sign": "Signer",
+      "rulesNote": "Modifier les règles efface les signatures : le personnel doit les relire.",
+      "required": "Saisissez la tâche et les règles."
     }
   },
   "records": {

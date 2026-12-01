@@ -2,7 +2,7 @@
 
 ## Current state
 
-Compliance registers done (T64–T65)
+Season review and protocols done (T66–T67)
 
 ## Done
 
@@ -58,6 +58,7 @@ Compliance registers done (T64–T65)
 - T60–T61 team tasks board
 - T62–T63 block maps (layout, weeds with patches, soil water, growth stage)
 - T64–T65 compliance registers (documents, lab analyses, equipment checks)
+- T66–T67 season review (target yield, marketable %, water, treatments) and protocols with sign-offs
 
 ## Next
 

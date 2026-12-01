@@ -31,7 +31,14 @@ from app.modules.operations.models import (
 )
 from app.modules.people.models import Qualification
 from app.modules.phenology.models import BlockSeason, StageObservation, StagePrediction
-from app.modules.plans.models import AssetMaintenance, CropPlan, CropPlanWeek, PlanChange
+from app.modules.plans.models import (
+    AssetMaintenance,
+    CropPlan,
+    CropPlanWeek,
+    PlanChange,
+    Protocol,
+    ProtocolSignoff,
+)
 from app.modules.registry.models import Block, IrrigationLayout, Planting, RecordVersion, Valve
 from app.modules.soilwater.models import (
     IrrigationEvent,
@@ -63,6 +70,8 @@ __all__ = [
     "CropPlan",
     "CropPlanWeek",
     "PlanChange",
+    "Protocol",
+    "ProtocolSignoff",
     "Qualification",
     "Alert",
     "AlertRule",

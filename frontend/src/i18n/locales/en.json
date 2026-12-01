@@ -2390,7 +2390,16 @@
         "p_kg_ha": "P",
         "k_kg_ha": "K",
         "treatments": "Treatments",
-        "notes": "Notes"
+        "notes": "Notes",
+        "target_yield_kg_ha": "Target yield",
+        "job": "Job",
+        "rules": "Rules",
+        "block_id": "Block",
+        "name": "Name",
+        "task": "Task",
+        "interval_days": "Interval (days)",
+        "last_done_date": "Last done",
+        "owner_user_id": "Owner"
       }
     },
     "errors": {
@@ -2404,6 +2413,38 @@
       "weekNotFound": "Week not found in this crop plan.",
       "notFound": "Crop plan not found.",
       "save": "Could not save. Try again."
+    },
+    "season": {
+      "yield": "Yield",
+      "target": "Target {{value}} kg/ha",
+      "noTarget": "No target set",
+      "marketable": "Marketable",
+      "water": "Water use",
+      "treatments": "Treatments",
+      "deviationsTitle": "What deviated and why",
+      "noDeviations": "No changes to this season's plan",
+      "week": "Week",
+      "what": "What",
+      "plan": "Plan",
+      "changedTo": "Changed to",
+      "why": "Why",
+      "startNext": "Start next season's plan from this one",
+      "nextExists": "Next season's plan exists",
+      "nextCreated": "Next season's plan created."
+    },
+    "protocols": {
+      "title": "Protocols",
+      "sub": "Hygiene per job: gloves, disinfection, work direction, quarantine rows",
+      "new": "New protocol",
+      "empty": "No protocols yet",
+      "job": "Job",
+      "rules": "Rules",
+      "signedOff": "Staff signed off",
+      "updated": "Last updated",
+      "person": "Person",
+      "sign": "Sign off",
+      "rulesNote": "Changing the rules clears the sign-offs: staff read them again.",
+      "required": "Enter the job and the rules."
     }
   },
   "records": {

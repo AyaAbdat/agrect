@@ -335,3 +335,91 @@ def test_maintenance_plan_machines_and_assets(
     )
     deleted = client.delete(path, headers={**headers, "If-Match": "3"})
     assert deleted.status_code == 204
+
+
+def test_season_review_and_protocols(
+    client: TestClient,
+    db: Session,
+    make_user: Callable[[str, str], AppUser],
+    make_farm: Callable[..., Farm],
+    auth_header: Callable[[AppUser], dict[str, str]],
+) -> None:
+    from app.modules.harvest.models import HarvestBasis, HarvestEntry, HarvestQuality, HarvestUnit
+    from app.modules.labour.models import Worker, WorkerKind, WorkerRole
+
+    farm, headers, user = _owner(make_user, make_farm, auth_header, "season@agrect.app")
+    block_id = str(_ops_block(client, farm, headers)["id"])
+    valve, _ = _valve_ids(db, block_id)
+    _irrigate(db, farm, user, block_id, valve, date(2025, 6, 2))
+    copper = _product(db, farm, "Copper", ProductKind.crop_protection, None)
+    _operation(
+        db, farm, user, block_id, date(2025, 5, 5), OperationType.crop_protection_spray, copper, "3"
+    )
+    for kg, waste in (("9000", "10"), ("6000", None)):
+        entry = HarvestEntry(
+            farm_id=farm.id,
+            block_id=block_id,
+            date=date(2025, 8, 1),
+            pass_no=1 if waste else 2,
+            quantity=Decimal(kg),
+            unit=HarvestUnit.kg,
+            basis=HarvestBasis.block,
+            kg=Decimal(kg),
+            kg_ha=Decimal(kg) / Decimal("1.5"),
+            area_ha=Decimal("1.5"),
+            inputs_hash="0" * 64,
+            user_id=user.id,
+        )
+        db.add(entry)
+        db.flush()
+        if waste:
+            db.add(HarvestQuality(harvest_entry_id=entry.id, waste_pct=Decimal(waste)))
+    db.commit()
+
+    _create(client, block_id, headers, "empty", 2025)
+    target = client.patch(
+        f"/v1/blocks/{block_id}/crop-plan?season_year=2025",
+        headers={**headers, "If-Match": "1"},
+        json={"target_yield_kg_ha": "12000", "reason": "Last year's average"},
+    )
+    assert target.status_code == 200, target.text
+    review = client.get(
+        f"/v1/blocks/{block_id}/season-review?season_year=2025", headers=headers
+    ).json()
+    assert D(review["yield_kg_ha"]) == D("10000")  # 15 000 kg ÷ 1.5 ha
+    assert D(review["target_yield_kg_ha"]) == D("12000")
+    assert D(review["marketable_pct"]) == D("90")  # only graded entries count
+    assert D(review["water_m3_ha"]) == D("10") / D("1.5")
+    assert review["treatments"] == 1
+    assert review["deviations"][0]["field"] == "target_yield_kg_ha"
+    assert review["deviations"][0]["why"] == "Last year's average"
+    assert review["next_season_plan_exists"] is False
+
+    base = f"/v1/farms/{farm.id}/protocols"
+    assert (
+        client.post(base, headers=headers, json={"job": "Pruning", "rules": " "}).json()["fields"][
+            "rules"
+        ]
+        == "protocol.rules_required"
+    )
+    protocol = client.post(
+        base, headers=headers, json={"job": "Pruning", "rules": "Disinfect shears between rows"}
+    ).json()
+    worker = Worker(
+        farm_id=farm.id, name="Karim", role=WorkerRole.operator, kind=WorkerKind.permanent
+    )
+    db.add(worker)
+    db.commit()
+    signed = client.post(
+        f"{base}/{protocol['id']}/signoffs", headers=headers, json={"worker_id": str(worker.id)}
+    ).json()
+    assert signed["signoffs"][0]["worker_name"] == "Karim"
+    edited = client.patch(
+        f"{base}/{protocol['id']}",
+        headers={**headers, "If-Match": "1"},
+        json={"rules": "Disinfect shears between trees", "reason": "Fire blight found"},
+    ).json()
+    assert edited["signoffs"] == []  # new rules must be read again
+    deviations = client.get(f"{base}/deviations", headers=headers).json()["deviations"]
+    assert deviations[0]["item_name"] == "Pruning"
+    assert deviations[0]["what_changed"] == ["rules"]

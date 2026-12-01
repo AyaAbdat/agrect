@@ -18,6 +18,8 @@ import { farmToday } from "../weather/format"
 import { LoadError, PageHeader, PageSkeleton, cardClass } from "../weather/ui"
 import { CropPlanTab } from "./CropPlanTab"
 import { MaintenanceTab } from "./MaintenanceTab"
+import { ProtocolsTab } from "./ProtocolsTab"
+import { SeasonReviewTab } from "./SeasonReviewTab"
 import type { PlansTab } from "./types"
 
 const VALID_TABS = new Set<PlansTab>([
@@ -165,6 +167,10 @@ export function PlansPage() {
           today={today}
           lang={lang}
         />
+      ) : tab === "protocols" ? (
+        <ProtocolsTab farmId={farmId} block={selectedBlock} lang={lang} />
+      ) : tab === "season-review" ? (
+        <SeasonReviewTab block={selectedBlock} currentYear={currentYear} lang={lang} />
       ) : (
         <section className={cardClass}>
           <EmptyState phase="phase2" />
