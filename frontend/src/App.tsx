@@ -155,6 +155,9 @@ const PersonPage = lazy(() =>
 const MapsPage = lazy(() =>
   import("./features/maps/MapsPage").then((m) => ({ default: m.MapsPage })),
 )
+const CompliancePage = lazy(() =>
+  import("./features/compliance/CompliancePage").then((m) => ({ default: m.CompliancePage })),
+)
 const RecordsPage = lazy(() =>
   import("./features/records/RecordsPage").then((m) => ({ default: m.RecordsPage })),
 )
@@ -214,7 +217,8 @@ export function App() {
                 item.to !== "/dashboards" &&
                 item.to !== "/week-review" &&
                 item.to !== "/harvest" &&
-                item.to !== "/records",
+                item.to !== "/records" &&
+                item.to !== "/compliance",
             )
             .map((item) => (
               <Route
@@ -280,6 +284,7 @@ export function App() {
           <Route path="/team" element={suspended(<TeamPage />)} />
           <Route path="/plans" element={suspended(<PlansPage />)} />
           <Route path="/records" element={suspended(<RecordsPage />)} />
+          <Route path="/compliance" element={suspended(<CompliancePage />)} />
           {plansNav
             .filter((item) => item.to !== "/team" && item.to !== "/plans")
             .map((item) => (

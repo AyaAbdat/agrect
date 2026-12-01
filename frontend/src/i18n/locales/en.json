@@ -2637,5 +2637,101 @@
       "polygon": "Draw a closed area with at least three points.",
       "save": "Could not save."
     }
+  },
+  "compliance": {
+    "title": "Compliance",
+    "sub": "Procedures, risk assessments, permits, certificates, lab analyses and equipment checks in one place.",
+    "tabs": {
+      "overview": "Overview",
+      "documents": "Documents",
+      "self_assessment": "Self-assessment",
+      "lab": "Lab analyses",
+      "water": "Water sources",
+      "equipment": "Equipment checks",
+      "farm_map": "Farm map",
+      "audit_pack": "Audit pack"
+    },
+    "criteriaTitle": "Criteria checklist comes once the standard is loaded",
+    "criteriaText": "The certification criteria (for example GLOBALG.A.P. IFA v6) are not in AGRECT yet. They will be added from the official documents after validation. Your documents, analyses, checks and records are kept here meanwhile.",
+    "tiles": {
+      "document": "Documents",
+      "lab_analysis": "Lab analyses",
+      "equipment_check": "Equipment checks",
+      "due30": "Due in 30 days",
+      "overdue": "Overdue",
+      "failed": "Failed checks",
+      "overdueAll": "Overdue items"
+    },
+    "allKinds": "All kinds",
+    "wholeFarm": "Whole farm",
+    "openFile": "Open file",
+    "emptyText": "Add the file or write the details. Due dates show up here and in the tiles.",
+    "empty": {
+      "document": "No documents yet",
+      "lab_analysis": "No lab analyses yet",
+      "equipment_check": "No equipment checks yet"
+    },
+    "add": {
+      "document": "Add document",
+      "lab_analysis": "Add lab analysis",
+      "equipment_check": "Add equipment check"
+    },
+    "fields": {
+      "kind": "Kind",
+      "title": "Title",
+      "date": "Date",
+      "reviewBy": "Review by",
+      "nextDue": "Next due",
+      "scope": "Scope",
+      "version": "Version",
+      "lab": "Laboratory",
+      "inspector": "Checked by",
+      "result": "Result",
+      "notes": "Notes",
+      "file": "File"
+    },
+    "fileHint": "PDF, JPEG, PNG or WEBP.",
+    "result": {
+      "pass": "Pass",
+      "fail": "Fail"
+    },
+    "kinds": {
+      "document": {
+        "procedure": "Procedure",
+        "risk_assessment": "Risk assessment",
+        "plan": "Plan",
+        "permit": "Permit",
+        "analysis": "Analysis",
+        "certificate": "Certificate",
+        "invoice": "Invoice",
+        "other": "Other"
+      },
+      "lab_analysis": {
+        "soil": "Soil",
+        "water": "Water",
+        "leaf": "Leaf",
+        "fruit_residue": "Fruit residues",
+        "other": "Other"
+      },
+      "equipment_check": {
+        "sprayer_calibration": "Sprayer calibration",
+        "scale_calibration": "Scale calibration",
+        "spreader_calibration": "Spreader calibration",
+        "irrigation_system": "Irrigation system",
+        "other": "Other"
+      }
+    },
+    "waterText": "Water sources are set up in the Fertigation station. Add water analyses under Lab analyses and permits under Documents.",
+    "openStation": "Open fertigation station",
+    "openRecords": "Open records",
+    "openPeople": "Open people and training",
+    "phase2Text": "Comes in phase 2, with the criteria checklist.",
+    "errors": {
+      "kindRequired": "Choose a kind.",
+      "titleRequired": "Enter a title.",
+      "fileType": "Use a PDF, JPEG, PNG or WEBP file.",
+      "fileTooLarge": "The file is too large.",
+      "save": "Could not save."
+    }
   }
 }

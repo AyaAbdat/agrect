@@ -2,7 +2,7 @@
 
 ## Current state
 
-Maps done (T62–T63)
+Compliance registers done (T64–T65)
 
 ## Done
 
@@ -57,6 +57,7 @@ Maps done (T62–T63)
 - T58–T59 people with qualifications, training warning on spray records
 - T60–T61 team tasks board
 - T62–T63 block maps (layout, weeds with patches, soil water, growth stage)
+- T64–T65 compliance registers (documents, lab analyses, equipment checks)
 
 ## Next
 

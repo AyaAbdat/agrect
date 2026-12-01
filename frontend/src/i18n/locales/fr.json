@@ -2637,5 +2637,101 @@
       "polygon": "Dessinez une zone fermée d'au moins trois points.",
       "save": "Enregistrement impossible."
     }
+  },
+  "compliance": {
+    "title": "Conformité",
+    "sub": "Procédures, évaluations des risques, autorisations, certificats, analyses et contrôles du matériel au même endroit.",
+    "tabs": {
+      "overview": "Vue d'ensemble",
+      "documents": "Documents",
+      "self_assessment": "Auto-évaluation",
+      "lab": "Analyses",
+      "water": "Sources d'eau",
+      "equipment": "Contrôles du matériel",
+      "farm_map": "Plan de l'exploitation",
+      "audit_pack": "Dossier d'audit"
+    },
+    "criteriaTitle": "La liste des critères viendra avec le référentiel",
+    "criteriaText": "Les critères de certification (par exemple GLOBALG.A.P. IFA v6) ne sont pas encore dans AGRECT. Ils seront ajoutés à partir des documents officiels après validation. Vos documents, analyses, contrôles et registres sont conservés ici en attendant.",
+    "tiles": {
+      "document": "Documents",
+      "lab_analysis": "Analyses",
+      "equipment_check": "Contrôles du matériel",
+      "due30": "À échéance sous 30 jours",
+      "overdue": "En retard",
+      "failed": "Contrôles non conformes",
+      "overdueAll": "Éléments en retard"
+    },
+    "allKinds": "Tous les types",
+    "wholeFarm": "Toute l'exploitation",
+    "openFile": "Ouvrir le fichier",
+    "emptyText": "Ajoutez le fichier ou saisissez les détails. Les échéances apparaissent ici et dans les tuiles.",
+    "empty": {
+      "document": "Aucun document",
+      "lab_analysis": "Aucune analyse",
+      "equipment_check": "Aucun contrôle du matériel"
+    },
+    "add": {
+      "document": "Ajouter un document",
+      "lab_analysis": "Ajouter une analyse",
+      "equipment_check": "Ajouter un contrôle"
+    },
+    "fields": {
+      "kind": "Type",
+      "title": "Intitulé",
+      "date": "Date",
+      "reviewBy": "À revoir avant",
+      "nextDue": "Prochaine échéance",
+      "scope": "Portée",
+      "version": "Version",
+      "lab": "Laboratoire",
+      "inspector": "Contrôlé par",
+      "result": "Résultat",
+      "notes": "Notes",
+      "file": "Fichier"
+    },
+    "fileHint": "PDF, JPEG, PNG ou WEBP.",
+    "result": {
+      "pass": "Conforme",
+      "fail": "Non conforme"
+    },
+    "kinds": {
+      "document": {
+        "procedure": "Procédure",
+        "risk_assessment": "Évaluation des risques",
+        "plan": "Plan",
+        "permit": "Autorisation",
+        "analysis": "Analyse",
+        "certificate": "Certificat",
+        "invoice": "Facture",
+        "other": "Autre"
+      },
+      "lab_analysis": {
+        "soil": "Sol",
+        "water": "Eau",
+        "leaf": "Feuille",
+        "fruit_residue": "Résidus sur fruits",
+        "other": "Autre"
+      },
+      "equipment_check": {
+        "sprayer_calibration": "Étalonnage du pulvérisateur",
+        "scale_calibration": "Étalonnage de la balance",
+        "spreader_calibration": "Étalonnage de l'épandeur",
+        "irrigation_system": "Système d'irrigation",
+        "other": "Autre"
+      }
+    },
+    "waterText": "Les sources d'eau se configurent dans la station de fertigation. Ajoutez les analyses d'eau dans Analyses et les autorisations dans Documents.",
+    "openStation": "Ouvrir la station de fertigation",
+    "openRecords": "Ouvrir les registres",
+    "openPeople": "Ouvrir personnes et formations",
+    "phase2Text": "Arrive en phase 2, avec la liste des critères.",
+    "errors": {
+      "kindRequired": "Choisissez un type.",
+      "titleRequired": "Saisissez un intitulé.",
+      "fileType": "Utilisez un fichier PDF, JPEG, PNG ou WEBP.",
+      "fileTooLarge": "Le fichier est trop volumineux.",
+      "save": "Enregistrement impossible."
+    }
   }
 }

@@ -2637,5 +2637,101 @@
       "polygon": "ارسم مساحة مغلقة من ثلاث نقاط على الأقل.",
       "save": "تعذّر الحفظ."
     }
+  },
+  "compliance": {
+    "title": "المطابقة",
+    "sub": "الإجراءات وتقييمات المخاطر والتراخيص والشهادات والتحاليل وفحوص المعدات في مكان واحد.",
+    "tabs": {
+      "overview": "نظرة عامة",
+      "documents": "الوثائق",
+      "self_assessment": "التقييم الذاتي",
+      "lab": "التحاليل",
+      "water": "مصادر المياه",
+      "equipment": "فحوص المعدات",
+      "farm_map": "مخطط المزرعة",
+      "audit_pack": "ملف التدقيق"
+    },
+    "criteriaTitle": "قائمة المعايير تأتي بعد تحميل المرجع",
+    "criteriaText": "معايير الشهادة (مثل GLOBALG.A.P. IFA v6) ليست في AGRECT بعد. ستُضاف من الوثائق الرسمية بعد التحقق. تُحفظ وثائقك وتحاليلك وفحوصك وسجلاتك هنا في الأثناء.",
+    "tiles": {
+      "document": "الوثائق",
+      "lab_analysis": "التحاليل",
+      "equipment_check": "فحوص المعدات",
+      "due30": "مستحقة خلال 30 يوماً",
+      "overdue": "متأخرة",
+      "failed": "فحوص غير مطابقة",
+      "overdueAll": "عناصر متأخرة"
+    },
+    "allKinds": "كل الأنواع",
+    "wholeFarm": "المزرعة كلها",
+    "openFile": "فتح الملف",
+    "emptyText": "أضف الملف أو اكتب التفاصيل. تظهر المواعيد هنا وفي البطاقات.",
+    "empty": {
+      "document": "لا توجد وثائق بعد",
+      "lab_analysis": "لا توجد تحاليل بعد",
+      "equipment_check": "لا توجد فحوص معدات بعد"
+    },
+    "add": {
+      "document": "إضافة وثيقة",
+      "lab_analysis": "إضافة تحليل",
+      "equipment_check": "إضافة فحص"
+    },
+    "fields": {
+      "kind": "النوع",
+      "title": "العنوان",
+      "date": "التاريخ",
+      "reviewBy": "المراجعة قبل",
+      "nextDue": "الموعد القادم",
+      "scope": "النطاق",
+      "version": "الإصدار",
+      "lab": "المخبر",
+      "inspector": "فحصه",
+      "result": "النتيجة",
+      "notes": "ملاحظات",
+      "file": "الملف"
+    },
+    "fileHint": "PDF أو JPEG أو PNG أو WEBP.",
+    "result": {
+      "pass": "مطابق",
+      "fail": "غير مطابق"
+    },
+    "kinds": {
+      "document": {
+        "procedure": "إجراء",
+        "risk_assessment": "تقييم المخاطر",
+        "plan": "خطة",
+        "permit": "ترخيص",
+        "analysis": "تحليل",
+        "certificate": "شهادة",
+        "invoice": "فاتورة",
+        "other": "أخرى"
+      },
+      "lab_analysis": {
+        "soil": "تربة",
+        "water": "ماء",
+        "leaf": "أوراق",
+        "fruit_residue": "بقايا على الثمار",
+        "other": "أخرى"
+      },
+      "equipment_check": {
+        "sprayer_calibration": "معايرة الرشاش",
+        "scale_calibration": "معايرة الميزان",
+        "spreader_calibration": "معايرة الناثرة",
+        "irrigation_system": "نظام الري",
+        "other": "أخرى"
+      }
+    },
+    "waterText": "تُضبط مصادر المياه في محطة التسميد. أضف تحاليل المياه في التحاليل والتراخيص في الوثائق.",
+    "openStation": "فتح محطة التسميد",
+    "openRecords": "فتح السجلات",
+    "openPeople": "فتح الأشخاص والتكوين",
+    "phase2Text": "يأتي في المرحلة 2 مع قائمة المعايير.",
+    "errors": {
+      "kindRequired": "اختر النوع.",
+      "titleRequired": "أدخل العنوان.",
+      "fileType": "استعمل ملف PDF أو JPEG أو PNG أو WEBP.",
+      "fileTooLarge": "الملف كبير جداً.",
+      "save": "تعذّر الحفظ."
+    }
   }
 }

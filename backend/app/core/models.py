@@ -15,6 +15,7 @@ from app.modules.catalog.models import (
     Variety,
     VarietyChill,
 )
+from app.modules.compliance.models import ComplianceRecord
 from app.modules.dashboards.models import DashboardChart
 from app.modules.equipment.models import Machine, MachineUse, Maintenance
 from app.modules.farms.models import Farm
@@ -71,6 +72,7 @@ __all__ = [
     "Block",
     "BlockSeason",
     "CapacityDecision",
+    "ComplianceRecord",
     "Capture",
     "CostLine",
     "Crop",
