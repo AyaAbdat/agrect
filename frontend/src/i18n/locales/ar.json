@@ -2297,7 +2297,7 @@
       "colWeek": "الأسبوع",
       "colStage": "المرحلة",
       "colIrrigation": "الري مم",
-      "colNpk": "N · P · K كغ/هكتار",
+      "colNpk": "N · P₂O₅ · K₂O كغ/هكتار",
       "colTreatments": "المعالجات",
       "colNotes": "ملاحظات",
       "actualValue": "فعلي {{value}}",
@@ -2316,8 +2316,8 @@
         "noStage": "بدون مرحلة",
         "stagePlaceholder": "رمز المرحلة",
         "nKgHa": "N كغ/هكتار",
-        "pKgHa": "P كغ/هكتار",
-        "kKgHa": "K كغ/هكتار",
+        "pKgHa": "P₂O₅ كغ/هكتار",
+        "kKgHa": "K₂O كغ/هكتار",
         "treatmentsPlaceholder": "المعالجات أو التطبيقات المخططة",
         "reason": "السبب",
         "reasonPlaceholder": "لماذا تم تعديل هذا الأسبوع؟"
@@ -2346,7 +2346,9 @@
         "valve": "صمام",
         "sprayer": "رشاشة",
         "machine": "آلة",
-        "tractor": "جرار"
+        "tractor": "جرار",
+        "filter": "مصفاة",
+        "other": "أخرى"
       },
       "workOrderStatuses": {
         "open": "مفتوح",
@@ -2354,6 +2356,20 @@
         "done": "منجز",
         "closed": "مغلق",
         "overdue": "متأخر"
+      },
+      "item": {
+        "add": "إضافة عنصر",
+        "addTitle": "عنصر صيانة جديد",
+        "editTitle": "تعديل عنصر الصيانة",
+        "edit": "تعديل",
+        "markDone": "تم الإنجاز",
+        "kind": "النوع",
+        "task": "المهمة",
+        "intervalDays": "الفاصل (أيام)",
+        "reason": "سبب التغيير",
+        "nameRequired": "أدخل اسماً.",
+        "taskRequired": "أدخل المهمة.",
+        "intervalInvalid": "أدخل عدداً صحيحاً من الأيام أكبر من 0."
       }
     },
     "deviations": {

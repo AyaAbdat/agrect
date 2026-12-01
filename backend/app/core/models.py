@@ -28,6 +28,7 @@ from app.modules.operations.models import (
     Product,
 )
 from app.modules.phenology.models import BlockSeason, StageObservation, StagePrediction
+from app.modules.plans.models import AssetMaintenance, CropPlan, CropPlanWeek, PlanChange
 from app.modules.registry.models import Block, IrrigationLayout, Planting, RecordVersion, Valve
 from app.modules.soilwater.models import (
     IrrigationEvent,
@@ -54,6 +55,10 @@ from app.modules.weather.models import (
 )
 
 __all__ = [
+    "AssetMaintenance",
+    "CropPlan",
+    "CropPlanWeek",
+    "PlanChange",
     "Alert",
     "AlertRule",
     "AlertSettings",

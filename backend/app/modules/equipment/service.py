@@ -554,6 +554,32 @@ def delete_maintenance(
     db.commit()
 
 
+def farm_maintenance_all(db: Session, farm: Farm) -> MaintenanceListOut:
+    """Every machine maintenance task with its due state (due or not), for the maintenance plan."""
+    today = _farm_today(farm)
+    machines = db.scalars(
+        select(Machine).where(Machine.farm_id == farm.id).order_by(Machine.name, Machine.id)
+    ).all()
+    if not machines:
+        return MaintenanceListOut(items=[])
+    tasks = db.scalars(
+        select(Maintenance)
+        .where(Maintenance.machine_id.in_([m.id for m in machines]))
+        .order_by(Maintenance.task, Maintenance.id)
+    ).all()
+    by_machine: dict[uuid.UUID, list[Maintenance]] = {}
+    for task in tasks:
+        by_machine.setdefault(task.machine_id, []).append(task)
+    items: list[MaintenanceOut] = []
+    for machine in machines:
+        rows = by_machine.get(machine.id, [])
+        if not rows:
+            continue
+        current = _engine_hours(db, machine)
+        items.extend(_maintenance_out(task, machine, current, today) for task in rows)
+    return MaintenanceListOut(items=items)
+
+
 def farm_maintenance_due(db: Session, farm: Farm) -> MaintenanceListOut:
     today = _farm_today(farm)
     machines = db.scalars(

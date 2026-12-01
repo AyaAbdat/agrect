@@ -2297,7 +2297,7 @@
       "colWeek": "Week",
       "colStage": "Stage",
       "colIrrigation": "Irrigation mm",
-      "colNpk": "N · P · K kg/ha",
+      "colNpk": "N · P₂O₅ · K₂O kg/ha",
       "colTreatments": "Treatments",
       "colNotes": "Notes",
       "actualValue": "actual {{value}}",
@@ -2316,8 +2316,8 @@
         "noStage": "No stage",
         "stagePlaceholder": "Stage code",
         "nKgHa": "N kg/ha",
-        "pKgHa": "P kg/ha",
-        "kKgHa": "K kg/ha",
+        "pKgHa": "P₂O₅ kg/ha",
+        "kKgHa": "K₂O kg/ha",
         "treatmentsPlaceholder": "Planned sprays or applications",
         "reason": "Reason",
         "reasonPlaceholder": "Why was this week changed?"
@@ -2346,7 +2346,9 @@
         "valve": "Valve",
         "sprayer": "Sprayer",
         "machine": "Machine",
-        "tractor": "Tractor"
+        "tractor": "Tractor",
+        "filter": "Filter",
+        "other": "Other"
       },
       "workOrderStatuses": {
         "open": "Open",
@@ -2354,6 +2356,20 @@
         "done": "Done",
         "closed": "Closed",
         "overdue": "Overdue"
+      },
+      "item": {
+        "add": "Add item",
+        "addTitle": "New maintenance item",
+        "editTitle": "Edit maintenance item",
+        "edit": "Edit",
+        "markDone": "Mark done",
+        "kind": "Type",
+        "task": "Task",
+        "intervalDays": "Interval (days)",
+        "reason": "Reason for the change",
+        "nameRequired": "Enter a name.",
+        "taskRequired": "Enter the task.",
+        "intervalInvalid": "Enter a whole number of days above 0."
       }
     },
     "deviations": {

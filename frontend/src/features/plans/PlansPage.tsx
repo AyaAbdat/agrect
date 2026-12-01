@@ -163,7 +163,6 @@ export function PlansPage() {
           farmId={farmId}
           block={selectedBlock}
           today={today}
-          currentYear={currentYear}
           lang={lang}
         />
       ) : (

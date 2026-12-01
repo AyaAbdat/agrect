@@ -2297,7 +2297,7 @@
       "colWeek": "Semaine",
       "colStage": "Stade",
       "colIrrigation": "Irrigation mm",
-      "colNpk": "N · P · K kg/ha",
+      "colNpk": "N · P₂O₅ · K₂O kg/ha",
       "colTreatments": "Traitements",
       "colNotes": "Notes",
       "actualValue": "réel {{value}}",
@@ -2316,8 +2316,8 @@
         "noStage": "Aucun stade",
         "stagePlaceholder": "Code stade",
         "nKgHa": "N kg/ha",
-        "pKgHa": "P kg/ha",
-        "kKgHa": "K kg/ha",
+        "pKgHa": "P₂O₅ kg/ha",
+        "kKgHa": "K₂O kg/ha",
         "treatmentsPlaceholder": "Traitements ou applications prévus",
         "reason": "Motif",
         "reasonPlaceholder": "Pourquoi modifier cette semaine ?"
@@ -2346,7 +2346,9 @@
         "valve": "Vanne",
         "sprayer": "Pulvérisateur",
         "machine": "Machine",
-        "tractor": "Tracteur"
+        "tractor": "Tracteur",
+        "filter": "Filtre",
+        "other": "Autre"
       },
       "workOrderStatuses": {
         "open": "Ouvert",
@@ -2354,6 +2356,20 @@
         "done": "Terminé",
         "closed": "Clôturé",
         "overdue": "En retard"
+      },
+      "item": {
+        "add": "Ajouter un élément",
+        "addTitle": "Nouvel élément d'entretien",
+        "editTitle": "Modifier l'élément d'entretien",
+        "edit": "Modifier",
+        "markDone": "Marquer fait",
+        "kind": "Type",
+        "task": "Tâche",
+        "intervalDays": "Intervalle (jours)",
+        "reason": "Motif du changement",
+        "nameRequired": "Saisissez un nom.",
+        "taskRequired": "Saisissez la tâche.",
+        "intervalInvalid": "Saisissez un nombre entier de jours supérieur à 0."
       }
     },
     "deviations": {

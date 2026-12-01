@@ -2,7 +2,7 @@
 
 ## Current state
 
-T52 in review
+T54 plans backend done (crop plan, maintenance plan); T55 plans screens done
 
 ## Done
 
@@ -50,10 +50,13 @@ T52 in review
 - T34
 - T33b
 - T35
+- T36–T53 (jobs, compare, timeline, alerts, week review, dashboards, capture, alert rules, profile, units, review fixes), pushed in add8c78
+- T54 crop plan and maintenance plan backend
+- T55 plans screens
 
 ## Next
 
-T33b equipment screens
+Team: several users per farm, roles, tasks
 
 ## Known issues
 

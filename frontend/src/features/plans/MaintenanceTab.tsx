@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Wrench } from "lucide-react"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
-import { ApiError, apiGet } from "../../lib/api"
+import { apiGet, apiSend } from "../../lib/api"
 import type { BlockListItem } from "../blocks/types"
 import { formatMediumDate } from "../weather/format"
-import { LoadError, PageSkeleton, cardClass, outlineBtn } from "../weather/ui"
+import { LoadError, PageSkeleton, cardClass, outlineBtn, primaryBtn } from "../weather/ui"
+import { AssetItemDrawer } from "./AssetItemDrawer"
 import { DeviationsCard } from "./DeviationsCard"
 import {
   normalizeDeviations,
@@ -70,30 +71,24 @@ function workOrderStatusLabel(status: string, t: (key: string) => string): strin
 }
 
 async function fetchDeviations(
-  blockId: string,
-  seasonYear: number,
+  farmId: string,
+  blockId: string | null,
 ): Promise<PlanDeviationsResponse> {
-  try {
-    return await apiGet<PlanDeviationsResponse>(
-      `/v1/blocks/${blockId}/crop-plan/deviations?season_year=${encodeURIComponent(String(seasonYear))}`,
-    )
-  } catch (error: unknown) {
-    if (error instanceof ApiError && error.status === 404) return []
-    throw error
-  }
+  const query = blockId === null ? "" : `?block_id=${encodeURIComponent(blockId)}`
+  return await apiGet<PlanDeviationsResponse>(
+    `/v1/farms/${farmId}/maintenance-plan/deviations${query}`,
+  )
 }
 
 export function MaintenanceTab({
   farmId,
   block,
   today,
-  currentYear,
   lang,
 }: {
   farmId: string
   block: BlockListItem | null
   today: string | null
-  currentYear: number
   lang: string
 }) {
   const { t } = useTranslation()
@@ -106,10 +101,38 @@ export function MaintenanceTab({
   })
 
   const deviationsQuery = useQuery({
-    queryKey: ["crop-plan-deviations", blockId, currentYear],
-    queryFn: () => fetchDeviations(blockId ?? "", currentYear),
-    enabled: blockId !== null,
+    queryKey: ["maintenance-deviations", farmId, blockId],
+    queryFn: () => fetchDeviations(farmId, blockId),
   })
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [editing, setEditing] = useState<MaintenancePlanItem | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  function refresh() {
+    void queryClient.invalidateQueries({ queryKey: ["maintenance-plan", farmId] })
+    void queryClient.invalidateQueries({ queryKey: ["maintenance-deviations", farmId] })
+    void queryClient.invalidateQueries({ queryKey: ["alerts"] })
+  }
+
+  function openEditor(item: MaintenancePlanItem | null) {
+    setEditing(item)
+    setDrawerOpen(true)
+  }
+
+  async function markDone(item: MaintenancePlanItem) {
+    setActionError(null)
+    try {
+      await apiSend(
+        "POST",
+        `/v1/farms/${farmId}/maintenance-items/${item.id}/done`,
+        {},
+        { "If-Match": String(item.version ?? 1) },
+      )
+    } catch {
+      setActionError("plans.errors.conflict")
+    }
+    refresh()
+  }
 
   const items = useMemo(
     () => normalizeMaintenanceItems(maintenanceQuery.data),
@@ -137,10 +160,18 @@ export function MaintenanceTab({
   return (
     <div className="flex flex-col gap-4">
       <section className={cardClass}>
-        <div className="mb-4">
-          <h2 className="text-[16px] font-bold">{t("plans.maintenance.title")}</h2>
-          <p className="mt-0.5 text-[13px] text-mut">{t("plans.maintenance.sub")}</p>
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-[16px] font-bold">{t("plans.maintenance.title")}</h2>
+            <p className="mt-0.5 text-[13px] text-mut">{t("plans.maintenance.sub")}</p>
+          </div>
+          <button type="button" className={primaryBtn} onClick={() => openEditor(null)}>
+            {t("plans.maintenance.item.add")}
+          </button>
         </div>
+        {actionError !== null ? (
+          <p className="mb-3 text-[12px] text-red">{t(actionError)}</p>
+        ) : null}
 
         {items.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
@@ -199,11 +230,31 @@ export function MaintenanceTab({
                     >
                       <td className="py-3 pe-3 align-top">
                         <p className="font-semibold text-text">{item.equipment}</p>
-                        <p className="text-[11px] text-mut">{kindLabel(item.kind, t)}</p>
+                        <p className="text-[11px] text-mut">
+                          {kindLabel(item.kind, t)}
+                          {item.task !== undefined && item.task !== "" ? ` · ${item.task}` : ""}
+                        </p>
+                        {item.editable === true ? (
+                          <button
+                            type="button"
+                            className="mt-1 text-[11px] font-semibold text-pri hover:underline"
+                            onClick={() => openEditor(item)}
+                          >
+                            {t("plans.maintenance.item.edit")}
+                          </button>
+                        ) : null}
                       </td>
                       <td className="py-3 pe-3 align-top">
                         {hasInterval ? (
-                          <span>{item.interval}</span>
+                          <span dir="ltr">{item.interval}</span>
+                        ) : item.editable === true ? (
+                          <button
+                            type="button"
+                            className="font-semibold text-pri hover:underline"
+                            onClick={() => openEditor(item)}
+                          >
+                            {t("plans.maintenance.addInterval")}
+                          </button>
                         ) : (
                           <Link
                             to={settingsLinkFor(item, blockId)}
@@ -233,9 +284,20 @@ export function MaintenanceTab({
                       </td>
                       <td className="py-3 align-top">
                         {item.work_order !== null ? (
-                          <span className="inline-flex rounded-full border border-line bg-[#F9FAFB] px-2 py-0.5 text-[11px] font-semibold text-text">
-                            {workOrderStatusLabel(item.work_order.status, t)}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex rounded-full border border-line bg-[#F9FAFB] px-2 py-0.5 text-[11px] font-semibold text-text">
+                              {workOrderStatusLabel(item.work_order.status, t)}
+                            </span>
+                            {item.editable === true ? (
+                              <button
+                                type="button"
+                                className="text-[11px] font-semibold text-pri hover:underline"
+                                onClick={() => void markDone(item)}
+                              >
+                                {t("plans.maintenance.item.markDone")}
+                              </button>
+                            ) : null}
+                          </div>
                         ) : (
                           <span className="text-mut">—</span>
                         )}
@@ -251,17 +313,23 @@ export function MaintenanceTab({
 
       <DeviationsCard
         deviations={deviations}
-        loading={blockId !== null && deviationsQuery.isPending}
-        error={blockId !== null && deviationsQuery.isError}
-        onRetry={
-          blockId !== null
-            ? () =>
-                void queryClient.invalidateQueries({
-                  queryKey: ["crop-plan-deviations", blockId, currentYear],
-                })
-            : undefined
+        loading={deviationsQuery.isPending}
+        error={deviationsQuery.isError}
+        onRetry={() =>
+          void queryClient.invalidateQueries({
+            queryKey: ["maintenance-deviations", farmId, blockId],
+          })
         }
         lang={lang}
+      />
+
+      <AssetItemDrawer
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        farmId={farmId}
+        blockId={blockId}
+        item={editing}
+        onSaved={refresh}
       />
     </div>
   )

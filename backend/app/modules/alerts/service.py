@@ -39,6 +39,7 @@ from app.modules.inputs.service import get_stock
 from app.modules.operations import calc as operations_calc
 from app.modules.operations.models import Operation, OperationProduct, OperationSafety, Product
 from app.modules.operations.service import operation_end, safety_product_name
+from app.modules.plans.service import asset_items_due
 from app.modules.registry.models import Block
 from app.modules.soilwater.models import WaterBalanceDaily, WbStatus
 from app.modules.weather import service as weather
@@ -122,6 +123,17 @@ def _maintenance(db: Session, farm: Farm) -> list[calc.MaintenanceItem]:
             next_due_date=item.due.next_due_date,
         )
         for item in farm_maintenance_due(db, farm).items
+    ] + [
+        calc.MaintenanceItem(
+            maintenance_id=row.id,
+            task=row.task,
+            machine=row.name,
+            due=True,
+            overdue=overdue,
+            next_due_h=None,
+            next_due_date=next_due,
+        )
+        for row, next_due, overdue in asset_items_due(db, farm)
     ]
 
 

@@ -42,6 +42,7 @@ export type PlanDeviation = {
   what_changed?: string | string[] | null
   changed_fields?: string[] | null
   reason?: string | null
+  item_name?: string | null
   who?: string | null
   user_name?: string | null
   user_email?: string | null
@@ -69,6 +70,10 @@ export type MaintenancePlanItem = {
   owner: string | null
   work_order: MaintenanceWorkOrder | null
   block_id?: string | null
+  task?: string
+  interval_days?: number | null
+  version?: number
+  editable?: boolean
 }
 
 export type MaintenancePlanResponse =
