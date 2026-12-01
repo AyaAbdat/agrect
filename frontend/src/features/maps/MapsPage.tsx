@@ -219,6 +219,7 @@ export function MapsPage() {
               key={`${layer}-${drawKey}`}
               height={480}
               blocks={shapes}
+              fitTo={block.outline}
               drawing={drawing}
               initial={drawing ? { outline: null, row_line: null } : undefined}
               onChange={(value: MapGeometry) => {

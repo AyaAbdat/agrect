@@ -114,6 +114,7 @@ type SatelliteMapProps = {
   onChange?: (value: MapGeometry) => void
   marker?: MarkerPosition | null
   onMarkerChange?: (value: MarkerPosition) => void
+  fitTo?: GeoPolygon | null
 }
 
 const DEFAULT_MARKER_CENTER: [number, number] = [36.7538, 3.0588]
@@ -317,12 +318,24 @@ function DrawController({
   return null
 }
 
+function FitToOutline({ outline }: { outline: GeoPolygon }) {
+  const map = useMap()
+  useEffect(() => {
+    const ring = outline.coordinates[0]
+    if (ring === undefined || ring.length === 0) return
+    map.fitBounds(L.latLngBounds(ringLatLngs(ring)), { padding: [24, 24], maxZoom: 19 })
+  }, [map, outline])
+  return null
+}
+
 function BlockShapes({
   blocks,
   onBlockClick,
+  interactive = true,
 }: {
   blocks: MapBlock[]
   onBlockClick?: (id: string) => void
+  interactive?: boolean
 }) {
   return (
     <>
@@ -332,6 +345,7 @@ function BlockShapes({
         return (
           <Polygon
             key={block.id}
+            interactive={interactive}
             positions={ringLatLngs(ring)}
             pathOptions={
               block.color === undefined
@@ -412,6 +426,7 @@ export function SatelliteMap({
   onChange,
   marker,
   onMarkerChange,
+  fitTo = null,
 }: SatelliteMapProps) {
   const { t, i18n } = useTranslation()
   const zoomAt = i18n.dir() === "rtl" ? "topleft" : "topright"
@@ -478,6 +493,10 @@ export function SatelliteMap({
         >
           <TileLayer url={TILES} maxZoom={19} attribution={ATTRIBUTION} />
           <ZoomControl key={zoomAt} position={zoomAt} />
+          {fitTo !== null ? <FitToOutline outline={fitTo} /> : null}
+          {drawing && blocks.length > 0 ? (
+            <BlockShapes blocks={blocks} interactive={false} />
+          ) : null}
           {markerMode ? (
             <LocationMarker marker={marker ?? null} onMarkerChange={onMarkerChange} />
           ) : drawing ? (
