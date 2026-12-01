@@ -2,7 +2,7 @@
 
 ## Current state
 
-People done (T58–T59)
+Tasks board done (T60–T61)
 
 ## Done
 
@@ -55,6 +55,7 @@ People done (T58–T59)
 - T55 plans screens
 - T56–T57 records (spray, fertiliser, irrigation, products) with audit-ready checks
 - T58–T59 people with qualifications, training warning on spray records
+- T60–T61 team tasks board
 
 ## Next
 

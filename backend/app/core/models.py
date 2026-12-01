@@ -46,6 +46,7 @@ from app.modules.station.models import (
     Station,
     WaterSource,
 )
+from app.modules.tasks.models import FarmTask
 from app.modules.weather.models import (
     FarmThresholds,
     GddSetting,
@@ -75,6 +76,7 @@ __all__ = [
     "DashboardChart",
     "CropScale",
     "Farm",
+    "FarmTask",
     "FarmStagePref",
     "FarmThresholds",
     "GddSetting",

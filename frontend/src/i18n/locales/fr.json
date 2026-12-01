@@ -1514,7 +1514,8 @@
       "workers": "Personnes",
       "attendance": "Présence",
       "norms": "Normes de main-d'œuvre",
-      "machines": "Machines"
+      "machines": "Machines",
+      "tasks": "Tâches"
     },
     "roles": {
       "farm_manager": "Chef d'exploitation",
@@ -2559,6 +2560,39 @@
       "dateInFuture": "La date ne peut pas être dans le futur.",
       "expiryBeforeDate": "La date d'expiration est antérieure à la date d'obtention.",
       "conflict": "Quelqu'un d'autre a modifié cet élément. Rechargez et réessayez.",
+      "save": "Enregistrement impossible."
+    }
+  },
+  "tasks": {
+    "new": "Nouvelle tâche",
+    "edit": "Modifier la tâche",
+    "board": "Tableau",
+    "list": "Liste",
+    "allBlocks": "Toutes les parcelles",
+    "everyone": "Tout le monde",
+    "none": "Aucune tâche",
+    "due": "Pour le {{date}}",
+    "columns": {
+      "todo": "À faire",
+      "doing": "En cours",
+      "done": "Terminé"
+    },
+    "moveTo": {
+      "todo": "À faire",
+      "doing": "Commencer",
+      "done": "Terminer"
+    },
+    "fields": {
+      "title": "Tâche",
+      "notes": "Notes",
+      "block": "Parcelle",
+      "person": "Personne",
+      "due": "Échéance",
+      "status": "Statut"
+    },
+    "errors": {
+      "titleRequired": "Saisissez la tâche.",
+      "conflict": "Quelqu'un d'autre a modifié cette tâche. Rechargez et réessayez.",
       "save": "Enregistrement impossible."
     }
   }

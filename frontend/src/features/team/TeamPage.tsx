@@ -5,13 +5,16 @@ import { PageHeader } from "../weather/ui"
 import { AttendanceTab } from "./AttendanceTab"
 import { LabourNormsTab } from "./LabourNormsTab"
 import { MachinesTab } from "./MachinesTab"
+import { TasksTab } from "./TasksTab"
 import { WorkersTab } from "./WorkersTab"
 
-type Tab = "workers" | "attendance" | "norms" | "machines"
+type Tab = "tasks" | "workers" | "attendance" | "norms" | "machines"
 
 function initialTab(param: string | null): Tab {
-  if (param === "attendance" || param === "norms" || param === "machines") return param
-  return "workers"
+  if (param === "workers" || param === "attendance" || param === "norms" || param === "machines") {
+    return param
+  }
+  return "tasks"
 }
 
 export function TeamPage() {
@@ -19,6 +22,7 @@ export function TeamPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [tab, setTab] = useState<Tab>(() => initialTab(searchParams.get("tab")))
   const tabs: { id: Tab; label: string }[] = [
+    { id: "tasks", label: t("team.tabs.tasks") },
     { id: "workers", label: t("team.tabs.workers") },
     { id: "attendance", label: t("team.tabs.attendance") },
     { id: "norms", label: t("team.tabs.norms") },
@@ -26,7 +30,7 @@ export function TeamPage() {
   ]
   function selectTab(next: Tab) {
     setTab(next)
-    if (next === "workers") {
+    if (next === "tasks") {
       setSearchParams({}, { replace: true })
     } else {
       setSearchParams({ tab: next }, { replace: true })
@@ -53,7 +57,9 @@ export function TeamPage() {
           </button>
         ))}
       </div>
-      {tab === "workers" ? (
+      {tab === "tasks" ? (
+        <TasksTab />
+      ) : tab === "workers" ? (
         <WorkersTab />
       ) : tab === "attendance" ? (
         <AttendanceTab />

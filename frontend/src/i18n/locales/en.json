@@ -1514,7 +1514,8 @@
       "workers": "People",
       "attendance": "Attendance",
       "norms": "Labour norms",
-      "machines": "Machines"
+      "machines": "Machines",
+      "tasks": "Tasks"
     },
     "roles": {
       "farm_manager": "Farm manager",
@@ -2559,6 +2560,39 @@
       "dateInFuture": "The date cannot be in the future.",
       "expiryBeforeDate": "The expiry date is before the date obtained.",
       "conflict": "Someone else changed this. Reload and try again.",
+      "save": "Could not save."
+    }
+  },
+  "tasks": {
+    "new": "New task",
+    "edit": "Edit task",
+    "board": "Board",
+    "list": "List",
+    "allBlocks": "All blocks",
+    "everyone": "Everyone",
+    "none": "No tasks",
+    "due": "Due {{date}}",
+    "columns": {
+      "todo": "To do",
+      "doing": "Doing",
+      "done": "Done"
+    },
+    "moveTo": {
+      "todo": "To do",
+      "doing": "Start",
+      "done": "Done"
+    },
+    "fields": {
+      "title": "Task",
+      "notes": "Notes",
+      "block": "Block",
+      "person": "Person",
+      "due": "Due date",
+      "status": "Status"
+    },
+    "errors": {
+      "titleRequired": "Enter the task.",
+      "conflict": "Someone else changed this task. Reload and try again.",
       "save": "Could not save."
     }
   }
