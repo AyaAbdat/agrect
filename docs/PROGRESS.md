@@ -2,7 +2,7 @@
 
 ## Current state
 
-T54 plans backend done (crop plan, maintenance plan); T55 plans screens done
+Records done (T56–T57)
 
 ## Done
 
@@ -53,6 +53,7 @@ T54 plans backend done (crop plan, maintenance plan); T55 plans screens done
 - T36–T53 (jobs, compare, timeline, alerts, week review, dashboards, capture, alert rules, profile, units, review fixes), pushed in add8c78
 - T54 crop plan and maintenance plan backend
 - T55 plans screens
+- T56–T57 records (spray, fertiliser, irrigation, products) with audit-ready checks
 
 ## Next
 

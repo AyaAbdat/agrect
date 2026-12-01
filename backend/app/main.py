@@ -40,6 +40,7 @@ from app.modules.phenology.router import farm_router as phenology_summary_router
 from app.modules.phenology.router import seasons_router as phenology_seasons_router
 from app.modules.plans.router import blocks_router as plans_blocks_router
 from app.modules.plans.router import farm_router as plans_farm_router
+from app.modules.records.router import farm_router as records_farm_router
 from app.modules.registry.block_router import blocks_router, farm_blocks_router
 from app.modules.registry.router import router as registry_router
 from app.modules.soilwater.router import calc_router as soilwater_calc_router
@@ -131,6 +132,7 @@ def create_app() -> FastAPI:
     app.include_router(captures_farm_router, prefix="/v1")
     app.include_router(plans_blocks_router, prefix="/v1")
     app.include_router(plans_farm_router, prefix="/v1")
+    app.include_router(records_farm_router, prefix="/v1")
     return app
 
 

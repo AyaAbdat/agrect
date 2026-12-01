@@ -29,7 +29,9 @@
     "plansAndTeam": "الخطط والفريق",
     "plans": "الخطط",
     "team": "الفريق",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "records": "السجلات",
+    "compliance": "المطابقة"
   },
   "top": {
     "allBlocks": "كل القطع",
@@ -2400,6 +2402,103 @@
       "weekNotFound": "الأسبوع غير موجود في خطة المحصول.",
       "notFound": "خطة المحصول غير موجودة.",
       "save": "تعذر الحفظ. حاول مرة أخرى."
+    }
+  },
+  "records": {
+    "title": "السجلات",
+    "sub": "سجلات المعالجة والتسميد والري لجميع القطع. كل سجل جاهز للتدقيق.",
+    "tabs": {
+      "spray": "المعالجات",
+      "fertiliser": "التسميد",
+      "irrigation": "الري",
+      "products": "المنتجات"
+    },
+    "newSpray": "معالجة جديدة",
+    "newFertiliser": "تسميد جديد",
+    "newIrrigation": "تسجيل ري",
+    "period": {
+      "this": "هذا الموسم",
+      "last": "الموسم الماضي",
+      "custom": "تواريخ مخصصة",
+      "pickDates": "اختر التاريخين."
+    },
+    "blocks": {
+      "all": "كل القطع",
+      "choose": "اختيار قطع"
+    },
+    "missingFields": "حقول ناقصة",
+    "notReady": "سجلات غير جاهزة للتدقيق بعد",
+    "kgHa": "كغ/هكتار",
+    "colBlocks": "القطع",
+    "colProducts": "المنتجات",
+    "colStatus": "الحالة",
+    "colDate": "التاريخ",
+    "colNpk": "N · P₂O₅ · K₂O",
+    "status": {
+      "ready": "جاهز للتدقيق",
+      "incomplete": "ناقص: {{count}}"
+    },
+    "spray": {
+      "count": "سجلات المعالجة",
+      "inPhi": "قطع ضمن فترة ما قبل الحصاد",
+      "reentry": "قطع مغلقة لفترة إعادة الدخول",
+      "title": "سجلات المعالجة",
+      "colStart": "البداية",
+      "colReason": "السبب",
+      "colApplicator": "المنفّذ",
+      "colHarvestFrom": "الحصاد ابتداءً من",
+      "emptyTitle": "لا توجد معالجات مسجلة بعد",
+      "emptyText": "سجّل كل تطبيق: القطع والمنتجات والأشخاص والمعدات والطقس. يعرض AGRECT بعدها فترة ما قبل الحصاد ووقت إعادة الدخول."
+    },
+    "fert": {
+      "n": "N المضاف",
+      "p": "P₂O₅ المضاف",
+      "k": "K₂O المضاف",
+      "areaWeighted": "الموسم، مرجّح بالمساحة",
+      "title": "سجلات التسميد",
+      "colMethod": "الطريقة",
+      "emptyTitle": "لا يوجد تسميد مسجل بعد",
+      "emptyText": "سجّل كل إضافة. يحسب AGRECT العناصر المضافة من تحليل المنتج."
+    },
+    "irr": {
+      "count": "عمليات الري",
+      "volume": "الماء المضاف",
+      "title": "سجلات الري",
+      "colValves": "الصمامات",
+      "colDuration": "المدة",
+      "colDepth": "العمق",
+      "colVolume": "الحجم",
+      "emptyTitle": "لا يوجد ري مسجل بعد",
+      "emptyText": "تظهر هنا عمليات الري المسجلة في كل قطعة."
+    },
+    "products": {
+      "manage": "إدارة المنتجات",
+      "emptyTitle": "لا توجد منتجات",
+      "emptyText": "أضف المنتجات من الإعدادات › المخزون.",
+      "colName": "المنتج",
+      "colKind": "النوع",
+      "colPhi": "فترة ما قبل الحصاد",
+      "colReentry": "إعادة الدخول",
+      "kinds": {
+        "fertiliser": "سماد",
+        "crop_protection": "وقاية المزروعات",
+        "seed": "بذور",
+        "packaging": "تعبئة",
+        "other": "أخرى"
+      },
+      "days": "{{count}} يوم",
+      "hours": "{{count}} سا"
+    }
+  },
+  "record": {
+    "missing": {
+      "start_time": "وقت البداية",
+      "end_time": "وقت النهاية",
+      "products": "المنتجات",
+      "applicator": "المنفّذ",
+      "equipment": "المعدات",
+      "phi": "فترة ما قبل الحصاد",
+      "nutrient_content": "تحليل المنتج (N، P₂O₅، K₂O)"
     }
   }
 }

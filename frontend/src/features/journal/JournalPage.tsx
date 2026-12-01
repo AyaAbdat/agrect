@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Link, useParams } from "react-router"
+import { Link, useParams, useSearchParams } from "react-router"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -111,9 +111,13 @@ export function JournalPage() {
   const [filter, setFilter] = useState<JournalTypeFilter>("all")
   const [weekFrom, setWeekFrom] = useState<string>("")
   const [weekTo, setWeekTo] = useState<string>("")
-  const [entryOpen, setEntryOpen] = useState(false)
+  const [searchParams] = useSearchParams()
+  const requestedType = searchParams.get("new")
+  const [entryOpen, setEntryOpen] = useState(requestedType !== null && requestedType !== "")
   const [exportOpen, setExportOpen] = useState(false)
-  const [entryType, setEntryType] = useState<OperationType | null>(null)
+  const [entryType, setEntryType] = useState<OperationType | null>(
+    requestedType !== null && requestedType !== "" ? (requestedType as OperationType) : null,
+  )
   const [editingOperation, setEditingOperation] = useState<Operation | null>(null)
   const [irrigationOpen, setIrrigationOpen] = useState(false)
   const [harvestOpen, setHarvestOpen] = useState(false)

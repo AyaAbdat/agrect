@@ -29,7 +29,9 @@
     "plansAndTeam": "Plans and team",
     "plans": "Plans",
     "team": "Team",
-    "settings": "Settings"
+    "settings": "Settings",
+    "records": "Records",
+    "compliance": "Compliance"
   },
   "top": {
     "allBlocks": "All blocks",
@@ -2400,6 +2402,103 @@
       "weekNotFound": "Week not found in this crop plan.",
       "notFound": "Crop plan not found.",
       "save": "Could not save. Try again."
+    }
+  },
+  "records": {
+    "title": "Records",
+    "sub": "Spray, fertiliser and irrigation records for all blocks. Each record is audit-ready.",
+    "tabs": {
+      "spray": "Spray",
+      "fertiliser": "Fertiliser",
+      "irrigation": "Irrigation",
+      "products": "Products"
+    },
+    "newSpray": "New spray record",
+    "newFertiliser": "New fertiliser record",
+    "newIrrigation": "Log irrigation",
+    "period": {
+      "this": "This season",
+      "last": "Last season",
+      "custom": "Custom dates",
+      "pickDates": "Choose both dates."
+    },
+    "blocks": {
+      "all": "All blocks",
+      "choose": "Choose blocks"
+    },
+    "missingFields": "Missing fields",
+    "notReady": "Records not yet audit-ready",
+    "kgHa": "kg/ha",
+    "colBlocks": "Blocks",
+    "colProducts": "Products",
+    "colStatus": "Status",
+    "colDate": "Date",
+    "colNpk": "N · P₂O₅ · K₂O",
+    "status": {
+      "ready": "Audit-ready",
+      "incomplete": "Missing: {{count}}"
+    },
+    "spray": {
+      "count": "Spray records",
+      "inPhi": "Blocks in pre-harvest interval",
+      "reentry": "Blocks closed for re-entry",
+      "title": "Spray records",
+      "colStart": "Start",
+      "colReason": "Reason",
+      "colApplicator": "Applicator",
+      "colHarvestFrom": "Harvest from",
+      "emptyTitle": "No spray records yet",
+      "emptyText": "Record each application: blocks, products, people, equipment and weather. AGRECT then shows the pre-harvest interval and re-entry time."
+    },
+    "fert": {
+      "n": "N applied",
+      "p": "P₂O₅ applied",
+      "k": "K₂O applied",
+      "areaWeighted": "Season, area-weighted",
+      "title": "Fertiliser records",
+      "colMethod": "Method",
+      "emptyTitle": "No fertiliser records yet",
+      "emptyText": "Record each application. AGRECT calculates the nutrients applied from the product analysis."
+    },
+    "irr": {
+      "count": "Irrigations",
+      "volume": "Water applied",
+      "title": "Irrigation records",
+      "colValves": "Valves",
+      "colDuration": "Duration",
+      "colDepth": "Depth",
+      "colVolume": "Volume",
+      "emptyTitle": "No irrigation records yet",
+      "emptyText": "Irrigations logged on each block appear here."
+    },
+    "products": {
+      "manage": "Manage products",
+      "emptyTitle": "No products yet",
+      "emptyText": "Add products in Settings › Inventories.",
+      "colName": "Product",
+      "colKind": "Type",
+      "colPhi": "Pre-harvest interval",
+      "colReentry": "Re-entry",
+      "kinds": {
+        "fertiliser": "Fertiliser",
+        "crop_protection": "Crop protection",
+        "seed": "Seed",
+        "packaging": "Packaging",
+        "other": "Other"
+      },
+      "days": "{{count}} d",
+      "hours": "{{count}} h"
+    }
+  },
+  "record": {
+    "missing": {
+      "start_time": "Start time",
+      "end_time": "End time",
+      "products": "Products",
+      "applicator": "Applicator",
+      "equipment": "Equipment",
+      "phi": "Pre-harvest interval",
+      "nutrient_content": "Product analysis (N, P₂O₅, K₂O)"
     }
   }
 }

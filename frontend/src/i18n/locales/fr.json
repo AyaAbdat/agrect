@@ -29,7 +29,9 @@
     "plansAndTeam": "Plans et équipe",
     "plans": "Plans",
     "team": "Équipe",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "records": "Registres",
+    "compliance": "Conformité"
   },
   "top": {
     "allBlocks": "Tous les blocs",
@@ -2400,6 +2402,103 @@
       "weekNotFound": "Semaine introuvable dans ce plan cultural.",
       "notFound": "Plan cultural introuvable.",
       "save": "Impossible d'enregistrer. Réessayez."
+    }
+  },
+  "records": {
+    "title": "Registres",
+    "sub": "Registres de traitements, de fertilisation et d'irrigation pour toutes les parcelles. Chaque registre est prêt pour l'audit.",
+    "tabs": {
+      "spray": "Traitements",
+      "fertiliser": "Fertilisation",
+      "irrigation": "Irrigation",
+      "products": "Produits"
+    },
+    "newSpray": "Nouveau traitement",
+    "newFertiliser": "Nouvelle fertilisation",
+    "newIrrigation": "Saisir une irrigation",
+    "period": {
+      "this": "Cette saison",
+      "last": "Saison dernière",
+      "custom": "Dates personnalisées",
+      "pickDates": "Choisissez les deux dates."
+    },
+    "blocks": {
+      "all": "Toutes les parcelles",
+      "choose": "Choisir des parcelles"
+    },
+    "missingFields": "Champs manquants",
+    "notReady": "Registres pas encore prêts pour l'audit",
+    "kgHa": "kg/ha",
+    "colBlocks": "Parcelles",
+    "colProducts": "Produits",
+    "colStatus": "Statut",
+    "colDate": "Date",
+    "colNpk": "N · P₂O₅ · K₂O",
+    "status": {
+      "ready": "Prêt pour l'audit",
+      "incomplete": "Manquants : {{count}}"
+    },
+    "spray": {
+      "count": "Traitements",
+      "inPhi": "Parcelles en délai avant récolte",
+      "reentry": "Parcelles fermées (délai de réentrée)",
+      "title": "Registre des traitements",
+      "colStart": "Début",
+      "colReason": "Motif",
+      "colApplicator": "Applicateur",
+      "colHarvestFrom": "Récolte à partir du",
+      "emptyTitle": "Aucun traitement enregistré",
+      "emptyText": "Enregistrez chaque application : parcelles, produits, personnes, matériel et météo. AGRECT affiche ensuite le délai avant récolte et le délai de réentrée."
+    },
+    "fert": {
+      "n": "N apporté",
+      "p": "P₂O₅ apporté",
+      "k": "K₂O apporté",
+      "areaWeighted": "Saison, pondéré par la surface",
+      "title": "Registre de fertilisation",
+      "colMethod": "Méthode",
+      "emptyTitle": "Aucune fertilisation enregistrée",
+      "emptyText": "Enregistrez chaque apport. AGRECT calcule les éléments apportés à partir de l'analyse du produit."
+    },
+    "irr": {
+      "count": "Irrigations",
+      "volume": "Eau apportée",
+      "title": "Registre d'irrigation",
+      "colValves": "Vannes",
+      "colDuration": "Durée",
+      "colDepth": "Lame",
+      "colVolume": "Volume",
+      "emptyTitle": "Aucune irrigation enregistrée",
+      "emptyText": "Les irrigations saisies sur chaque parcelle apparaissent ici."
+    },
+    "products": {
+      "manage": "Gérer les produits",
+      "emptyTitle": "Aucun produit",
+      "emptyText": "Ajoutez des produits dans Paramètres › Inventaires.",
+      "colName": "Produit",
+      "colKind": "Type",
+      "colPhi": "Délai avant récolte",
+      "colReentry": "Réentrée",
+      "kinds": {
+        "fertiliser": "Engrais",
+        "crop_protection": "Protection des cultures",
+        "seed": "Semence",
+        "packaging": "Emballage",
+        "other": "Autre"
+      },
+      "days": "{{count}} j",
+      "hours": "{{count}} h"
+    }
+  },
+  "record": {
+    "missing": {
+      "start_time": "Heure de début",
+      "end_time": "Heure de fin",
+      "products": "Produits",
+      "applicator": "Applicateur",
+      "equipment": "Matériel",
+      "phi": "Délai avant récolte",
+      "nutrient_content": "Analyse du produit (N, P₂O₅, K₂O)"
     }
   }
 }

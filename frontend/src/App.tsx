@@ -149,6 +149,9 @@ const BlockCostsPage = lazy(() =>
 const TeamPage = lazy(() =>
   import("./features/team/TeamPage").then((m) => ({ default: m.TeamPage })),
 )
+const RecordsPage = lazy(() =>
+  import("./features/records/RecordsPage").then((m) => ({ default: m.RecordsPage })),
+)
 const PlansPage = lazy(() =>
   import("./features/plans/PlansPage").then((m) => ({ default: m.PlansPage })),
 )
@@ -204,7 +207,8 @@ export function App() {
                 item.to !== "/compare" &&
                 item.to !== "/dashboards" &&
                 item.to !== "/week-review" &&
-                item.to !== "/harvest",
+                item.to !== "/harvest" &&
+                item.to !== "/records",
             )
             .map((item) => (
               <Route
@@ -267,6 +271,7 @@ export function App() {
           <Route path="/team/machines/:machineId" element={suspended(<MachineDetailPage />)} />
           <Route path="/team" element={suspended(<TeamPage />)} />
           <Route path="/plans" element={suspended(<PlansPage />)} />
+          <Route path="/records" element={suspended(<RecordsPage />)} />
           {plansNav
             .filter((item) => item.to !== "/team" && item.to !== "/plans")
             .map((item) => (
