@@ -11,7 +11,7 @@ export const farmNav: NavItem[] = [
   { to: "/blocks", labelKey: "nav.blocks", phase: "mvp" },
   { to: "/station", labelKey: "nav.station", phase: "mvp" },
   { to: "/season-timeline", labelKey: "nav.seasonTimeline", phase: "mvp" },
-  { to: "/scores", labelKey: "nav.scores", phase: "phase2" },
+  { to: "/scores", labelKey: "nav.scores", phase: "mvp" },
   { to: "/compare", labelKey: "nav.compare", phase: "mvp" },
   { to: "/dashboards", labelKey: "nav.dashboards", phase: "mvp" },
   { to: "/week-review", labelKey: "nav.weekReview", phase: "mvp" },

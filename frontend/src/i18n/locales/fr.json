@@ -2976,5 +2976,28 @@
     "product_unknown": "Un des produits n'appartient pas à cette exploitation",
     "reason_required": "Indiquez la raison du changement",
     "not_found": "Introuvable"
+  },
+  "scores": {
+    "crumb": "Exploitation",
+    "title": "Scores",
+    "sub": "Prévu et réalisé par bloc · semaines du {{from}} au {{to}}",
+    "farmScore": "Score de l'exploitation",
+    "water": "Eau",
+    "soil": "Sol",
+    "crop": "Culture",
+    "score": "Score",
+    "trend": "Tendance sur 8 semaines",
+    "perBlock": "Par bloc",
+    "block": "Bloc",
+    "noData": "Pas encore de données",
+    "noDataHint": "Les scores apparaissent quand un bloc a un plan cultural avec des quantités prévues, ou un bilan hydrique.",
+    "noBlocks": "Aucun bloc",
+    "noPlan": "Pas de plan cultural pour ces semaines",
+    "howTitle": "Comment les scores sont calculés (respect de votre propre plan)",
+    "howWater": "Eau : chaque semaine, l'irrigation apportée par rapport à l'irrigation prévue dans le plan cultural. 100 = exactement comme prévu ; le score baisse de l'écart au plan, jusqu'à 0.",
+    "howCrop": "Culture : même calcul pour l'N, le P et le K apportés par rapport au plan cultural (seulement les éléments prévus).",
+    "howSoil": "Sol : part des jours où le bilan hydrique était OK plutôt que « irriguer bientôt » (les jours sans données ne comptent pas).",
+    "howFarm": "Score du bloc = moyenne des parties qui ont des données. Les chiffres de l'exploitation sont pondérés par la surface des blocs. 8 dernières semaines complètes.",
+    "colours": "Couleurs : 80 et plus vert · 65–79 orange · moins de 65 rouge."
   }
 }

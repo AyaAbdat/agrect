@@ -168,6 +168,9 @@ const PestsPage = lazy(() =>
   import("./features/pests/PestsPage").then((m) => ({ default: m.PestsPage })),
 )
 const TrapPage = lazy(() => import("./features/pests/TrapPage").then((m) => ({ default: m.TrapPage })))
+const ScoresPage = lazy(() =>
+  import("./features/scores/ScoresPage").then((m) => ({ default: m.ScoresPage })),
+)
 const RecordsPage = lazy(() =>
   import("./features/records/RecordsPage").then((m) => ({ default: m.RecordsPage })),
 )
@@ -289,6 +292,7 @@ export function App() {
           <Route path="/team" element={suspended(<TeamPage />)} />
           <Route path="/plans" element={suspended(<PlansPage />)} />
           <Route path="/records" element={suspended(<RecordsPage />)} />
+          <Route path="/scores" element={suspended(<ScoresPage />)} />
           <Route path="/compliance" element={suspended(<CompliancePage />)} />
           {plansNav
             .filter((item) => item.phase === "phase2")

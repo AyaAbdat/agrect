@@ -2976,5 +2976,28 @@
     "product_unknown": "One of the products is not in this farm",
     "reason_required": "Give a reason for the change",
     "not_found": "Not found"
+  },
+  "scores": {
+    "crumb": "Farm",
+    "title": "Scores",
+    "sub": "Plan vs actual per block · weeks {{from}} to {{to}}",
+    "farmScore": "Farm score",
+    "water": "Water",
+    "soil": "Soil",
+    "crop": "Crop",
+    "score": "Score",
+    "trend": "8-week trend",
+    "perBlock": "Per block",
+    "block": "Block",
+    "noData": "No data yet",
+    "noDataHint": "Scores appear once a block has a crop plan with planned amounts, or a soil-water balance.",
+    "noBlocks": "No blocks yet",
+    "noPlan": "No crop plan for these weeks",
+    "howTitle": "How scores are calculated (how closely you followed your own plan)",
+    "howWater": "Water: each week, irrigation applied against irrigation planned in the crop plan. 100 = exactly as planned; the score drops by the share above or below plan, down to 0.",
+    "howCrop": "Crop: the same for N, P and K applied against the crop plan (only nutrients you planned).",
+    "howSoil": "Soil: share of days the soil-water balance was OK rather than \"irrigate soon\" (days without data are left out).",
+    "howFarm": "Block score = average of the parts that have data. Farm figures are weighted by block area. Last 8 complete weeks.",
+    "colours": "Score colours: 80 and above green · 65–79 amber · below 65 red."
   }
 }

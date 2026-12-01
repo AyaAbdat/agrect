@@ -2,7 +2,7 @@
 
 ## Current state
 
-IPM plan done (T72)
+Scores done (T73)
 
 ## Done
 
@@ -62,6 +62,7 @@ IPM plan done (T72)
 - T68–T69 alerts and tasks page, weather parameter detail with hourly series
 - T70–T71 pests: traps, daily counts, thresholds, trap alert, trap page
 - T72 IPM plan per block with steps, beneficials, allowed products and stock, deviations
+- T73 scores: plan vs actual per block (water, crop, soil), 8-week trend
 
 ## Next
 
