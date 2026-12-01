@@ -7,6 +7,7 @@ from fastapi import APIRouter, Query, Response
 from app.core.deps import CurrentBlock, CurrentFarm, Db
 from app.core.errors import AppError
 from app.modules.weather.client import WeatherProviderError
+from app.modules.weather.hourly import HourlySeriesOut, read_hourly_series
 from app.modules.weather.schemas import (
     BlockGddSettingOut,
     DailyOut,
@@ -69,6 +70,17 @@ def weather_daily(
     to_date: Annotated[date | None, Query(alias="to")] = None,
 ) -> DailyOut:
     return read_daily(db, farm, from_date=from_date, to_date=to_date)
+
+
+@router.get("/weather/hourly", response_model=HourlySeriesOut)
+def weather_hourly(
+    farm: CurrentFarm,
+    db: Db,
+    parameter: Annotated[str, Query()],
+    date_from: Annotated[date | None, Query(alias="from")] = None,
+    date_to: Annotated[date | None, Query(alias="to")] = None,
+) -> HourlySeriesOut:
+    return read_hourly_series(db, farm, parameter, date_from, date_to)
 
 
 @router.get("/weather/history/status", response_model=HistoryStatusOut)

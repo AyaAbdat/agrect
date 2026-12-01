@@ -2774,5 +2774,58 @@
       "fileTooLarge": "The file is too large.",
       "save": "Could not save."
     }
+  },
+  "alertsPage": {
+    "title": "Alerts and tasks",
+    "sub": "Grouped, most important first. Each alarm needs an acknowledgement.",
+    "tabs": {
+      "alerts": "Alerts",
+      "tasks": "Tasks"
+    },
+    "needsAction": "Needs action",
+    "notices": "Notices",
+    "noAlerts": "No alerts",
+    "noAlertsText": "Alerts you build and alarms from AGRECT's checks appear here.",
+    "noNotices": "No notices",
+    "noNoticesText": "Calibrations due, overdue checks and missing entries.",
+    "tasksToday": "Tasks today",
+    "openBoard": "Open the board",
+    "noTasks": "No tasks today",
+    "who": "Who",
+    "when": "When",
+    "openAll": "Open all alerts"
+  },
+  "weatherParam": {
+    "unit": "Unit {{unit}}",
+    "back": "Back to weather",
+    "createAlert": "Create alert for this value",
+    "span": {
+      "day": "Day",
+      "week": "Week",
+      "season": "Season"
+    },
+    "recordedAndForecast": "Recorded and forecast",
+    "noData": "No data yet",
+    "hoverHint": "Hover a point to see its time, value and source.",
+    "recorded": "Recorded",
+    "forecast": "Forecast",
+    "series": "Series",
+    "unitCol": "Unit",
+    "min": "Min",
+    "max": "Max",
+    "mean": "Mean",
+    "sourcesTitle": "Where each value comes from",
+    "sourcesText": "Recorded values come from the weather service at the farm location (estimated) until a farm station is connected; forecast values are the service's forecast. Calculated values use AGRECT formulas.",
+    "names": {
+      "temp_c": "Air temperature",
+      "rh_pct": "Relative humidity",
+      "rain_mm": "Rain",
+      "wind_ms": "Wind speed",
+      "gust_ms": "Wind gusts",
+      "rad_wm2": "Solar radiation",
+      "et0_mm": "Reference ET₀",
+      "dewpoint_c": "Dew point",
+      "vpd_kpa": "Vapour pressure deficit"
+    }
   }
 }

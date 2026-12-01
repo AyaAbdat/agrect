@@ -141,6 +141,13 @@ export function AlertsDrawer({
       title={t("alerts.drawerTitle")}
     >
       <div className="flex flex-col gap-4">
+        <Link
+          to="/alerts"
+          onClick={() => onOpenChange(false)}
+          className="self-start text-[12px] font-semibold text-pri hover:underline"
+        >
+          {t("alertsPage.openAll")}
+        </Link>
         {selectedBlock !== null ? (
           <div className="flex flex-wrap items-center gap-2">
             <ChoiceChip selected={scope === "all"} onClick={() => setScope("all")}>

@@ -191,10 +191,10 @@ export function WeatherPage() {
             <h2 className="text-[15px] font-bold">{t("weather.now")}</h2>
             <SourceTag kind="estimated" />
           </div>
-          <p className="text-[40px] font-bold leading-none">
+          <Link to={`/blocks/${blockId}/weather/param/temp_c`} className="text-[40px] font-bold leading-none hover:text-pri">
             {show(now.temp_c, 1, lang)}
             <span className="ms-1 text-[16px] font-semibold text-mut">{UNIT_TEMP_C}</span>
-          </p>
+          </Link>
           <p className="text-[13px] text-mut">
             {t("weather.todayMinMax", {
               min: show(todayRow?.tmin_c, 1, lang),
@@ -203,9 +203,10 @@ export function WeatherPage() {
           </p>
         </section>
         <div className="grid grid-cols-4 gap-3">
-          <Tile label={t("weather.humidity")} value={show(now.rh_pct, 0, lang)} unit="%" source="estimated" />
-          <Tile label={t("weather.vpd")} value={show(now.vpd_kpa, 2, lang)} unit={UNIT_VPD_KPA} source="calculated" />
+          <Tile to={`/blocks/${blockId}/weather/param/rh_pct`} label={t("weather.humidity")} value={show(now.rh_pct, 0, lang)} unit="%" source="estimated" />
+          <Tile to={`/blocks/${blockId}/weather/param/vpd_kpa`} label={t("weather.vpd")} value={show(now.vpd_kpa, 2, lang)} unit={UNIT_VPD_KPA} source="calculated" />
           <Tile
+            to={`/blocks/${blockId}/weather/param/wind_ms`}
             label={t("weather.wind")}
             value={show(now.wind_ms, 1, lang)}
             unit={UNIT_WIND_M_S}
@@ -216,10 +217,10 @@ export function WeatherPage() {
               </p>
             }
           />
-          <Tile label={t("weather.rainToday")} value={show(now.rain_mm, 1, lang)} unit={UNIT_MM} source="estimated" />
-          <Tile label={t("weather.solar")} value={show(now.rad_wm2, 0, lang)} unit={UNIT_RADIATION_W_M2} source="estimated" />
-          <Tile label={t("weather.et0Today")} value={show(now.et0_mm, 2, lang)} unit={UNIT_MM} source="estimated" />
-          <Tile label={t("weather.dewPoint")} value={show(now.dewpoint_c, 1, lang)} unit={UNIT_TEMP_C} source="calculated" />
+          <Tile to={`/blocks/${blockId}/weather/param/rain_mm`} label={t("weather.rainToday")} value={show(now.rain_mm, 1, lang)} unit={UNIT_MM} source="estimated" />
+          <Tile to={`/blocks/${blockId}/weather/param/rad_wm2`} label={t("weather.solar")} value={show(now.rad_wm2, 0, lang)} unit={UNIT_RADIATION_W_M2} source="estimated" />
+          <Tile to={`/blocks/${blockId}/weather/param/et0_mm`} label={t("weather.et0Today")} value={show(now.et0_mm, 2, lang)} unit={UNIT_MM} source="estimated" />
+          <Tile to={`/blocks/${blockId}/weather/param/dewpoint_c`} label={t("weather.dewPoint")} value={show(now.dewpoint_c, 1, lang)} unit={UNIT_TEMP_C} source="calculated" />
           <FrostTile
             hours={todayRow === undefined ? undefined : todayRow.frost_h}
             lang={lang}
@@ -325,15 +326,17 @@ function Tile({
   unit,
   source,
   extra,
+  to,
 }: {
   label: string
   value: string
   unit: string
   source: "estimated" | "calculated"
   extra?: ReactNode
+  to?: string
 }) {
-  return (
-    <div className={`${cardClass} flex min-h-[96px] flex-col gap-1 p-3`}>
+  const body = (
+    <div className={`${cardClass} flex min-h-[96px] flex-col gap-1 p-3 ${to ? "hover:border-pri" : ""}`}>
       <div className="flex items-start justify-between gap-2">
         <span className="text-[12px] text-mut">{label}</span>
         <SourceTag kind={source} />
@@ -344,6 +347,7 @@ function Tile({
       {extra}
     </div>
   )
+  return to === undefined ? body : <Link to={to}>{body}</Link>
 }
 
 function FrostTile({

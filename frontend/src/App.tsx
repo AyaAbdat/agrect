@@ -158,6 +158,12 @@ const MapsPage = lazy(() =>
 const CompliancePage = lazy(() =>
   import("./features/compliance/CompliancePage").then((m) => ({ default: m.CompliancePage })),
 )
+const AlertsPage = lazy(() =>
+  import("./features/alerts/AlertsPage").then((m) => ({ default: m.AlertsPage })),
+)
+const ParameterDetailPage = lazy(() =>
+  import("./features/weather/ParameterDetailPage").then((m) => ({ default: m.ParameterDetailPage })),
+)
 const RecordsPage = lazy(() =>
   import("./features/records/RecordsPage").then((m) => ({ default: m.RecordsPage })),
 )
@@ -277,6 +283,10 @@ export function App() {
           <Route path="/blocks/:blockId/stages" element={suspended(<StagesPage />)} />
           <Route path="/blocks/:blockId/journal" element={suspended(<JournalPage />)} />
           <Route path="/blocks/:blockId/maps" element={suspended(<MapsPage />)} />
+          <Route
+            path="/blocks/:blockId/weather/param/:parameter"
+            element={suspended(<ParameterDetailPage />)}
+          />
           <Route path="/blocks/:blockId/costs" element={suspended(<BlockCostsPage />)} />
           <Route path="/costs" element={suspended(<FarmCostsPage />)} />
           <Route path="/team/machines/:machineId" element={suspended(<MachineDetailPage />)} />
@@ -320,10 +330,7 @@ export function App() {
             path="/ask"
             element={suspended(<PlaceholderPage titleKey="top.ask" phase="phase2" />)}
           />
-          <Route
-            path="/alerts"
-            element={suspended(<PlaceholderPage titleKey="top.alerts" phase="phase2" />)}
-          />
+          <Route path="/alerts" element={suspended(<AlertsPage />)} />
           <Route path="/settings/workspace" element={suspended(<SettingsWorkspacePage />)} />
           <Route path="/settings/:section" element={suspended(<SettingsSectionPage />)} />
         </Route>

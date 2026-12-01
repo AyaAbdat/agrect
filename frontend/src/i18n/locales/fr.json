@@ -2774,5 +2774,58 @@
       "fileTooLarge": "Le fichier est trop volumineux.",
       "save": "Enregistrement impossible."
     }
+  },
+  "alertsPage": {
+    "title": "Alertes et tâches",
+    "sub": "Regroupées, les plus importantes d'abord. Chaque alarme doit être acquittée.",
+    "tabs": {
+      "alerts": "Alertes",
+      "tasks": "Tâches"
+    },
+    "needsAction": "À traiter",
+    "notices": "Avis",
+    "noAlerts": "Aucune alerte",
+    "noAlertsText": "Les alertes que vous créez et les alarmes des contrôles d'AGRECT apparaissent ici.",
+    "noNotices": "Aucun avis",
+    "noNoticesText": "Étalonnages à faire, contrôles en retard et saisies manquantes.",
+    "tasksToday": "Tâches du jour",
+    "openBoard": "Ouvrir le tableau",
+    "noTasks": "Aucune tâche aujourd'hui",
+    "who": "Qui",
+    "when": "Quand",
+    "openAll": "Voir toutes les alertes"
+  },
+  "weatherParam": {
+    "unit": "Unité {{unit}}",
+    "back": "Retour à la météo",
+    "createAlert": "Créer une alerte pour cette valeur",
+    "span": {
+      "day": "Jour",
+      "week": "Semaine",
+      "season": "Saison"
+    },
+    "recordedAndForecast": "Relevé et prévision",
+    "noData": "Pas encore de données",
+    "hoverHint": "Survolez un point pour voir l'heure, la valeur et la source.",
+    "recorded": "Relevé",
+    "forecast": "Prévision",
+    "series": "Série",
+    "unitCol": "Unité",
+    "min": "Min",
+    "max": "Max",
+    "mean": "Moyenne",
+    "sourcesTitle": "D'où vient chaque valeur",
+    "sourcesText": "Les valeurs relevées viennent du service météo à l'emplacement de l'exploitation (estimées) tant qu'aucune station n'est connectée ; les prévisions sont celles du service. Les valeurs calculées utilisent les formules d'AGRECT.",
+    "names": {
+      "temp_c": "Température de l'air",
+      "rh_pct": "Humidité relative",
+      "rain_mm": "Pluie",
+      "wind_ms": "Vitesse du vent",
+      "gust_ms": "Rafales",
+      "rad_wm2": "Rayonnement solaire",
+      "et0_mm": "ET₀ de référence",
+      "dewpoint_c": "Point de rosée",
+      "vpd_kpa": "Déficit de pression de vapeur"
+    }
   }
 }
