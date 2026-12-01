@@ -1,34 +1,35 @@
-import { useQuery } from "@tanstack/react-query"
-import { useState } from "react"
-import { useTranslation } from "react-i18next"
-import { Link } from "react-router"
-import { useAuth } from "../../app/auth"
-import { apiGet } from "../../lib/api"
-import { activeLang } from "../blocks/types"
-import { money } from "../inventories/money"
-import type { FarmCosts } from "../inventories/types"
-import { LoadError, PageSkeleton, cardClass } from "../weather/ui"
-import { MissingPricesPanel, UnitMismatchesPanel } from "./panels"
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import { useAuth } from "../../app/auth";
+import { apiGet } from "../../lib/api";
+import { activeLang } from "../blocks/types";
+import { money } from "../inventories/money";
+import type { FarmCosts } from "../inventories/types";
+import { LoadError, PageSkeleton, cardClass, outlineBtn } from "../weather/ui";
+import { MissingPricesPanel, UnitMismatchesPanel } from "./panels";
 
 function seasonYears(): number[] {
-  const current = new Date().getFullYear()
-  return [current, current - 1, current - 2, current - 3]
+  const current = new Date().getFullYear();
+  return [current, current - 1, current - 2, current - 3];
 }
 
 export function FarmCostsPage() {
-  const { t, i18n } = useTranslation()
-  const lang = activeLang(i18n.resolvedLanguage ?? i18n.language)
-  const { currentFarmId } = useAuth()
-  const farmId = currentFarmId
-  const [season, setSeason] = useState<number>(new Date().getFullYear())
+  const { t, i18n } = useTranslation();
+  const lang = activeLang(i18n.resolvedLanguage ?? i18n.language);
+  const { currentFarmId } = useAuth();
+  const farmId = currentFarmId;
+  const [season, setSeason] = useState<number>(new Date().getFullYear());
 
   const costsQuery = useQuery({
     queryKey: ["farm-costs", farmId, season],
-    queryFn: () => apiGet<FarmCosts>(`/v1/farms/${farmId}/costs?season=${season}`),
+    queryFn: () =>
+      apiGet<FarmCosts>(`/v1/farms/${farmId}/costs?season=${season}`),
     enabled: farmId !== null,
-  })
+  });
 
-  if (farmId === null) return null
+  if (farmId === null) return null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -37,29 +38,41 @@ export function FarmCostsPage() {
           <p className="text-[12px] font-semibold uppercase tracking-wide text-mut">
             {t("costs.title")}
           </p>
-          <h1 className="text-[24px] font-bold leading-tight">{t("costs.farmTitle")}</h1>
+          <h1 className="text-[24px] font-bold leading-tight">
+            {t("costs.farmTitle")}
+          </h1>
           <p className="text-[13px] text-mut">{t("costs.sub")}</p>
         </div>
-        <label className="flex items-center gap-2 text-[13px]">
-          <span className="font-semibold text-mut">{t("costs.season")}</span>
-          <select
-            className="h-9 rounded-full border border-line bg-white px-3 text-[13px]"
-            dir="ltr"
-            value={season}
-            onChange={(change) => setSeason(Number(change.target.value))}
+        <div className="flex items-center gap-3">
+          <Link
+            to="/settings/inventories"
+            className={`inline-flex items-center ${outlineBtn}`}
           >
-            {seasonYears().map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </label>
+            {t("costs.openStock")}
+          </Link>
+          <label className="flex items-center gap-2 text-[13px]">
+            <span className="font-semibold text-mut">{t("costs.season")}</span>
+            <select
+              className="h-9 rounded-full border border-line bg-white px-3 text-[13px]"
+              dir="ltr"
+              value={season}
+              onChange={(change) => setSeason(Number(change.target.value))}
+            >
+              {seasonYears().map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
 
       {costsQuery.isLoading ? <PageSkeleton /> : null}
       {costsQuery.isError || costsQuery.data === undefined ? (
-        !costsQuery.isLoading ? <LoadError onRetry={() => void costsQuery.refetch()} /> : null
+        !costsQuery.isLoading ? (
+          <LoadError onRetry={() => void costsQuery.refetch()} />
+        ) : null
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3">
@@ -79,24 +92,42 @@ export function FarmCostsPage() {
 
           <section className={cardClass}>
             {costsQuery.data.blocks.length === 0 ? (
-              <p className="px-2 py-8 text-center text-[13px] text-mut">{t("costs.empty")}</p>
+              <p className="px-2 py-8 text-center text-[13px] text-mut">
+                {t("costs.empty")}
+              </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-start text-[13px]">
                   <thead className="text-[11px] uppercase tracking-wide text-mut">
                     <tr className="border-b border-line">
-                      <th className="py-2 text-start font-semibold">{t("costs.block")}</th>
-                      <th className="py-2 text-end font-semibold">{t("costs.total")}</th>
-                      <th className="py-2 text-end font-semibold">{t("costs.perHa")}</th>
-                      <th className="py-2 text-end font-semibold">{t("costs.products")}</th>
-                      <th className="py-2 text-end font-semibold">{t("costs.water")}</th>
+                      <th className="py-2 text-start font-semibold">
+                        {t("costs.block")}
+                      </th>
+                      <th className="py-2 text-end font-semibold">
+                        {t("costs.total")}
+                      </th>
+                      <th className="py-2 text-end font-semibold">
+                        {t("costs.perHa")}
+                      </th>
+                      <th className="py-2 text-end font-semibold">
+                        {t("costs.products")}
+                      </th>
+                      <th className="py-2 text-end font-semibold">
+                        {t("costs.water")}
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {costsQuery.data.blocks.map((block) => (
-                      <tr key={block.block_id} className="border-b border-line last:border-b-0">
+                      <tr
+                        key={block.block_id}
+                        className="border-b border-line last:border-b-0"
+                      >
                         <td className="py-3 font-semibold">
-                          <Link to={`/blocks/${block.block_id}/costs`} className="text-pri">
+                          <Link
+                            to={`/blocks/${block.block_id}/costs`}
+                            className="text-pri"
+                          >
                             {block.name}
                           </Link>
                         </td>
@@ -125,5 +156,5 @@ export function FarmCostsPage() {
         </>
       )}
     </div>
-  )
+  );
 }

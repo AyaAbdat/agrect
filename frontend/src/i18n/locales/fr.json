@@ -1423,7 +1423,8 @@
       "fuel_l": "Carburant (L)",
       "water_m3": "Eau (m³)",
       "energy_kwh": "Énergie (kWh)"
-    }
+    },
+    "openStock": "Stock et prix"
   },
   "inventories": {
     "sub": "Produits, stock et prix",

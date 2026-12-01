@@ -217,19 +217,8 @@ export function App() {
           <Route path="/week-review" element={suspended(<WeekReviewPage />)} />
           <Route path="/harvest" element={suspended(<HarvestPage />)} />
           {farmNav
-            .filter(
-              (item) =>
-                item.to !== "/blocks" &&
-                item.to !== "/today" &&
-                item.to !== "/station" &&
-                item.to !== "/season-timeline" &&
-                item.to !== "/compare" &&
-                item.to !== "/dashboards" &&
-                item.to !== "/week-review" &&
-                item.to !== "/harvest" &&
-                item.to !== "/records" &&
-                item.to !== "/compliance",
-            )
+            // Only screens not built yet get a placeholder; built ones have their own route.
+            .filter((item) => item.phase === "phase2")
             .map((item) => (
               <Route
                 key={item.to}
@@ -302,7 +291,7 @@ export function App() {
           <Route path="/records" element={suspended(<RecordsPage />)} />
           <Route path="/compliance" element={suspended(<CompliancePage />)} />
           {plansNav
-            .filter((item) => item.to !== "/team" && item.to !== "/plans")
+            .filter((item) => item.phase === "phase2")
             .map((item) => (
               <Route
                 key={item.to}
@@ -313,17 +302,8 @@ export function App() {
               />
             ))}
           {blockNav
-            .filter(
-              (item) =>
-                item.segment !== "setup" &&
-                item.segment !== "overview" &&
-                item.segment !== "weather" &&
-                item.segment !== "soil-water" &&
-                item.segment !== "stages" &&
-                item.segment !== "maps" &&
-                item.segment !== "pests" &&
-                item.segment !== "journal",
-            )
+            // Only screens not built yet get a placeholder; built ones have their own route.
+            .filter((item) => item.phase === "phase2")
             .map((item) => (
               <Route
                 key={item.segment}
