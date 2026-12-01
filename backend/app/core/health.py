@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -9,6 +11,16 @@ from app.core.db import engine
 router = APIRouter()
 
 APP_VERSION = "0.1.0"
+_COMMIT_FILE = Path(__file__).resolve().parent.parent / "BUILD_COMMIT"
+
+
+def _version() -> str:
+    """App version plus the deployed commit when deploy.sh wrote it (e.g. 0.1.0+872c287)."""
+    try:
+        commit = _COMMIT_FILE.read_text(encoding="ascii").strip()
+    except OSError:
+        return APP_VERSION
+    return f"{APP_VERSION}+{commit}" if commit else APP_VERSION
 
 
 class HealthOut(BaseModel):
@@ -31,7 +43,7 @@ def health() -> HealthOut | JSONResponse:
                 "status": "degraded",
                 "db": "down",
                 "postgis": None,
-                "version": APP_VERSION,
+                "version": _version(),
             },
         )
-    return HealthOut(status="ok", db="ok", postgis=str(postgis), version=APP_VERSION)
+    return HealthOut(status="ok", db="ok", postgis=str(postgis), version=_version())

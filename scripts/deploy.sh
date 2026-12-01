@@ -9,6 +9,7 @@ if [[ ! -f .env.prod ]]; then
 fi
 
 git pull --ff-only
+git rev-parse --short HEAD > backend/app/BUILD_COMMIT
 docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
 
 deadline=$((SECONDS + 120))

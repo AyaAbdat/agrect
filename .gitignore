@@ -16,3 +16,4 @@ coverage/
 .DS_Store
 Thumbs.db
 .idea/
+backend/app/BUILD_COMMIT
