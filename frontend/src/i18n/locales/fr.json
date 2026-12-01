@@ -31,7 +31,9 @@
     "team": "Équipe",
     "settings": "Paramètres",
     "records": "Registres",
-    "compliance": "Conformité"
+    "compliance": "Conformité",
+    "costs": "Coûts et stock",
+    "alerts": "Alertes et tâches"
   },
   "top": {
     "allBlocks": "Tous les blocs",

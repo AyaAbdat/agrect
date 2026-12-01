@@ -18,6 +18,8 @@ export const farmNav: NavItem[] = [
   { to: "/harvest", labelKey: "nav.harvest", phase: "mvp" },
   { to: "/records", labelKey: "nav.records", phase: "mvp" },
   { to: "/compliance", labelKey: "nav.compliance", phase: "mvp" },
+  { to: "/costs", labelKey: "nav.costs", phase: "mvp" },
+  { to: "/alerts", labelKey: "nav.alerts", phase: "mvp" },
 ]
 
 export const blockNav: { segment: string; labelKey: string; phase: Phase }[] = [

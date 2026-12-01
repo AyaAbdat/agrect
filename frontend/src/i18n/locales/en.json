@@ -31,7 +31,9 @@
     "team": "Team",
     "settings": "Settings",
     "records": "Records",
-    "compliance": "Compliance"
+    "compliance": "Compliance",
+    "costs": "Costs and stock",
+    "alerts": "Alerts and tasks"
   },
   "top": {
     "allBlocks": "All blocks",
