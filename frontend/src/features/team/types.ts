@@ -181,6 +181,8 @@ export type Qualification = {
   expires_on: string | null
   valid_today: boolean
   expiring_60d: boolean
+  has_file: boolean
+  mime: string | null
   version: number
 }
 

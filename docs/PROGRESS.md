@@ -2,7 +2,7 @@
 
 ## Current state
 
-Scores done (T73)
+Compliance water, farm map, audit pack and certificates done (T74–T77)
 
 ## Done
 
@@ -63,6 +63,7 @@ Scores done (T73)
 - T70–T71 pests: traps, daily counts, thresholds, trap alert, trap page
 - T72 IPM plan per block with steps, beneficials, allowed products and stock, deviations
 - T73 scores: plan vs actual per block (water, crop, soil), 8-week trend
+- T74–T77 compliance water permits, farm map features, audit pack (print to PDF + attachments zip), certificate files on qualifications
 
 ## Next
 

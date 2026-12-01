@@ -1,14 +1,15 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
-import { useTranslation } from "react-i18next"
-import { Link, useParams } from "react-router"
-import { useAuth } from "../../app/auth"
-import { Drawer } from "../../components/Drawer"
-import { ApiError, apiGet, apiSend } from "../../lib/api"
-import { activeLang } from "../blocks/types"
-import { operationTypeKey } from "../journal/display"
-import type { OperationType } from "../journal/types"
-import { formatMediumDate } from "../weather/format"
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useParams } from "react-router";
+import { useAuth } from "../../app/auth";
+import { Drawer } from "../../components/Drawer";
+import { ApiError, apiGet, apiSend, apiUpload } from "../../lib/api";
+import { activeLang } from "../blocks/types";
+import { FILE_ACCEPT, openFile } from "../compliance/files";
+import { operationTypeKey } from "../journal/display";
+import type { OperationType } from "../journal/types";
+import { formatMediumDate } from "../weather/format";
 import {
   ChoiceChip,
   FieldError,
@@ -20,8 +21,8 @@ import {
   fieldClass,
   outlineBtn,
   primaryBtn,
-} from "../weather/ui"
-import type { PersonDetail, Qualification, QualificationKind } from "./types"
+} from "../weather/ui";
+import type { PersonDetail, Qualification, QualificationKind } from "./types";
 
 const KINDS: QualificationKind[] = [
   "spray_applicator",
@@ -29,13 +30,13 @@ const KINDS: QualificationKind[] = [
   "hygiene",
   "health_safety",
   "other",
-]
+];
 
 const ERRORS: Record<string, string> = {
   "qualification.date_in_future": "people.errors.dateInFuture",
   "qualification.expiry_before_date": "people.errors.expiryBeforeDate",
   "conflict.version": "people.errors.conflict",
-}
+};
 
 function QualificationForm({
   farmId,
@@ -44,62 +45,73 @@ function QualificationForm({
   onClose,
   onSaved,
 }: {
-  farmId: string
-  workerId: string
-  item: Qualification | null
-  onClose: () => void
-  onSaved: () => void
+  farmId: string;
+  workerId: string;
+  item: Qualification | null;
+  onClose: () => void;
+  onSaved: () => void;
 }) {
-  const { t } = useTranslation()
-  const [kind, setKind] = useState<QualificationKind | null>(item?.kind ?? null)
-  const [title, setTitle] = useState(item?.title ?? "")
-  const [obtained, setObtained] = useState(item?.obtained_on ?? "")
-  const [expires, setExpires] = useState(item?.expires_on ?? "")
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [saving, setSaving] = useState(false)
+  const { t } = useTranslation();
+  const [kind, setKind] = useState<QualificationKind | null>(
+    item?.kind ?? null,
+  );
+  const [title, setTitle] = useState(item?.title ?? "");
+  const [obtained, setObtained] = useState(item?.obtained_on ?? "");
+  const [expires, setExpires] = useState(item?.expires_on ?? "");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
 
   async function submit() {
-    const next: Record<string, string> = {}
-    if (kind === null) next.kind = "people.errors.kindRequired"
-    if (obtained === "") next.obtained_on = "people.errors.dateRequired"
+    const next: Record<string, string> = {};
+    if (kind === null) next.kind = "people.errors.kindRequired";
+    if (obtained === "") next.obtained_on = "people.errors.dateRequired";
     if (Object.keys(next).length > 0) {
-      setErrors(next)
-      return
+      setErrors(next);
+      return;
     }
-    setSaving(true)
-    setErrors({})
+    setSaving(true);
+    setErrors({});
     const body = {
       kind,
       title: title.trim() === "" ? null : title.trim(),
       obtained_on: obtained,
       expires_on: expires === "" ? null : expires,
-    }
+    };
     try {
       if (item === null) {
-        await apiSend("POST", `/v1/farms/${farmId}/people/${workerId}/qualifications`, body)
+        await apiSend(
+          "POST",
+          `/v1/farms/${farmId}/people/${workerId}/qualifications`,
+          body,
+        );
       } else {
-        await apiSend("PATCH", `/v1/farms/${farmId}/qualifications/${item.id}`, body, {
-          "If-Match": String(item.version),
-        })
+        await apiSend(
+          "PATCH",
+          `/v1/farms/${farmId}/qualifications/${item.id}`,
+          body,
+          {
+            "If-Match": String(item.version),
+          },
+        );
       }
-      onSaved()
-      onClose()
+      onSaved();
+      onClose();
     } catch (error: unknown) {
       if (error instanceof ApiError) {
-        const fields: Record<string, string> = {}
+        const fields: Record<string, string> = {};
         for (const [field, code] of Object.entries(error.fields)) {
-          fields[field] = ERRORS[code] ?? "people.errors.save"
+          fields[field] = ERRORS[code] ?? "people.errors.save";
         }
         setErrors(
           Object.keys(fields).length > 0
             ? fields
             : { form: ERRORS[error.code] ?? "people.errors.save" },
-        )
+        );
       } else {
-        setErrors({ form: "people.errors.save" })
+        setErrors({ form: "people.errors.save" });
       }
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
@@ -107,15 +119,19 @@ function QualificationForm({
     <form
       className="flex flex-col gap-4"
       onSubmit={(event) => {
-        event.preventDefault()
-        void submit()
+        event.preventDefault();
+        void submit();
       }}
     >
       <div>
         <FieldLabel label={t("people.qual.kind")} tag="required" />
         <div className="flex flex-wrap gap-2">
           {KINDS.map((option) => (
-            <ChoiceChip key={option} selected={kind === option} onClick={() => setKind(option)}>
+            <ChoiceChip
+              key={option}
+              selected={kind === option}
+              onClick={() => setKind(option)}
+            >
               {t(`people.kinds.${option}`)}
             </ChoiceChip>
           ))}
@@ -171,45 +187,97 @@ function QualificationForm({
         </button>
       </div>
     </form>
-  )
+  );
 }
 
 export function PersonPage() {
-  const { t, i18n } = useTranslation()
-  const lang = activeLang(i18n.resolvedLanguage ?? i18n.language)
-  const { workerId = "" } = useParams()
-  const { currentFarmId } = useAuth()
-  const farmId = currentFarmId ?? ""
-  const queryClient = useQueryClient()
-  const [drawerOpen, setDrawerOpen] = useState(false)
-  const [editing, setEditing] = useState<Qualification | null>(null)
+  const { t, i18n } = useTranslation();
+  const lang = activeLang(i18n.resolvedLanguage ?? i18n.language);
+  const { workerId = "" } = useParams();
+  const { currentFarmId } = useAuth();
+  const farmId = currentFarmId ?? "";
+  const queryClient = useQueryClient();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [editing, setEditing] = useState<Qualification | null>(null);
 
   const personQuery = useQuery({
     queryKey: ["person", farmId, workerId],
-    queryFn: () => apiGet<PersonDetail>(`/v1/farms/${farmId}/people/${workerId}`),
+    queryFn: () =>
+      apiGet<PersonDetail>(`/v1/farms/${farmId}/people/${workerId}`),
     enabled: farmId !== "" && workerId !== "",
-  })
+  });
 
   function refresh() {
-    void queryClient.invalidateQueries({ queryKey: ["person", farmId, workerId] })
-    void queryClient.invalidateQueries({ queryKey: ["people", farmId] })
-    void queryClient.invalidateQueries({ queryKey: ["records", farmId] })
+    void queryClient.invalidateQueries({
+      queryKey: ["person", farmId, workerId],
+    });
+    void queryClient.invalidateQueries({ queryKey: ["people", farmId] });
+    void queryClient.invalidateQueries({ queryKey: ["records", farmId] });
+  }
+
+  const [fileError, setFileError] = useState<string | undefined>();
+
+  async function uploadCertificate(item: Qualification, file: File) {
+    const form = new FormData();
+    form.append("file", file);
+    setFileError(undefined);
+    try {
+      await apiUpload(
+        `/v1/farms/${farmId}/qualifications/${item.id}/file`,
+        form,
+        undefined,
+        {
+          method: "PUT",
+          headers: { "If-Match": String(item.version) },
+        },
+      );
+    } catch (err: unknown) {
+      const code =
+        err instanceof ApiError
+          ? (err.fields as Record<string, string> | null)?.file
+          : undefined;
+      setFileError(code ?? "people.certificateError");
+    } finally {
+      refresh();
+    }
+  }
+
+  async function removeCertificate(item: Qualification) {
+    try {
+      await apiSend(
+        "DELETE",
+        `/v1/farms/${farmId}/qualifications/${item.id}/file`,
+        undefined,
+        {
+          "If-Match": String(item.version),
+        },
+      );
+    } finally {
+      refresh();
+    }
   }
 
   async function remove(item: Qualification) {
     try {
-      await apiSend("DELETE", `/v1/farms/${farmId}/qualifications/${item.id}`, undefined, {
-        "If-Match": String(item.version),
-      })
+      await apiSend(
+        "DELETE",
+        `/v1/farms/${farmId}/qualifications/${item.id}`,
+        undefined,
+        {
+          "If-Match": String(item.version),
+        },
+      );
     } finally {
-      refresh()
+      refresh();
     }
   }
 
-  if (personQuery.isPending) return <PageSkeleton />
-  if (personQuery.isError) return <LoadError onRetry={() => void personQuery.refetch()} />
-  const person = personQuery.data
-  const date = (value: string | null) => (value === null ? "—" : formatMediumDate(value, lang))
+  if (personQuery.isPending) return <PageSkeleton />;
+  if (personQuery.isError)
+    return <LoadError onRetry={() => void personQuery.refetch()} />;
+  const person = personQuery.data;
+  const date = (value: string | null) =>
+    value === null ? "—" : formatMediumDate(value, lang);
 
   return (
     <div className="flex flex-col gap-4">
@@ -232,7 +300,9 @@ export function PersonPage() {
           <dt className="text-mut">{t("team.workers.role")}</dt>
           <dd>{t(`team.roles.${person.worker.role}`)}</dd>
           <dt className="text-mut">{t("team.workers.phone")}</dt>
-          <dd dir="ltr" className="text-start">{person.worker.phone ?? "—"}</dd>
+          <dd dir="ltr" className="text-start">
+            {person.worker.phone ?? "—"}
+          </dd>
           <dt className="text-mut">{t("people.login")}</dt>
           <dd>{person.login ? t("people.yes") : t("people.noLogin")}</dd>
           <dt className="text-mut">{t("team.workers.active")}</dt>
@@ -243,37 +313,59 @@ export function PersonPage() {
       <section className={cardClass}>
         <div className="mb-3 flex items-start justify-between">
           <div>
-            <h2 className="text-[15px] font-bold">{t("people.qualifications")}</h2>
-            <p className="text-[12px] text-mut">{t("people.qualificationsSub")}</p>
+            <h2 className="text-[15px] font-bold">
+              {t("people.qualifications")}
+            </h2>
+            <p className="text-[12px] text-mut">
+              {t("people.qualificationsSub")}
+            </p>
           </div>
           <button
             type="button"
             className={primaryBtn}
             onClick={() => {
-              setEditing(null)
-              setDrawerOpen(true)
+              setEditing(null);
+              setDrawerOpen(true);
             }}
           >
             {t("people.addQualification")}
           </button>
         </div>
         {person.qualifications.length === 0 ? (
-          <p className="py-6 text-center text-[13px] text-mut">{t("people.noQualifications")}</p>
+          <p className="py-6 text-center text-[13px] text-mut">
+            {t("people.noQualifications")}
+          </p>
         ) : (
           <table className="w-full text-[13px]">
             <thead className="text-[11px] uppercase tracking-wide text-mut">
               <tr className="border-b border-line">
-                <th className="py-2 pe-3 text-start">{t("people.qual.kind")}</th>
-                <th className="py-2 pe-3 text-start">{t("people.qual.title")}</th>
-                <th className="py-2 pe-3 text-start">{t("people.qual.date")}</th>
-                <th className="py-2 pe-3 text-start">{t("people.qual.expires")}</th>
+                <th className="py-2 pe-3 text-start">
+                  {t("people.qual.kind")}
+                </th>
+                <th className="py-2 pe-3 text-start">
+                  {t("people.qual.title")}
+                </th>
+                <th className="py-2 pe-3 text-start">
+                  {t("people.qual.date")}
+                </th>
+                <th className="py-2 pe-3 text-start">
+                  {t("people.qual.expires")}
+                </th>
+                <th className="py-2 pe-3 text-start">
+                  {t("people.certificate")}
+                </th>
                 <th className="py-2 text-end" />
               </tr>
             </thead>
             <tbody>
               {person.qualifications.map((item) => (
-                <tr key={item.id} className="border-b border-line last:border-b-0">
-                  <td className="py-2.5 pe-3 font-semibold">{t(`people.kinds.${item.kind}`)}</td>
+                <tr
+                  key={item.id}
+                  className="border-b border-line last:border-b-0"
+                >
+                  <td className="py-2.5 pe-3 font-semibold">
+                    {t(`people.kinds.${item.kind}`)}
+                  </td>
                   <td className="py-2.5 pe-3">{item.title ?? "—"}</td>
                   <td className="py-2.5 pe-3">{date(item.obtained_on)}</td>
                   <td className="py-2.5 pe-3">
@@ -288,13 +380,51 @@ export function PersonPage() {
                       </span>
                     ) : null}
                   </td>
+                  <td className="py-2.5 pe-3">
+                    {item.has_file ? (
+                      <span className="flex flex-wrap items-center gap-x-3">
+                        <button
+                          type="button"
+                          className="text-[12px] font-semibold text-pri hover:underline"
+                          onClick={() =>
+                            void openFile(
+                              `/v1/farms/${farmId}/qualifications/${item.id}/file`,
+                            )
+                          }
+                        >
+                          {t("people.viewCertificate")}
+                        </button>
+                        <button
+                          type="button"
+                          className="text-[12px] text-mut hover:underline"
+                          onClick={() => void removeCertificate(item)}
+                        >
+                          {t("people.removeCertificate")}
+                        </button>
+                      </span>
+                    ) : (
+                      <label className="cursor-pointer text-[12px] font-semibold text-pri hover:underline">
+                        {t("people.attachCertificate")}
+                        <input
+                          type="file"
+                          accept={FILE_ACCEPT}
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) void uploadCertificate(item, file);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                    )}
+                  </td>
                   <td className="py-2.5 text-end">
                     <button
                       type="button"
                       className="me-3 text-[12px] font-semibold text-pri hover:underline"
                       onClick={() => {
-                        setEditing(item)
-                        setDrawerOpen(true)
+                        setEditing(item);
+                        setDrawerOpen(true);
                       }}
                     >
                       {t("people.edit")}
@@ -312,30 +442,46 @@ export function PersonPage() {
             </tbody>
           </table>
         )}
+        <FieldError message={fileError} />
+        <p className="mt-2 text-[11px] text-mut">
+          {t("people.certificateHint")}
+        </p>
       </section>
 
       <section className={cardClass}>
         <h2 className="text-[15px] font-bold">{t("people.records")}</h2>
         <p className="mb-3 text-[12px] text-mut">{t("people.recordsSub")}</p>
         {person.records.length === 0 ? (
-          <p className="py-6 text-center text-[13px] text-mut">{t("people.noRecords")}</p>
+          <p className="py-6 text-center text-[13px] text-mut">
+            {t("people.noRecords")}
+          </p>
         ) : (
           <table className="w-full text-[13px]">
             <thead className="text-[11px] uppercase tracking-wide text-mut">
               <tr className="border-b border-line">
                 <th className="py-2 pe-3 text-start">{t("records.colDate")}</th>
                 <th className="py-2 pe-3 text-start">{t("people.record")}</th>
-                <th className="py-2 pe-3 text-start">{t("records.colBlocks")}</th>
+                <th className="py-2 pe-3 text-start">
+                  {t("records.colBlocks")}
+                </th>
                 <th className="py-2 text-start">{t("people.as")}</th>
               </tr>
             </thead>
             <tbody>
               {person.records.map((row) => (
-                <tr key={row.operation_id} className="border-b border-line last:border-b-0">
+                <tr
+                  key={row.operation_id}
+                  className="border-b border-line last:border-b-0"
+                >
                   <td className="py-2.5 pe-3">{date(row.date)}</td>
-                  <td className="py-2.5 pe-3">{t(operationTypeKey(row.type as OperationType))}</td>
                   <td className="py-2.5 pe-3">
-                    <Link to={`/blocks/${row.block_id}/journal`} className="text-pri hover:underline">
+                    {t(operationTypeKey(row.type as OperationType))}
+                  </td>
+                  <td className="py-2.5 pe-3">
+                    <Link
+                      to={`/blocks/${row.block_id}/journal`}
+                      className="text-pri hover:underline"
+                    >
                       {row.block_name}
                     </Link>
                   </td>
@@ -351,7 +497,11 @@ export function PersonPage() {
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
         crumb={t("people.crumb")}
-        title={editing === null ? t("people.addQualification") : t("people.editQualification")}
+        title={
+          editing === null
+            ? t("people.addQualification")
+            : t("people.editQualification")
+        }
       >
         {drawerOpen ? (
           <QualificationForm
@@ -365,5 +515,5 @@ export function PersonPage() {
         ) : null}
       </Drawer>
     </div>
-  )
+  );
 }

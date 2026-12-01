@@ -1,4 +1,4 @@
-export type WaterSourceKind = "borehole" | "basin" | "network"
+export type WaterSourceKind = "borehole" | "well" | "basin" | "canal" | "network" | "other"
 
 export type CapacityChoice = "priority" | "share" | "more_shifts"
 

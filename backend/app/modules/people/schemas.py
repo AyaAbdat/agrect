@@ -33,6 +33,8 @@ class QualificationOut(ApiModel):
     expires_on: date | None
     valid_today: bool
     expiring_60d: bool
+    has_file: bool = False
+    mime: str | None = None
     version: int
 
 

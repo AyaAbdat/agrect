@@ -95,13 +95,17 @@ export function apiUpload<T>(
   path: string,
   formData: FormData,
   onProgress?: (percent: number) => void,
+  options?: { method?: "POST" | "PUT"; headers?: Record<string, string> },
 ): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open("POST", path)
+    xhr.open(options?.method ?? "POST", path)
     const token = getToken()
     if (token !== null) {
       xhr.setRequestHeader("Authorization", `Bearer ${token}`)
+    }
+    for (const [name, value] of Object.entries(options?.headers ?? {})) {
+      xhr.setRequestHeader(name, value)
     }
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable && event.total > 0) {

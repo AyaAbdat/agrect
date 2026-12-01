@@ -1361,7 +1361,10 @@
     "kinds": {
       "borehole": "Forage",
       "basin": "Bassin",
-      "network": "Réseau"
+      "network": "Réseau",
+      "well": "Puits",
+      "canal": "Canal",
+      "other": "Autre"
     },
     "ec": "CE de l'eau",
     "basinVolume": "Volume du bassin",
@@ -2652,7 +2655,13 @@
       "expiryBeforeDate": "La date d'expiration est antérieure à la date d'obtention.",
       "conflict": "Quelqu'un d'autre a modifié cet élément. Rechargez et réessayez.",
       "save": "Enregistrement impossible."
-    }
+    },
+    "certificate": "Certificat",
+    "attachCertificate": "Joindre un PDF ou une photo",
+    "viewCertificate": "Voir",
+    "removeCertificate": "Retirer",
+    "certificateHint": "Certificats : PDF, JPEG, PNG ou WEBP. Ils sont inclus dans les pièces jointes du dossier d'audit.",
+    "certificateError": "Impossible de joindre le fichier. Réessayez."
   },
   "tasks": {
     "new": "Nouvelle tâche",
@@ -2822,6 +2831,194 @@
       "fileType": "Utilisez un fichier PDF, JPEG, PNG ou WEBP.",
       "fileTooLarge": "Le fichier est trop volumineux.",
       "save": "Enregistrement impossible."
+    },
+    "cancel": "Annuler",
+    "calculated": "Calculé",
+    "water": {
+      "title": "Sources d'eau",
+      "add": "Ajouter une source d'eau",
+      "empty": "Aucune source d'eau",
+      "emptyText": "Ajoutez chaque puits, forage, bassin, canal ou branchement au réseau qui alimente l'exploitation.",
+      "cols": {
+        "name": "Nom",
+        "kind": "Type",
+        "permit": "Autorisation",
+        "expires": "Expire le",
+        "used": "Utilisé / autorisé"
+      },
+      "needed": {
+        "yes": "Oui",
+        "no": "Non",
+        "unsure": "Je ne sais pas"
+      },
+      "per": {
+        "year": "An",
+        "season": "Saison",
+        "month": "Mois"
+      },
+      "permitTitle": "Source d'eau et autorisation",
+      "permitHint": "Choisissez une source dans la liste pour saisir son autorisation.",
+      "fields": {
+        "needed": "Autorisation nécessaire",
+        "document": "Document d'autorisation",
+        "expires": "Expire le",
+        "allowed": "Volume autorisé (m³)",
+        "per": "Par",
+        "conditions": "Conditions de l'autorisation"
+      },
+      "attach": "Joindre",
+      "replace": "Remplacer le fichier",
+      "view": "Voir",
+      "save": "Enregistrer l'autorisation",
+      "saved": "Enregistré",
+      "number": "Saisissez un nombre",
+      "conflict": "Quelqu'un d'autre a modifié cette autorisation. Rechargez et réessayez.",
+      "saveError": "Enregistrement impossible. Réessayez.",
+      "nameRequired": "Saisissez un nom",
+      "useTitle": "Utilisation de l'autorisation",
+      "useSub": "Pour la source choisie",
+      "used": "Utilisé sur la période",
+      "allowed": "Autorisé",
+      "left": "Restant",
+      "expiresIn": "L'autorisation expire dans",
+      "days": "{{count}} jours",
+      "usedNote": "Utilisé = irrigation saisie sur les blocs alimentés par cette source.",
+      "usedFrom": "Utilisé = irrigation saisie sur {{blocks}} (blocs alimentés par les pompes de cette source).",
+      "noPump": "Aucune pompe n'est reliée à cette source, AGRECT ne peut donc pas savoir quels blocs elle alimente. Reliez une pompe à cette source dans la station de fertigation.",
+      "analyses": "Analyses",
+      "analysesCount": "{{count}} analyse(s) d'eau enregistrée(s).",
+      "openAnalyses": "Analyses d'eau",
+      "sharedNote": "Les mêmes sources apparaissent dans la station de fertigation, où vous les reliez aux pompes."
+    },
+    "map": {
+      "hint": "Vos blocs apparaissent en contour. Ajoutez un point ou une zone pour chaque local, source d'eau, installation ou zone tampon.",
+      "add": "Ajouter un élément",
+      "crumb": "Conformité › Carte de l'exploitation",
+      "kindsTitle": "Types d'éléments",
+      "kinds": {
+        "water_source": "Source d'eau",
+        "chemical_store": "Local phytosanitaire",
+        "fertiliser_store": "Stockage d'engrais",
+        "fuel_tank": "Cuve de carburant",
+        "building": "Bâtiment",
+        "worker_facilities": "Installations du personnel",
+        "buffer_zone": "Zone tampon",
+        "non_crop_area": "Zone non cultivée"
+      },
+      "kind": "Type",
+      "shape": "Forme",
+      "shapes": {
+        "point": "Point",
+        "area": "Zone"
+      },
+      "pointHint": "Cliquez sur la carte pour le placer.",
+      "areaHint": "Dessinez le contour sur la carte, puis enregistrez.",
+      "placed": "Point placé.",
+      "drawn": "Zone dessinée.",
+      "drawFirst": "Placez d'abord un point ou dessinez une zone sur la carte.",
+      "area": "Surface",
+      "name": "Nom",
+      "notes": "Notes",
+      "file": "Photo ou document",
+      "viewFile": "Voir le fichier",
+      "delete": "Supprimer",
+      "save": "Enregistrer l'élément",
+      "saveError": "Enregistrement impossible. Réessayez."
+    },
+    "audit": {
+      "build": "Préparer le dossier",
+      "season": "Saison",
+      "language": "Langue",
+      "languages": {
+        "ar": "Arabe",
+        "fr": "Français",
+        "en": "Anglais"
+      },
+      "ggn": "Numéro GLOBALG.A.P. (GGN)",
+      "ggnHint": "Imprimé sur la couverture.",
+      "contents": "Contenu",
+      "contentsSub": "Dans cet ordre",
+      "sections": {
+        "cover": "Couverture",
+        "readiness": "Synthèse de préparation",
+        "spray": "Registre des traitements",
+        "fertiliser": "Registre de fertilisation",
+        "irrigation": "Registre d'irrigation",
+        "documents": "Documents",
+        "lab": "Analyses de laboratoire",
+        "water": "Sources d'eau et autorisations",
+        "equipment": "Contrôles du matériel",
+        "people": "Personnel et qualifications",
+        "farmMap": "Éléments de la carte",
+        "ipm": "Plans PBI",
+        "protocols": "Protocoles d'hygiène"
+      },
+      "sectionHints": {
+        "cover": "Exploitation, saison, cultures, GGN",
+        "readiness": "Ce qui est complet et ce qui manque",
+        "spray": "Date, blocs, produits, applicateur, délai avant récolte",
+        "fertiliser": "Date, blocs, produits, N, P₂O₅, K₂O",
+        "irrigation": "Date, blocs, durée, lame, volume",
+        "documents": "Procédures, analyses de risques, autorisations, certificats",
+        "lab": "Analyses de sol, d'eau, foliaires et de résidus",
+        "water": "Autorisation, expiration, volume autorisé et utilisé",
+        "equipment": "Étalonnages et contrôles avec résultat",
+        "people": "Formations et certificats avec expiration",
+        "farmMap": "Locaux, eau, installations, zones tampons",
+        "ipm": "Déclenchements, étapes et produits autorisés par bloc",
+        "protocols": "Règles et signatures du personnel"
+      },
+      "readiness": "Préparation",
+      "r": {
+        "records": "Traitements et fertilisations complets",
+        "documents": "Documents expirés",
+        "qualifications": "Qualifications expirées",
+        "permits": "Autorisations d'eau expirées",
+        "equipment": "Contrôles du matériel non conformes",
+        "files": "Fichiers joints",
+        "selfAssessment": "Auto-évaluation GLOBALG.A.P.",
+        "notLoaded": "Pas encore disponible (liste des critères non chargée)"
+      },
+      "export": "Exporter",
+      "exportPdf": "Ouvrir le dossier pour l'enregistrer en PDF",
+      "exportZip": "Télécharger les pièces jointes (zip)",
+      "exportNote": "Le dossier s'ouvre dans un nouvel onglet avec la fenêtre d'impression ; choisissez « Enregistrer au format PDF ». Le zip contient chaque fichier joint, rangé par dossier, avec une liste du contenu.",
+      "zipError": "Impossible de préparer le zip. Réessayez.",
+      "print": {
+        "kicker": "Dossier d'audit",
+        "season": "Saison {{season}}",
+        "crops": "Blocs et cultures",
+        "generated": "Généré par AGRECT le {{date}}",
+        "printButton": "Imprimer ou enregistrer en PDF",
+        "item": "Élément",
+        "value": "Valeur",
+        "none": "Rien d'enregistré pour cette saison.",
+        "date": "Date",
+        "blocks": "Blocs",
+        "target": "Cible",
+        "products": "Produits (total)",
+        "applicators": "Applicateur",
+        "harvestFrom": "Récolte à partir du",
+        "status": "État",
+        "complete": "Complet",
+        "incomplete": "Champs manquants",
+        "kgHa": "N, P₂O₅ et K₂O en kg/ha.",
+        "duration": "Minutes",
+        "title": "Titre",
+        "kind": "Type",
+        "due": "Échéance / expiration",
+        "result": "Résultat",
+        "file": "Fichier",
+        "attached": "Joint",
+        "expired": "expiré",
+        "valid": "Valide",
+        "allowed": "Autorisé",
+        "used": "Utilisé sur la période",
+        "person": "Personne",
+        "obtained": "Obtenu le",
+        "notes": "Notes",
+        "footer": "Chaque chiffre provient des saisies faites dans AGRECT. Les fichiers joints sont dans le zip des pièces jointes de la même saison."
+      }
     }
   },
   "alertsPage": {
@@ -2999,5 +3196,16 @@
     "howSoil": "Sol : part des jours où le bilan hydrique était OK plutôt que « irriguer bientôt » (les jours sans données ne comptent pas).",
     "howFarm": "Score du bloc = moyenne des parties qui ont des données. Les chiffres de l'exploitation sont pondérés par la surface des blocs. 8 dernières semaines complètes.",
     "colours": "Couleurs : 80 et plus vert · 65–79 orange · moins de 65 rouge."
+  },
+  "feature": {
+    "kind_required": "Choisissez un type",
+    "geometry_invalid": "Placez un point ou dessinez une zone",
+    "not_found": "Introuvable"
+  },
+  "water": {
+    "allowed_negative": "Le volume ne peut pas être négatif"
+  },
+  "audit": {
+    "season_invalid": "Choisissez une saison valide"
   }
 }

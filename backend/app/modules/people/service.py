@@ -65,6 +65,8 @@ def _out(row: Qualification, today: date) -> QualificationOut:
         expires_on=row.expires_on,
         valid_today=calc.valid_on(row.obtained_on, row.expires_on, today),
         expiring_60d=calc.expiring_within(row.expires_on, today, EXPIRING_DAYS),
+        has_file=row.file_path is not None,
+        mime=row.mime,
         version=row.version,
     )
 

@@ -1361,7 +1361,10 @@
     "kinds": {
       "borehole": "Borehole",
       "basin": "Basin",
-      "network": "Network"
+      "network": "Network",
+      "well": "Well",
+      "canal": "Canal",
+      "other": "Other"
     },
     "ec": "Water EC",
     "basinVolume": "Basin volume",
@@ -2652,7 +2655,13 @@
       "expiryBeforeDate": "The expiry date is before the date obtained.",
       "conflict": "Someone else changed this. Reload and try again.",
       "save": "Could not save."
-    }
+    },
+    "certificate": "Certificate",
+    "attachCertificate": "Attach PDF or photo",
+    "viewCertificate": "View",
+    "removeCertificate": "Remove",
+    "certificateHint": "Certificates: PDF, JPEG, PNG or WEBP. They go into the audit pack attachments.",
+    "certificateError": "Could not attach the file. Try again."
   },
   "tasks": {
     "new": "New task",
@@ -2822,6 +2831,194 @@
       "fileType": "Use a PDF, JPEG, PNG or WEBP file.",
       "fileTooLarge": "The file is too large.",
       "save": "Could not save."
+    },
+    "cancel": "Cancel",
+    "calculated": "Calculated",
+    "water": {
+      "title": "Water sources",
+      "add": "Add water source",
+      "empty": "No water sources yet",
+      "emptyText": "Add each well, borehole, reservoir, canal or network connection that feeds the farm.",
+      "cols": {
+        "name": "Name",
+        "kind": "Kind",
+        "permit": "Permit",
+        "expires": "Expires",
+        "used": "Used / allowed"
+      },
+      "needed": {
+        "yes": "Yes",
+        "no": "No",
+        "unsure": "Not sure"
+      },
+      "per": {
+        "year": "Year",
+        "season": "Season",
+        "month": "Month"
+      },
+      "permitTitle": "Water source and permit",
+      "permitHint": "Pick a source in the list to fill in its permit.",
+      "fields": {
+        "needed": "Permit needed",
+        "document": "Permit document",
+        "expires": "Expires on",
+        "allowed": "Allowed volume (m³)",
+        "per": "Per",
+        "conditions": "Conditions in the permit"
+      },
+      "attach": "Attach",
+      "replace": "Replace file",
+      "view": "View",
+      "save": "Save permit",
+      "saved": "Saved",
+      "number": "Enter a number",
+      "conflict": "Someone else changed this permit. Reload and try again.",
+      "saveError": "Could not save. Try again.",
+      "nameRequired": "Enter a name",
+      "useTitle": "Permit use",
+      "useSub": "For the selected source",
+      "used": "Used this period",
+      "allowed": "Allowed",
+      "left": "Left",
+      "expiresIn": "Permit expires in",
+      "days": "{{count}} days",
+      "usedNote": "Used = irrigation logged on blocks fed by this source.",
+      "usedFrom": "Used = irrigation logged on {{blocks}} (blocks fed by this source's pumps).",
+      "noPump": "No pump is linked to this source yet, so AGRECT cannot know which blocks it feeds. Link a pump to it in the fertigation station.",
+      "analyses": "Analyses",
+      "analysesCount": "{{count}} water analyses on file.",
+      "openAnalyses": "Water analyses",
+      "sharedNote": "The same sources appear in the fertigation station, where you link them to pumps."
+    },
+    "map": {
+      "hint": "Your blocks show as outlines. Add a point or an area for each store, water source, facility or buffer zone.",
+      "add": "Add feature",
+      "crumb": "Compliance › Farm map",
+      "kindsTitle": "Feature kinds",
+      "kinds": {
+        "water_source": "Water source",
+        "chemical_store": "Chemical store",
+        "fertiliser_store": "Fertiliser store",
+        "fuel_tank": "Fuel tank",
+        "building": "Building",
+        "worker_facilities": "Worker facilities",
+        "buffer_zone": "Buffer zone",
+        "non_crop_area": "Non-crop area"
+      },
+      "kind": "Kind",
+      "shape": "Shape",
+      "shapes": {
+        "point": "Point",
+        "area": "Area"
+      },
+      "pointHint": "Click the map to place it.",
+      "areaHint": "Draw the outline on the map, then save.",
+      "placed": "Point placed.",
+      "drawn": "Area drawn.",
+      "drawFirst": "Place a point or draw an area on the map first.",
+      "area": "Area",
+      "name": "Name",
+      "notes": "Notes",
+      "file": "Photo or document",
+      "viewFile": "View file",
+      "delete": "Delete",
+      "save": "Save feature",
+      "saveError": "Could not save. Try again."
+    },
+    "audit": {
+      "build": "Build the pack",
+      "season": "Season",
+      "language": "Language",
+      "languages": {
+        "ar": "Arabic",
+        "fr": "French",
+        "en": "English"
+      },
+      "ggn": "GLOBALG.A.P. number (GGN)",
+      "ggnHint": "Printed on the cover.",
+      "contents": "Contents",
+      "contentsSub": "In this order",
+      "sections": {
+        "cover": "Cover",
+        "readiness": "Readiness summary",
+        "spray": "Spray records",
+        "fertiliser": "Fertiliser records",
+        "irrigation": "Irrigation records",
+        "documents": "Documents",
+        "lab": "Lab analyses",
+        "water": "Water sources and permits",
+        "equipment": "Equipment checks",
+        "people": "People and qualifications",
+        "farmMap": "Farm map features",
+        "ipm": "IPM plans",
+        "protocols": "Hygiene protocols"
+      },
+      "sectionHints": {
+        "cover": "Farm, season, crops, GGN",
+        "readiness": "What is complete and what is missing",
+        "spray": "Date, blocks, products, applicator, harvest interval",
+        "fertiliser": "Date, blocks, products, N, P₂O₅, K₂O",
+        "irrigation": "Date, blocks, duration, depth, volume",
+        "documents": "Procedures, risk assessments, permits, certificates",
+        "lab": "Soil, water, leaf and residue analyses",
+        "water": "Permit, expiry, allowed and used volume",
+        "equipment": "Calibrations and checks with results",
+        "people": "Training and certificates with expiry",
+        "farmMap": "Stores, water, facilities, buffer zones",
+        "ipm": "Triggers, steps and allowed products per block",
+        "protocols": "Rules and staff sign-offs"
+      },
+      "readiness": "Readiness",
+      "r": {
+        "records": "Spray and fertiliser records complete",
+        "documents": "Documents expired",
+        "qualifications": "Qualifications expired",
+        "permits": "Water permits expired",
+        "equipment": "Equipment checks failed",
+        "files": "Attached files",
+        "selfAssessment": "GLOBALG.A.P. self-assessment",
+        "notLoaded": "Not available yet (criteria list not loaded)"
+      },
+      "export": "Export",
+      "exportPdf": "Open the pack to save as PDF",
+      "exportZip": "Download attachments (zip)",
+      "exportNote": "The pack opens in a new tab with the print window; choose \"Save as PDF\". The zip holds every attached file in folders, with a contents list.",
+      "zipError": "Could not build the zip. Try again.",
+      "print": {
+        "kicker": "Audit pack",
+        "season": "Season {{season}}",
+        "crops": "Blocks and crops",
+        "generated": "Generated by AGRECT on {{date}}",
+        "printButton": "Print or save as PDF",
+        "item": "Item",
+        "value": "Value",
+        "none": "Nothing recorded for this season.",
+        "date": "Date",
+        "blocks": "Blocks",
+        "target": "Target",
+        "products": "Products (total)",
+        "applicators": "Applicator",
+        "harvestFrom": "Harvest from",
+        "status": "Status",
+        "complete": "Complete",
+        "incomplete": "Missing fields",
+        "kgHa": "N, P₂O₅ and K₂O in kg/ha.",
+        "duration": "Minutes",
+        "title": "Title",
+        "kind": "Kind",
+        "due": "Due / expires",
+        "result": "Result",
+        "file": "File",
+        "attached": "Attached",
+        "expired": "expired",
+        "valid": "Valid",
+        "allowed": "Allowed",
+        "used": "Used this period",
+        "person": "Person",
+        "obtained": "Obtained",
+        "notes": "Notes",
+        "footer": "Every figure comes from records entered in AGRECT. Attached files are in the attachments zip of the same season."
+      }
     }
   },
   "alertsPage": {
@@ -2999,5 +3196,16 @@
     "howSoil": "Soil: share of days the soil-water balance was OK rather than \"irrigate soon\" (days without data are left out).",
     "howFarm": "Block score = average of the parts that have data. Farm figures are weighted by block area. Last 8 complete weeks.",
     "colours": "Score colours: 80 and above green · 65–79 amber · below 65 red."
+  },
+  "feature": {
+    "kind_required": "Choose a kind",
+    "geometry_invalid": "Place a point or draw an area",
+    "not_found": "Not found"
+  },
+  "water": {
+    "allowed_negative": "The volume cannot be negative"
+  },
+  "audit": {
+    "season_invalid": "Choose a valid season"
   }
 }

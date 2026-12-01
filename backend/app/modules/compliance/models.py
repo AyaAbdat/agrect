@@ -1,12 +1,15 @@
 import uuid
 from datetime import date, datetime
+from decimal import Decimal
 
+from geoalchemy2 import Geometry, WKBElement
 from sqlalchemy import (
     CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
     Integer,
+    Numeric,
     String,
     Text,
     func,
@@ -66,6 +69,90 @@ class ComplianceRecord(Base):
     result: Mapped[str | None] = mapped_column(String(8), nullable=True)
     provider: Mapped[str | None] = mapped_column(String(200), nullable=True)
     version_label: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    file_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    mime: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    bytes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+FEATURE_KINDS = (
+    "water_source",
+    "chemical_store",
+    "fertiliser_store",
+    "fuel_tank",
+    "building",
+    "worker_facilities",
+    "buffer_zone",
+    "non_crop_area",
+)
+
+
+class WaterPermit(Base):
+    """The permit of a station water source (D-117); used volume comes from logged irrigation
+    on the blocks its pumps serve."""
+
+    __tablename__ = "water_permit"
+    __table_args__ = (
+        CheckConstraint(
+            "permit_needed IS NULL OR permit_needed IN ('yes','no','unsure')",
+            name="water_permit_needed_known",
+        ),
+        CheckConstraint(
+            "allowed_per IS NULL OR allowed_per IN ('year','season','month')",
+            name="water_allowed_per_known",
+        ),
+        CheckConstraint("allowed_m3 IS NULL OR allowed_m3 >= 0", name="water_allowed_non_negative"),
+    )
+
+    water_source_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("water_source.id", ondelete="CASCADE"), primary_key=True
+    )
+    farm_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("farm.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    permit_needed: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    permit_expires_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    allowed_m3: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
+    allowed_per: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    conditions: Mapped[str | None] = mapped_column(Text, nullable=True)
+    file_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    mime: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    bytes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class FarmFeature(Base):
+    """A point or area on the farm map: stores, water, facilities, buffers (D-118)."""
+
+    __tablename__ = "farm_feature"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('water_source','chemical_store','fertiliser_store','fuel_tank','building',"
+            "'worker_facilities','buffer_zone','non_crop_area')",
+            name="farm_feature_kind_known",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    farm_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("farm.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    kind: Mapped[str] = mapped_column(String(24), nullable=False)
+    name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    geom: Mapped[WKBElement] = mapped_column(Geometry("GEOMETRY", srid=4326), nullable=False)
+    area_ha: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     file_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
     mime: Mapped[str | None] = mapped_column(String(64), nullable=True)

@@ -18,12 +18,10 @@ import { optionalWire, stationErrorState } from "./errors"
 import type { WaterSource, WaterSourceKind } from "./types"
 
 const FORM_ID = "water-source-form"
-const KINDS: WaterSourceKind[] = ["borehole", "basin", "network"]
+const KINDS: WaterSourceKind[] = ["borehole", "well", "basin", "canal", "network", "other"]
 
 function kindKey(kind: WaterSourceKind): string {
-  if (kind === "basin") return "station.kinds.basin"
-  if (kind === "network") return "station.kinds.network"
-  return "station.kinds.borehole"
+  return `station.kinds.${kind}`
 }
 
 export function WaterSourceDrawer({

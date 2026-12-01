@@ -1,9 +1,15 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Header, Response
+from fastapi import APIRouter, File, Header, Response, UploadFile
+from fastapi.responses import FileResponse
 
 from app.core.deps import CurrentFarm, Db
+from app.modules.compliance.farmdata import (
+    certificate_file,
+    delete_certificate,
+    put_certificate,
+)
 from app.modules.people.schemas import (
     PeopleOut,
     PersonOut,
@@ -12,6 +18,8 @@ from app.modules.people.schemas import (
     QualificationPatch,
 )
 from app.modules.people.service import (
+    _out,
+    _today,
     add_qualification,
     delete_qualification,
     get_person,
@@ -59,3 +67,34 @@ def remove_qualification(
 ) -> Response:
     delete_qualification(db, farm, qual_id, if_match)
     return Response(status_code=204)
+
+
+@farm_router.put("/qualifications/{qual_id}/file", response_model=QualificationOut)
+def put_qualification_file(
+    qual_id: uuid.UUID,
+    farm: CurrentFarm,
+    db: Db,
+    file: Annotated[UploadFile, File()],
+    if_match: IfMatch = None,
+) -> QualificationOut:
+    row = put_certificate(db, farm, qual_id, file.file, file.content_type, if_match)
+    return _out(row, _today(farm))
+
+
+@farm_router.delete("/qualifications/{qual_id}/file", response_model=QualificationOut)
+def remove_qualification_file(
+    qual_id: uuid.UUID, farm: CurrentFarm, db: Db, if_match: IfMatch = None
+) -> QualificationOut:
+    return _out(delete_certificate(db, farm, qual_id, if_match), _today(farm))
+
+
+@farm_router.get("/qualifications/{qual_id}/file", response_class=FileResponse)
+def read_qualification_file(qual_id: uuid.UUID, farm: CurrentFarm, db: Db) -> FileResponse:
+    path, mime, name = certificate_file(db, farm, qual_id)
+    return FileResponse(
+        path,
+        media_type=mime,
+        filename=name,
+        content_disposition_type="inline",
+        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
+    )

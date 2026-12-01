@@ -171,6 +171,9 @@ const TrapPage = lazy(() => import("./features/pests/TrapPage").then((m) => ({ d
 const ScoresPage = lazy(() =>
   import("./features/scores/ScoresPage").then((m) => ({ default: m.ScoresPage })),
 )
+const AuditPrintPage = lazy(() =>
+  import("./features/compliance/AuditPrintPage").then((m) => ({ default: m.AuditPrintPage })),
+)
 const RecordsPage = lazy(() =>
   import("./features/records/RecordsPage").then((m) => ({ default: m.RecordsPage })),
 )
@@ -210,6 +213,7 @@ export function App() {
           path="/blocks/:blockId/journal/print"
           element={suspended(<JournalPrintPage />)}
         />
+        <Route path="/compliance/audit-pack/print" element={suspended(<AuditPrintPage />)} />
         <Route element={<AppShell />}>
           <Route path="/today" element={suspended(<TodayPage />)} />
           <Route path="/station/capacity" element={suspended(<CapacityPage />)} />

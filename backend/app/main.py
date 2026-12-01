@@ -15,6 +15,7 @@ from app.modules.captures.router import farm_router as captures_farm_router
 from app.modules.catalog.router import farm_router as phenology_router
 from app.modules.catalog.router import router as catalog_router
 from app.modules.compare.router import farm_router as compare_farm_router
+from app.modules.compliance.farm_router import router as compliance_data_router
 from app.modules.compliance.router import farm_router as compliance_farm_router
 from app.modules.dashboards.router import farm_router as dashboards_farm_router
 from app.modules.equipment.router import farm_router as equipment_farm_router
@@ -145,6 +146,7 @@ def create_app() -> FastAPI:
     app.include_router(pests_blocks_router, prefix="/v1")
     app.include_router(scores_farm_router, prefix="/v1")
     app.include_router(compliance_farm_router, prefix="/v1")
+    app.include_router(compliance_data_router, prefix="/v1")
     return app
 
 

@@ -27,6 +27,9 @@ class WaterSourceKind(enum.StrEnum):
     borehole = "borehole"
     basin = "basin"
     network = "network"
+    well = "well"
+    canal = "canal"
+    other = "other"
 
 
 class CapacityChoice(enum.StrEnum):
