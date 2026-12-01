@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { Link } from "react-router"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +12,7 @@ import { useAuth } from "../../app/auth"
 import { ApiError, apiGet, apiSend } from "../../lib/api"
 import { LoadError, PageSkeleton, cardClass, outlineBtn, primaryBtn } from "../weather/ui"
 import { teamErrorKey } from "./errors"
-import type { Worker, WorkerList } from "./types"
+import type { PeopleList, Worker, WorkerList } from "./types"
 import { WorkerDrawer } from "./WorkerDrawer"
 
 export function WorkersTab() {
@@ -26,6 +27,11 @@ export function WorkersTab() {
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [workerInUse, setWorkerInUse] = useState(false)
 
+  const peopleQuery = useQuery({
+    queryKey: ["people", farmId],
+    queryFn: () => apiGet<PeopleList>(`/v1/farms/${farmId}/people`),
+    enabled: farmId !== null,
+  })
   const workersQuery = useQuery({
     queryKey: ["workers", farmId],
     queryFn: () => apiGet<WorkerList>(`/v1/farms/${farmId}/workers`),
@@ -99,8 +105,36 @@ export function WorkersTab() {
     closeDeleteDialog()
   }
 
+  const peopleById = new Map((peopleQuery.data?.people ?? []).map((row) => [row.worker.id, row]))
+  const summary = peopleQuery.data?.summary
   return (
     <div className="flex flex-col gap-3">
+      <div className="rounded-2xl bg-mint px-4 py-3 text-[13px]">
+        <p className="font-bold text-pri">{t("people.bannerTitle")}</p>
+        <p className="text-text">{t("people.bannerText")}</p>
+      </div>
+      <div className="grid grid-cols-4 gap-3">
+        {[
+          { label: t("people.tiles.people"), value: summary?.people },
+          { label: t("people.tiles.withLogin"), value: summary?.with_login },
+          { label: t("people.tiles.trained"), value: summary?.trained_spray_applicators, calc: true },
+          { label: t("people.tiles.expiring"), value: summary?.expiring_60d, calc: true },
+        ].map((tile) => (
+          <div key={tile.label} className="rounded-xl bg-white/70 p-3">
+            <p className="flex items-center gap-2 text-[12px] text-mut">
+              {tile.label}
+              {tile.calc === true ? (
+                <span className="rounded-full bg-mint px-2 py-0.5 text-[10px] font-semibold text-pri">
+                  {t("weather.calculated")}
+                </span>
+              ) : null}
+            </p>
+            <p className="mt-1 text-[20px] font-bold" dir="ltr">
+              {tile.value === undefined ? "—" : tile.value}
+            </p>
+          </div>
+        ))}
+      </div>
       <div className="flex justify-end">
         <button type="button" className={primaryBtn} onClick={openCreate}>
           {t("team.workers.add")}
@@ -126,6 +160,8 @@ export function WorkersTab() {
                   <th className="py-2 text-start font-semibold">{t("team.workers.kind")}</th>
                   <th className="py-2 text-start font-semibold">{t("team.workers.phone")}</th>
                   <th className="py-2 text-start font-semibold">{t("team.workers.active")}</th>
+                  <th className="py-2 text-start font-semibold">{t("people.colQualifications")}</th>
+                  <th className="py-2 text-start font-semibold">{t("people.colExpiring")}</th>
                   <th className="py-2 text-end font-semibold">
                     <span className="sr-only">{t("journal.rowMenu")}</span>
                   </th>
@@ -134,7 +170,11 @@ export function WorkersTab() {
               <tbody>
                 {workers.map((row) => (
                   <tr key={row.id} className="border-b border-line last:border-b-0">
-                    <td className="py-3 font-semibold">{row.name}</td>
+                    <td className="py-3 font-semibold">
+                      <Link to={`/team/people/${row.id}`} className="text-pri hover:underline">
+                        {row.name}
+                      </Link>
+                    </td>
                     <td className="py-3">{t(`team.roles.${row.role}`)}</td>
                     <td className="py-3">{t(`team.kinds.${row.kind}`)}</td>
                     <td className="py-3" dir="ltr">
@@ -150,6 +190,18 @@ export function WorkersTab() {
                       >
                         {t(row.active ? "team.workers.statusActive" : "team.workers.statusInactive")}
                       </span>
+                    </td>
+                    <td className="py-3" dir="ltr">
+                      {peopleById.get(row.id)?.qualifications ?? 0}
+                    </td>
+                    <td className="py-3">
+                      {(peopleById.get(row.id)?.expiring_60d ?? 0) > 0 ? (
+                        <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-amb" dir="ltr">
+                          {peopleById.get(row.id)?.expiring_60d}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
                     </td>
                     <td className="py-3 text-end">
                       <DropdownMenu>

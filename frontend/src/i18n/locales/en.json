@@ -1511,7 +1511,7 @@
     "title": "Team",
     "sub": "Workers, attendance, labour norms and machines",
     "tabs": {
-      "workers": "Workers",
+      "workers": "People",
       "attendance": "Attendance",
       "norms": "Labour norms",
       "machines": "Machines"
@@ -2499,6 +2499,67 @@
       "equipment": "Equipment",
       "phi": "Pre-harvest interval",
       "nutrient_content": "Product analysis (N, P₂O₅, K₂O)"
+    },
+    "warning": {
+      "applicator_not_trained": "Applicator has no valid spray training on that date"
+    }
+  },
+  "people": {
+    "bannerTitle": "Roles are labels in this version",
+    "bannerText": "The person who created the farm is admin. People here are named in records; logins and permissions per person come later.",
+    "tiles": {
+      "people": "People",
+      "withLogin": "With login",
+      "trained": "Trained spray applicators",
+      "expiring": "Qualifications expiring in 60 days"
+    },
+    "colQualifications": "Qualifications",
+    "colExpiring": "Expiring",
+    "crumb": "Team › People",
+    "back": "Back to team",
+    "details": "Details",
+    "login": "Login",
+    "noLogin": "No login",
+    "yes": "Yes",
+    "no": "No",
+    "qualifications": "Qualifications",
+    "qualificationsSub": "Training and certificates",
+    "addQualification": "Add qualification",
+    "editQualification": "Edit qualification",
+    "noQualifications": "No qualifications yet",
+    "expired": "Expired",
+    "expiringSoon": "Expires within 60 days",
+    "edit": "Edit",
+    "delete": "Delete",
+    "records": "Records",
+    "recordsSub": "As applicator or responsible person",
+    "noRecords": "No records yet",
+    "record": "Record",
+    "as": "As",
+    "asApplicator": "Applicator",
+    "qual": {
+      "kind": "Kind",
+      "title": "Title",
+      "titlePlaceholder": "Course or certificate name",
+      "date": "Date",
+      "expires": "Expires on",
+      "certificate": "Certificate",
+      "certificateLater": "Attaching a certificate file comes in a later version."
+    },
+    "kinds": {
+      "spray_applicator": "Spray applicator",
+      "first_aid": "First aid",
+      "hygiene": "Hygiene",
+      "health_safety": "Health and safety",
+      "other": "Other"
+    },
+    "errors": {
+      "kindRequired": "Choose a kind.",
+      "dateRequired": "Enter the date.",
+      "dateInFuture": "The date cannot be in the future.",
+      "expiryBeforeDate": "The expiry date is before the date obtained.",
+      "conflict": "Someone else changed this. Reload and try again.",
+      "save": "Could not save."
     }
   }
 }

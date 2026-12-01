@@ -2,7 +2,7 @@
 
 ## Current state
 
-Records done (T56–T57)
+People done (T58–T59)
 
 ## Done
 
@@ -54,6 +54,7 @@ Records done (T56–T57)
 - T54 crop plan and maintenance plan backend
 - T55 plans screens
 - T56–T57 records (spray, fertiliser, irrigation, products) with audit-ready checks
+- T58–T59 people with qualifications, training warning on spray records
 
 ## Next
 

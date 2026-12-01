@@ -1511,7 +1511,7 @@
     "title": "الفريق",
     "sub": "العمال، الحضور، معايير اليد العاملة والآلات",
     "tabs": {
-      "workers": "العمال",
+      "workers": "الأشخاص",
       "attendance": "الحضور",
       "norms": "معايير اليد العاملة",
       "machines": "الآلات"
@@ -2499,6 +2499,67 @@
       "equipment": "المعدات",
       "phi": "فترة ما قبل الحصاد",
       "nutrient_content": "تحليل المنتج (N، P₂O₅، K₂O)"
+    },
+    "warning": {
+      "applicator_not_trained": "ليس لدى المطبّق تكوين صالح في ذلك التاريخ"
+    }
+  },
+  "people": {
+    "bannerTitle": "الأدوار مجرد تسميات في هذه النسخة",
+    "bannerText": "منشئ المزرعة هو المسؤول. الأشخاص هنا يُذكرون في السجلات؛ حسابات الدخول والصلاحيات لكل شخص لاحقاً.",
+    "tiles": {
+      "people": "الأشخاص",
+      "withLogin": "لديهم حساب دخول",
+      "trained": "مطبّقو المبيدات المدرّبون",
+      "expiring": "مؤهلات تنتهي خلال 60 يوماً"
+    },
+    "colQualifications": "المؤهلات",
+    "colExpiring": "تنتهي قريباً",
+    "crumb": "الفريق › الأشخاص",
+    "back": "العودة إلى الفريق",
+    "details": "التفاصيل",
+    "login": "حساب الدخول",
+    "noLogin": "بدون حساب",
+    "yes": "نعم",
+    "no": "لا",
+    "qualifications": "المؤهلات",
+    "qualificationsSub": "التكوين والشهادات",
+    "addQualification": "إضافة مؤهل",
+    "editQualification": "تعديل المؤهل",
+    "noQualifications": "لا توجد مؤهلات بعد",
+    "expired": "منتهي",
+    "expiringSoon": "ينتهي خلال 60 يوماً",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "records": "السجلات",
+    "recordsSub": "كمطبّق أو مسؤول",
+    "noRecords": "لا توجد سجلات بعد",
+    "record": "السجل",
+    "as": "بصفة",
+    "asApplicator": "مطبّق",
+    "qual": {
+      "kind": "النوع",
+      "title": "العنوان",
+      "titlePlaceholder": "اسم الدورة أو الشهادة",
+      "date": "التاريخ",
+      "expires": "ينتهي في",
+      "certificate": "الشهادة",
+      "certificateLater": "إرفاق ملف الشهادة سيأتي في نسخة لاحقة."
+    },
+    "kinds": {
+      "spray_applicator": "مطبّق مبيدات",
+      "first_aid": "إسعافات أولية",
+      "hygiene": "النظافة",
+      "health_safety": "الصحة والسلامة",
+      "other": "أخرى"
+    },
+    "errors": {
+      "kindRequired": "اختر النوع.",
+      "dateRequired": "أدخل التاريخ.",
+      "dateInFuture": "لا يمكن أن يكون التاريخ في المستقبل.",
+      "expiryBeforeDate": "تاريخ الانتهاء قبل تاريخ الحصول.",
+      "conflict": "عدّل شخص آخر هذا العنصر. أعد التحميل وحاول مجدداً.",
+      "save": "تعذّر الحفظ."
     }
   }
 }

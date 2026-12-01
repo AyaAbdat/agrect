@@ -44,6 +44,7 @@ type SprayRecord = {
   applicators: string[]
   harvest_from: string | null
   missing: string[]
+  warnings: string[]
   status: "audit_ready" | "incomplete"
 }
 type SprayOut = {
@@ -433,7 +434,14 @@ export function RecordsPage() {
                             </td>
                             <td className="py-2.5 pe-3">{row.applicators.length > 0 ? row.applicators.join(", ") : "—"}</td>
                             <td className="py-2.5 pe-3">{date(row.harvest_from)}</td>
-                            <td className="py-2.5"><StatusPill status={row.status} missing={row.missing} /></td>
+                            <td className="py-2.5">
+                              <StatusPill status={row.status} missing={row.missing} />
+                              {row.warnings.map((code) => (
+                                <span key={code} className="mt-1 block text-[11px] text-amb">
+                                  {t(code)}
+                                </span>
+                              ))}
+                            </td>
                           </tr>
                         ))}
                       </tbody>

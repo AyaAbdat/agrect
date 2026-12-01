@@ -149,6 +149,9 @@ const BlockCostsPage = lazy(() =>
 const TeamPage = lazy(() =>
   import("./features/team/TeamPage").then((m) => ({ default: m.TeamPage })),
 )
+const PersonPage = lazy(() =>
+  import("./features/team/PersonPage").then((m) => ({ default: m.PersonPage })),
+)
 const RecordsPage = lazy(() =>
   import("./features/records/RecordsPage").then((m) => ({ default: m.RecordsPage })),
 )
@@ -269,6 +272,7 @@ export function App() {
           <Route path="/blocks/:blockId/costs" element={suspended(<BlockCostsPage />)} />
           <Route path="/costs" element={suspended(<FarmCostsPage />)} />
           <Route path="/team/machines/:machineId" element={suspended(<MachineDetailPage />)} />
+          <Route path="/team/people/:workerId" element={suspended(<PersonPage />)} />
           <Route path="/team" element={suspended(<TeamPage />)} />
           <Route path="/plans" element={suspended(<PlansPage />)} />
           <Route path="/records" element={suspended(<RecordsPage />)} />

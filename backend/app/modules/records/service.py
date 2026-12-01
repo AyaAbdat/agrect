@@ -22,6 +22,8 @@ from app.modules.labour.models import LabourLog, Worker
 from app.modules.operations import calc as ops_calc
 from app.modules.operations.models import Operation, OperationProduct, OperationType
 from app.modules.operations.service import operation_end
+from app.modules.people.calc import valid_on
+from app.modules.people.service import trained_on
 from app.modules.records import calc
 from app.modules.records.schemas import (
     FertiliserRecordOut,
@@ -109,11 +111,12 @@ def _operations(
 
 def _people_and_machines(
     db: Session, op_ids: list[uuid.UUID]
-) -> tuple[dict[uuid.UUID, list[str]], dict[uuid.UUID, list[str]]]:
+) -> tuple[dict[uuid.UUID, list[str]], dict[uuid.UUID, list[str]], dict[uuid.UUID, set[uuid.UUID]]]:
     people: dict[uuid.UUID, list[str]] = defaultdict(list)
     machines: dict[uuid.UUID, list[str]] = defaultdict(list)
+    worker_sets: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
     if not op_ids:
-        return people, machines
+        return people, machines, worker_sets
     logs = db.scalars(select(LabourLog).where(LabourLog.operation_id.in_(op_ids))).all()
     worker_ids = {wid for log in logs for wid in (log.worker_ids or [])}
     names = (
@@ -123,6 +126,7 @@ def _people_and_machines(
     )
     for log in logs:
         for wid in log.worker_ids or []:
+            worker_sets[log.operation_id].add(wid)
             if wid in names and names[wid] not in people[log.operation_id]:
                 people[log.operation_id].append(names[wid])
     for op_id, name in db.execute(
@@ -133,7 +137,7 @@ def _people_and_machines(
     ).all():
         if name not in machines[op_id]:
             machines[op_id].append(name)
-    return people, machines
+    return people, machines, worker_sets
 
 
 def _enum(value: object) -> str:
@@ -169,7 +173,8 @@ def spray_records(
     start, end = _range(farm, date_from, date_to)
     blocks = _blocks(db, farm, block_ids)
     ops = _operations(db, farm, blocks, SPRAY_TYPES, start, end)
-    people, machines = _people_and_machines(db, [op.id for op in ops])
+    people, machines, worker_sets = _people_and_machines(db, [op.id for op in ops])
+    training = trained_on(db, {wid for ids in worker_sets.values() for wid in ids})
     now = datetime.now(UTC)
     today = now.astimezone(_zone(farm)).date()
     rows: list[SprayRecordOut] = []
@@ -198,6 +203,11 @@ def spray_records(
             missing.append("record.missing.equipment")
         if op.products and phi is None:
             missing.append("record.missing.phi")
+        warnings = [
+            "record.warning.applicator_not_trained"
+            for wid in sorted(worker_sets.get(op.id, set()))
+            if not any(valid_on(got, until_, op.date) for got, until_ in training.get(wid, []))
+        ][:1]
         rows.append(
             SprayRecordOut(
                 operation_id=op.id,
@@ -214,6 +224,7 @@ def spray_records(
                 harvest_from=harvest_from,
                 reentry_until=until,
                 missing=missing,
+                warnings=warnings,
                 status="incomplete" if missing else "audit_ready",
             )
         )

@@ -27,6 +27,7 @@ from app.modules.operations.models import (
     OperationSafety,
     Product,
 )
+from app.modules.people.models import Qualification
 from app.modules.phenology.models import BlockSeason, StageObservation, StagePrediction
 from app.modules.plans.models import AssetMaintenance, CropPlan, CropPlanWeek, PlanChange
 from app.modules.registry.models import Block, IrrigationLayout, Planting, RecordVersion, Valve
@@ -59,6 +60,7 @@ __all__ = [
     "CropPlan",
     "CropPlanWeek",
     "PlanChange",
+    "Qualification",
     "Alert",
     "AlertRule",
     "AlertSettings",

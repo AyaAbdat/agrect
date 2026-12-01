@@ -1511,7 +1511,7 @@
     "title": "Équipe",
     "sub": "Ouvriers, présence, normes de main-d'œuvre et machines",
     "tabs": {
-      "workers": "Ouvriers",
+      "workers": "Personnes",
       "attendance": "Présence",
       "norms": "Normes de main-d'œuvre",
       "machines": "Machines"
@@ -2499,6 +2499,67 @@
       "equipment": "Matériel",
       "phi": "Délai avant récolte",
       "nutrient_content": "Analyse du produit (N, P₂O₅, K₂O)"
+    },
+    "warning": {
+      "applicator_not_trained": "L'applicateur n'a pas de formation valide à cette date"
+    }
+  },
+  "people": {
+    "bannerTitle": "Les rôles sont des libellés dans cette version",
+    "bannerText": "La personne qui a créé l'exploitation est administrateur. Les personnes listées ici sont nommées dans les registres ; les accès et permissions par personne viendront plus tard.",
+    "tiles": {
+      "people": "Personnes",
+      "withLogin": "Avec accès",
+      "trained": "Applicateurs formés",
+      "expiring": "Qualifications expirant sous 60 jours"
+    },
+    "colQualifications": "Qualifications",
+    "colExpiring": "Expirent",
+    "crumb": "Équipe › Personnes",
+    "back": "Retour à l'équipe",
+    "details": "Détails",
+    "login": "Accès",
+    "noLogin": "Pas d'accès",
+    "yes": "Oui",
+    "no": "Non",
+    "qualifications": "Qualifications",
+    "qualificationsSub": "Formations et certificats",
+    "addQualification": "Ajouter une qualification",
+    "editQualification": "Modifier la qualification",
+    "noQualifications": "Aucune qualification",
+    "expired": "Expirée",
+    "expiringSoon": "Expire sous 60 jours",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "records": "Registres",
+    "recordsSub": "En tant qu'applicateur ou responsable",
+    "noRecords": "Aucun registre",
+    "record": "Registre",
+    "as": "En tant que",
+    "asApplicator": "Applicateur",
+    "qual": {
+      "kind": "Type",
+      "title": "Intitulé",
+      "titlePlaceholder": "Nom de la formation ou du certificat",
+      "date": "Date",
+      "expires": "Expire le",
+      "certificate": "Certificat",
+      "certificateLater": "Joindre un fichier de certificat viendra dans une version ultérieure."
+    },
+    "kinds": {
+      "spray_applicator": "Applicateur de produits",
+      "first_aid": "Premiers secours",
+      "hygiene": "Hygiène",
+      "health_safety": "Santé et sécurité",
+      "other": "Autre"
+    },
+    "errors": {
+      "kindRequired": "Choisissez un type.",
+      "dateRequired": "Saisissez la date.",
+      "dateInFuture": "La date ne peut pas être dans le futur.",
+      "expiryBeforeDate": "La date d'expiration est antérieure à la date d'obtention.",
+      "conflict": "Quelqu'un d'autre a modifié cet élément. Rechargez et réessayez.",
+      "save": "Enregistrement impossible."
     }
   }
 }

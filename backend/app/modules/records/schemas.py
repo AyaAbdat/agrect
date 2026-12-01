@@ -37,6 +37,7 @@ class SprayRecordOut(ApiModel):
     harvest_from: date | None
     reentry_until: datetime | None
     missing: list[str]
+    warnings: list[str]
     status: RecordStatus
 
 

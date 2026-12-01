@@ -149,6 +149,7 @@ def test_records_spray_fertiliser_irrigation(
     assert full["applicators"] == ["Karim"]
     assert full["equipment"] == ["Atomiser"]
     assert full["harvest_from"] == str(today + timedelta(days=21))
+    assert full["warnings"] == ["record.warning.applicator_not_trained"]
     bare = rows["herbicide"]
     assert bare["status"] == "incomplete"
     assert bare["missing"] == [

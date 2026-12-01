@@ -164,3 +164,47 @@ export type MachineSeasonUse = {
 export type MachineDetail = MachineListItem & {
   uses_this_season: MachineSeasonUse
 }
+
+export type QualificationKind =
+  | "spray_applicator"
+  | "first_aid"
+  | "hygiene"
+  | "health_safety"
+  | "other"
+
+export type Qualification = {
+  id: string
+  worker_id: string
+  kind: QualificationKind
+  title: string | null
+  obtained_on: string
+  expires_on: string | null
+  valid_today: boolean
+  expiring_60d: boolean
+  version: number
+}
+
+export type PersonRow = {
+  worker: Worker
+  login: boolean
+  qualifications: number
+  expiring_60d: number
+  spray_trained: boolean
+}
+
+export type PeopleList = {
+  summary: {
+    people: number
+    with_login: number
+    trained_spray_applicators: number
+    expiring_60d: number
+  }
+  people: PersonRow[]
+}
+
+export type PersonDetail = {
+  worker: Worker
+  login: boolean
+  qualifications: Qualification[]
+  records: { operation_id: string; date: string; type: string; block_id: string; block_name: string; role: string }[]
+}
