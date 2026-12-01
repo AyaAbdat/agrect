@@ -194,6 +194,23 @@ def _stock(db: Session, farm: Farm) -> list[calc.StockLevel]:
     ]
 
 
+def _traps(db: Session, farm: Farm) -> list[calc.TrapLevel]:
+    from app.modules.pests.service import alert_levels  # late import: pests imports the trigger
+
+    return [
+        calc.TrapLevel(
+            trap_id=trap.id,
+            block_id=trap.block_id,
+            trap=trap.name,
+            pest=trap.pest,
+            threshold=trap.threshold,
+            latest_count=None if latest is None else latest[1],
+            latest_on=None if latest is None else latest[0],
+        )
+        for trap, latest in alert_levels(db, farm)
+    ]
+
+
 def _inputs(db: Session, farm: Farm, now: datetime) -> calc.AlertInputs:
     thresholds = db.get(FarmThresholds, farm.id)
     latitude, longitude = read_lat_lon(db, farm)
@@ -214,6 +231,7 @@ def _inputs(db: Session, farm: Farm, now: datetime) -> calc.AlertInputs:
         maintenance=_maintenance(db, farm),
         safety=_safety(db, farm.id),
         stock=_stock(db, farm),
+        traps=_traps(db, farm),
     )
 
 

@@ -1789,7 +1789,8 @@
       "lowStock": "Low stock: {{product}} — {{onHand}} {{unit}} on hand (min {{minStock}} {{unit}})",
       "weatherStale": "Weather data is stale (last refresh {{lastRefresh}}, limit {{staleHours}} h)",
       "weatherStaleNever": "Weather data has not refreshed yet (limit {{staleHours}} h)",
-      "unknown": "Alert ({{code}})"
+      "unknown": "Alert ({{code}})",
+      "pestAboveThreshold": "{{pest}} at {{trap}}: {{count}} captures on {{date}}, at or above your threshold of {{threshold}}"
     },
     "settings": {
       "sub": "Thresholds and limits that raise farm alerts",
@@ -2829,5 +2830,98 @@
       "dewpoint_c": "Dew point",
       "vpd_kpa": "Vapour pressure deficit"
     }
+  },
+  "pests": {
+    "title": "Pests",
+    "sub": "Traps, counts and thresholds",
+    "addTrap": "Add trap",
+    "trapMap": "Trap map",
+    "mapHint": "Traps appear where you place them. Red: latest count at or above your threshold; green: below; grey: no count or no threshold. Click a trap to open it.",
+    "pressure": "Pest pressure",
+    "noTraps": "No traps yet",
+    "noTrapsHint": "Add a trap to start counting.",
+    "pressureLine": "{{above}} of {{traps}} traps at or above threshold",
+    "latestTotal": "latest counts",
+    "traps": "Traps",
+    "cols": {
+      "trap": "Trap",
+      "pest": "Pest",
+      "countToday": "Count today",
+      "threshold": "Threshold",
+      "trend": "Trend 14 days",
+      "status": "Status"
+    },
+    "status": {
+      "above": "At or above threshold",
+      "below": "Below threshold",
+      "no_count": "No count yet",
+      "no_threshold": "No threshold",
+      "inactive": "Inactive"
+    },
+    "kinds": {
+      "pheromone": "Pheromone",
+      "sticky": "Sticky",
+      "light": "Light",
+      "camera": "Camera",
+      "other": "Other"
+    },
+    "fields": {
+      "name": "Trap name",
+      "pest": "Pest",
+      "kind": "Trap type",
+      "threshold": "Threshold (captures per check)",
+      "location": "Location in the block",
+      "lure": "Lure replaced",
+      "notes": "Notes",
+      "active": "Trap in use",
+      "date": "Date",
+      "count": "Captures"
+    },
+    "thresholdHint": "Your own action threshold, from your advisor or extension service. AGRECT has no default.",
+    "locationHint": "Click the map to place the trap.",
+    "clearLocation": "Remove location",
+    "delete": "Delete trap",
+    "back": "Back",
+    "edit": "Edit",
+    "scoutingTask": "Create scouting task",
+    "scoutingTitle": "Scout {{pest}} around {{trap}}",
+    "taskCreated": "Scouting task created for today.",
+    "openTeam": "Open tasks",
+    "registerTreatment": "Register treatment",
+    "recordCount": "Record a count",
+    "countHint": "One count per day; a new count for the same day replaces it.",
+    "saveCount": "Save count",
+    "count": "Count",
+    "thresholdYours": "Your figure",
+    "daysAbove": "Above threshold",
+    "daysUnit": "days in the last 14",
+    "health": "Trap",
+    "lastCount": "Last count",
+    "pressure14": "14-day pressure",
+    "pressure14Sub": "Captures per day against your threshold",
+    "noData": "No data yet",
+    "history": "Counts",
+    "noCounts": "No counts yet",
+    "deleteCount": "Delete",
+    "errors": {
+      "number": "Enter a number",
+      "count": "Enter a whole number, 0 or more",
+      "conflict": "Someone else changed this trap. Reload and try again.",
+      "save": "Could not save. Try again."
+    },
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "trap": {
+    "name_required": "Enter a trap name",
+    "pest_required": "Enter the pest",
+    "threshold_negative": "The threshold cannot be negative",
+    "location_incomplete": "Place the trap on the map",
+    "location_invalid": "This location is not valid",
+    "location_outside_block": "Place the trap inside the block",
+    "date_in_future": "The date cannot be in the future",
+    "count_negative": "The count cannot be negative",
+    "not_found": "Trap not found",
+    "count_not_found": "Count not found"
   }
 }

@@ -18,6 +18,7 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from app.modules.operations import calc as operations_calc
+from app.modules.pests import calc as pests_calc
 
 # Frost definition: air temperature at 2 m at or below 0 °C (not a crop threshold).
 FROST_DEFINITION_C = Decimal("0")
@@ -82,6 +83,17 @@ class StockLevel:
 
 
 @dataclass(frozen=True)
+class TrapLevel:
+    trap_id: uuid.UUID
+    block_id: uuid.UUID
+    trap: str
+    pest: str
+    threshold: Decimal | None
+    latest_count: int | None
+    latest_on: date | None
+
+
+@dataclass(frozen=True)
 class AlertInputs:
     now: datetime
     today: date
@@ -95,6 +107,7 @@ class AlertInputs:
     maintenance: list[MaintenanceItem] = field(default_factory=list)
     safety: list[SafetyWindow] = field(default_factory=list)
     stock: list[StockLevel] = field(default_factory=list)
+    traps: list[TrapLevel] = field(default_factory=list)
 
 
 def _num(value: Decimal | None) -> str | None:
@@ -288,6 +301,31 @@ def low_stock(levels: Iterable[StockLevel]) -> list[Candidate]:
     ]
 
 
+def pest_above_threshold(levels: Iterable[TrapLevel], today: date) -> list[Candidate]:
+    """A trap whose latest count, taken in the last 7 days, is at or above the grower's threshold.
+
+    Source: AGRECT system design — Pests; grower-entered trap threshold (D-114).
+    """
+    return [
+        Candidate(
+            kind="pest_above_threshold",
+            severity="warning",
+            dedupe_key=f"pest_above_threshold:{level.trap_id}",
+            message_code="alert.pest_above_threshold",
+            params={
+                "trap": level.trap,
+                "pest": level.pest,
+                "count": None if level.latest_count is None else str(level.latest_count),
+                "threshold": _num(level.threshold),
+                "date": None if level.latest_on is None else level.latest_on.isoformat(),
+            },
+            block_id=level.block_id,
+        )
+        for level in levels
+        if pests_calc.alert_due(level.latest_count, level.latest_on, level.threshold, today)
+    ]
+
+
 def weather_stale(
     has_location: bool, last_refresh: datetime | None, now: datetime, stale_hours: int
 ) -> list[Candidate]:
@@ -326,6 +364,7 @@ def evaluate(inputs: AlertInputs) -> list[Candidate]:
         *reentry_active(inputs.safety, inputs.now),
         *phi_active(inputs.safety, inputs.today),
         *low_stock(inputs.stock),
+        *pest_above_threshold(inputs.traps, inputs.today),
         *weather_stale(
             inputs.has_location, inputs.last_refresh, inputs.now, inputs.weather_stale_hours
         ),

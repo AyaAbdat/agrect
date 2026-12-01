@@ -27,7 +27,7 @@ export const blockNav: { segment: string; labelKey: string; phase: Phase }[] = [
   { segment: "weather", labelKey: "nav.weather", phase: "mvp" },
   { segment: "soil-water", labelKey: "nav.soilWater", phase: "mvp" },
   { segment: "stages", labelKey: "nav.stages", phase: "mvp" },
-  { segment: "pests", labelKey: "nav.pests", phase: "phase2" },
+  { segment: "pests", labelKey: "nav.pests", phase: "mvp" },
   { segment: "maps", labelKey: "nav.maps", phase: "mvp" },
   { segment: "journal", labelKey: "nav.journal", phase: "mvp" },
   { segment: "setup", labelKey: "nav.setup", phase: "mvp" },

@@ -164,6 +164,10 @@ const AlertsPage = lazy(() =>
 const ParameterDetailPage = lazy(() =>
   import("./features/weather/ParameterDetailPage").then((m) => ({ default: m.ParameterDetailPage })),
 )
+const PestsPage = lazy(() =>
+  import("./features/pests/PestsPage").then((m) => ({ default: m.PestsPage })),
+)
+const TrapPage = lazy(() => import("./features/pests/TrapPage").then((m) => ({ default: m.TrapPage })))
 const RecordsPage = lazy(() =>
   import("./features/records/RecordsPage").then((m) => ({ default: m.RecordsPage })),
 )
@@ -283,6 +287,8 @@ export function App() {
           <Route path="/blocks/:blockId/stages" element={suspended(<StagesPage />)} />
           <Route path="/blocks/:blockId/journal" element={suspended(<JournalPage />)} />
           <Route path="/blocks/:blockId/maps" element={suspended(<MapsPage />)} />
+          <Route path="/blocks/:blockId/pests" element={suspended(<PestsPage />)} />
+          <Route path="/blocks/:blockId/pests/traps/:trapId" element={suspended(<TrapPage />)} />
           <Route
             path="/blocks/:blockId/weather/param/:parameter"
             element={suspended(<ParameterDetailPage />)}
@@ -315,6 +321,7 @@ export function App() {
                 item.segment !== "soil-water" &&
                 item.segment !== "stages" &&
                 item.segment !== "maps" &&
+                item.segment !== "pests" &&
                 item.segment !== "journal",
             )
             .map((item) => (

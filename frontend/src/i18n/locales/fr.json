@@ -1789,7 +1789,8 @@
       "lowStock": "Stock bas : {{product}} — {{onHand}} {{unit}} en stock (min {{minStock}} {{unit}})",
       "weatherStale": "Météo obsolète (dernière mise à jour {{lastRefresh}}, limite {{staleHours}} h)",
       "weatherStaleNever": "La météo n'a pas encore été mise à jour (limite {{staleHours}} h)",
-      "unknown": "Alerte ({{code}})"
+      "unknown": "Alerte ({{code}})",
+      "pestAboveThreshold": "{{pest}} au piège {{trap}} : {{count}} captures le {{date}}, au seuil de {{threshold}} ou au-dessus"
     },
     "settings": {
       "sub": "Seuils et limites déclenchant les alertes de l'exploitation",
@@ -2829,5 +2830,98 @@
       "dewpoint_c": "Point de rosée",
       "vpd_kpa": "Déficit de pression de vapeur"
     }
+  },
+  "pests": {
+    "title": "Ravageurs",
+    "sub": "Pièges, comptages et seuils",
+    "addTrap": "Ajouter un piège",
+    "trapMap": "Carte des pièges",
+    "mapHint": "Les pièges apparaissent là où vous les placez. Rouge : dernier comptage au seuil ou au-dessus ; vert : en dessous ; gris : pas de comptage ou pas de seuil. Cliquez sur un piège pour l'ouvrir.",
+    "pressure": "Pression des ravageurs",
+    "noTraps": "Aucun piège",
+    "noTrapsHint": "Ajoutez un piège pour commencer les comptages.",
+    "pressureLine": "{{above}} piège(s) sur {{traps}} au seuil ou au-dessus",
+    "latestTotal": "derniers comptages",
+    "traps": "Pièges",
+    "cols": {
+      "trap": "Piège",
+      "pest": "Ravageur",
+      "countToday": "Comptage du jour",
+      "threshold": "Seuil",
+      "trend": "Tendance 14 jours",
+      "status": "État"
+    },
+    "status": {
+      "above": "Au seuil ou au-dessus",
+      "below": "Sous le seuil",
+      "no_count": "Pas encore de comptage",
+      "no_threshold": "Pas de seuil",
+      "inactive": "Inactif"
+    },
+    "kinds": {
+      "pheromone": "Phéromone",
+      "sticky": "Englué",
+      "light": "Lumineux",
+      "camera": "Caméra",
+      "other": "Autre"
+    },
+    "fields": {
+      "name": "Nom du piège",
+      "pest": "Ravageur",
+      "kind": "Type de piège",
+      "threshold": "Seuil (captures par relevé)",
+      "location": "Emplacement dans le bloc",
+      "lure": "Capsule remplacée le",
+      "notes": "Notes",
+      "active": "Piège en service",
+      "date": "Date",
+      "count": "Captures"
+    },
+    "thresholdHint": "Votre propre seuil d'intervention, donné par votre conseiller ou l'institut technique. AGRECT n'a pas de valeur par défaut.",
+    "locationHint": "Cliquez sur la carte pour placer le piège.",
+    "clearLocation": "Retirer l'emplacement",
+    "delete": "Supprimer le piège",
+    "back": "Retour",
+    "edit": "Modifier",
+    "scoutingTask": "Créer une tâche d'observation",
+    "scoutingTitle": "Observer {{pest}} autour de {{trap}}",
+    "taskCreated": "Tâche d'observation créée pour aujourd'hui.",
+    "openTeam": "Voir les tâches",
+    "registerTreatment": "Enregistrer un traitement",
+    "recordCount": "Saisir un comptage",
+    "countHint": "Un comptage par jour ; un nouveau comptage le même jour le remplace.",
+    "saveCount": "Enregistrer",
+    "count": "Comptage",
+    "thresholdYours": "Votre valeur",
+    "daysAbove": "Au-dessus du seuil",
+    "daysUnit": "jours sur les 14 derniers",
+    "health": "Piège",
+    "lastCount": "Dernier comptage",
+    "pressure14": "Pression sur 14 jours",
+    "pressure14Sub": "Captures par jour par rapport à votre seuil",
+    "noData": "Pas encore de données",
+    "history": "Comptages",
+    "noCounts": "Aucun comptage",
+    "deleteCount": "Supprimer",
+    "errors": {
+      "number": "Saisissez un nombre",
+      "count": "Saisissez un nombre entier, 0 ou plus",
+      "conflict": "Quelqu'un d'autre a modifié ce piège. Rechargez et réessayez.",
+      "save": "Enregistrement impossible. Réessayez."
+    },
+    "cancel": "Annuler",
+    "save": "Enregistrer"
+  },
+  "trap": {
+    "name_required": "Saisissez un nom de piège",
+    "pest_required": "Saisissez le ravageur",
+    "threshold_negative": "Le seuil ne peut pas être négatif",
+    "location_incomplete": "Placez le piège sur la carte",
+    "location_invalid": "Cet emplacement n'est pas valide",
+    "location_outside_block": "Placez le piège à l'intérieur du bloc",
+    "date_in_future": "La date ne peut pas être dans le futur",
+    "count_negative": "Le comptage ne peut pas être négatif",
+    "not_found": "Piège introuvable",
+    "count_not_found": "Comptage introuvable"
   }
 }

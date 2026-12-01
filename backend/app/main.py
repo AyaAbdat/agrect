@@ -38,6 +38,7 @@ from app.modules.operations.router import farm_router as operations_farm_router
 from app.modules.operations.router import operation_router as operations_item_router
 from app.modules.operations.router import product_router as operations_product_router
 from app.modules.people.router import farm_router as people_farm_router
+from app.modules.pests.router import blocks_router as pests_blocks_router
 from app.modules.phenology.router import blocks_router as phenology_blocks_router
 from app.modules.phenology.router import farm_router as phenology_summary_router
 from app.modules.phenology.router import seasons_router as phenology_seasons_router
@@ -140,6 +141,7 @@ def create_app() -> FastAPI:
     app.include_router(people_farm_router, prefix="/v1")
     app.include_router(tasks_farm_router, prefix="/v1")
     app.include_router(maps_blocks_router, prefix="/v1")
+    app.include_router(pests_blocks_router, prefix="/v1")
     app.include_router(compliance_farm_router, prefix="/v1")
     return app
 

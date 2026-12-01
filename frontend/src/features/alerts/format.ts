@@ -161,6 +161,14 @@ export function formatAlertMessage(
         unit,
       })
     }
+    case "alert.pest_above_threshold":
+      return t("alerts.messages.pestAboveThreshold", {
+        pest: textParam(params.pest),
+        trap: textParam(params.trap),
+        count: formatParamNumber(params.count, 0, lang),
+        threshold: formatParamNumber(params.threshold, 2, lang),
+        date: dateParam(params.date, lang),
+      })
     case "alert.weather_stale": {
       const staleHours = formatParamNumber(params.stale_hours, 0, lang)
       if (params.last_refresh === null || params.last_refresh === undefined || params.last_refresh === "") {

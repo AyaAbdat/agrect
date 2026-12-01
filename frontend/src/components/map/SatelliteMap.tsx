@@ -3,6 +3,7 @@ import L from "leaflet"
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
+  CircleMarker,
   MapContainer,
   Marker,
   Polygon,
@@ -105,6 +106,14 @@ export type MarkerPosition = {
   lon: number
 }
 
+export type MapPoint = {
+  id: string
+  lat: number
+  lon: number
+  color: string
+  label: string
+}
+
 type SatelliteMapProps = {
   height: number
   blocks?: MapBlock[]
@@ -115,6 +124,9 @@ type SatelliteMapProps = {
   marker?: MarkerPosition | null
   onMarkerChange?: (value: MarkerPosition) => void
   fitTo?: GeoPolygon | null
+  points?: MapPoint[]
+  onPointClick?: (id: string) => void
+  onMapClick?: (value: MarkerPosition) => void
 }
 
 const DEFAULT_MARKER_CENTER: [number, number] = [36.7538, 3.0588]
@@ -328,14 +340,49 @@ function FitToOutline({ outline }: { outline: GeoPolygon }) {
   return null
 }
 
+function PointMarkers({
+  points,
+  onPointClick,
+}: {
+  points: MapPoint[]
+  onPointClick?: (id: string) => void
+}) {
+  return (
+    <>
+      {points.map((point) => (
+        <CircleMarker
+          key={point.id}
+          center={[point.lat, point.lon]}
+          radius={8}
+          pathOptions={{ color: "#FFFFFF", weight: 2, fillColor: point.color, fillOpacity: 1 }}
+          eventHandlers={{ click: () => onPointClick?.(point.id) }}
+        >
+          <Tooltip direction="top" offset={[0, -8]}>
+            {point.label}
+          </Tooltip>
+        </CircleMarker>
+      ))}
+    </>
+  )
+}
+
+function MapClicks({ onMapClick }: { onMapClick: (value: MarkerPosition) => void }) {
+  useMapEvents({
+    click: (event) => onMapClick({ lat: event.latlng.lat, lon: event.latlng.lng }),
+  })
+  return null
+}
+
 function BlockShapes({
   blocks,
   onBlockClick,
   interactive = true,
+  showNames = true,
 }: {
   blocks: MapBlock[]
   onBlockClick?: (id: string) => void
   interactive?: boolean
+  showNames?: boolean
 }) {
   return (
     <>
@@ -354,9 +401,11 @@ function BlockShapes({
             }
             eventHandlers={{ click: () => onBlockClick?.(block.id) }}
           >
-            <Tooltip permanent direction="center" className="block-name-tip">
-              {block.name}
-            </Tooltip>
+            {showNames ? (
+              <Tooltip permanent direction="center" className="block-name-tip">
+                {block.name}
+              </Tooltip>
+            ) : null}
           </Polygon>
         )
       })}
@@ -427,6 +476,9 @@ export function SatelliteMap({
   marker,
   onMarkerChange,
   fitTo = null,
+  points = [],
+  onPointClick,
+  onMapClick,
 }: SatelliteMapProps) {
   const { t, i18n } = useTranslation()
   const zoomAt = i18n.dir() === "rtl" ? "topleft" : "topright"
@@ -509,8 +561,15 @@ export function SatelliteMap({
               onFinished={() => setTool(null)}
             />
           ) : (
-            <BlockShapes blocks={blocks} onBlockClick={onBlockClick} />
+            <BlockShapes
+              blocks={blocks}
+              onBlockClick={onBlockClick}
+              interactive={onMapClick === undefined}
+              showNames={points.length === 0 && onMapClick === undefined}
+            />
           )}
+          {points.length > 0 ? <PointMarkers points={points} onPointClick={onPointClick} /> : null}
+          {onMapClick !== undefined ? <MapClicks onMapClick={onMapClick} /> : null}
         </MapContainer>
       </div>
     )

@@ -2,7 +2,7 @@
 
 ## Current state
 
-Alerts page and weather parameter detail done (T68–T69)
+Pests (traps and counts) done (T70–T71)
 
 ## Done
 
@@ -60,6 +60,7 @@ Alerts page and weather parameter detail done (T68–T69)
 - T64–T65 compliance registers (documents, lab analyses, equipment checks)
 - T66–T67 season review (target yield, marketable %, water, treatments) and protocols with sign-offs
 - T68–T69 alerts and tasks page, weather parameter detail with hourly series
+- T70–T71 pests: traps, daily counts, thresholds, trap alert, trap page
 
 ## Next
 
