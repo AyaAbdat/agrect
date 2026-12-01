@@ -764,7 +764,8 @@
     "loading": "Loading…",
     "loadError": "Could not load your data.",
     "retry": "Retry",
-    "dzd": "DZD"
+    "dzd": "DZD",
+    "phase2": "Phase 2"
   },
   "stages": {
     "crumbBlock": "Blocks › {{block}}",
@@ -2593,6 +2594,47 @@
     "errors": {
       "titleRequired": "Enter the task.",
       "conflict": "Someone else changed this task. Reload and try again.",
+      "save": "Could not save."
+    }
+  },
+  "maps": {
+    "title": "Maps",
+    "sub": "Layers for this block",
+    "layers": {
+      "layout": "Layout",
+      "pests": "Pests",
+      "weeds": "Weeds",
+      "soil_water": "Soil water",
+      "stage": "Growth stage"
+    },
+    "drawPatch": "Draw patch",
+    "cancelDraw": "Cancel drawing",
+    "importDrone": "Import drone map",
+    "weedPatches": "Weed patches",
+    "noPatches": "No patches mapped",
+    "planControl": "Plan control operation",
+    "newPatch": "New weed patch",
+    "statusLabel": "Status",
+    "notes": "Notes",
+    "status": {
+      "infested": "Infested",
+      "controlled": "Controlled",
+      "partial": "Partial",
+      "not_controlled": "Not controlled"
+    },
+    "water": {
+      "ok": "Water left is fine",
+      "irrigate_soon": "Irrigate soon",
+      "no_data": "Not enough data"
+    },
+    "openSoilWater": "Open soil and water",
+    "openStages": "Open growth stages",
+    "grossArea": "Gross area",
+    "netArea": "Net area",
+    "noOutline": "This block has no outline yet.",
+    "openSetup": "Open block setup",
+    "errors": {
+      "polygon": "Draw a closed area with at least three points.",
       "save": "Could not save."
     }
   }

@@ -21,6 +21,7 @@ from app.modules.farms.models import Farm
 from app.modules.harvest.models import HarvestEntry, HarvestQuality
 from app.modules.inputs.models import CostLine, Price, StockMove
 from app.modules.labour.models import Attendance, LabourLog, Worker
+from app.modules.maps.models import MapPatch
 from app.modules.operations.models import (
     Operation,
     OperationProduct,
@@ -90,6 +91,7 @@ __all__ = [
     "JobRun",
     "LabourLog",
     "Machine",
+    "MapPatch",
     "MachineUse",
     "Maintenance",
     "Operation",

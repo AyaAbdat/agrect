@@ -30,6 +30,7 @@ from app.modules.inputs.router import price_router as inputs_price_router
 from app.modules.inputs.router import stock_move_router as inputs_stock_move_router
 from app.modules.labour.router import farm_router as labour_farm_router
 from app.modules.labour.router import worker_router as labour_worker_router
+from app.modules.maps.router import blocks_router as maps_blocks_router
 from app.modules.operations.router import blocks_router as operations_blocks_router
 from app.modules.operations.router import calc_router as operations_calc_router
 from app.modules.operations.router import farm_router as operations_farm_router
@@ -137,6 +138,7 @@ def create_app() -> FastAPI:
     app.include_router(records_farm_router, prefix="/v1")
     app.include_router(people_farm_router, prefix="/v1")
     app.include_router(tasks_farm_router, prefix="/v1")
+    app.include_router(maps_blocks_router, prefix="/v1")
     return app
 
 

@@ -2,7 +2,7 @@
 
 ## Current state
 
-Tasks board done (T60–T61)
+Maps done (T62–T63)
 
 ## Done
 
@@ -56,6 +56,7 @@ Tasks board done (T60–T61)
 - T56–T57 records (spray, fertiliser, irrigation, products) with audit-ready checks
 - T58–T59 people with qualifications, training warning on spray records
 - T60–T61 team tasks board
+- T62–T63 block maps (layout, weeds with patches, soil water, growth stage)
 
 ## Next
 

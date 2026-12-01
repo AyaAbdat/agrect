@@ -97,6 +97,7 @@ export type MapBlock = {
   id: string
   name: string
   outline: GeoPolygon | null
+  color?: string
 }
 
 export type MarkerPosition = {
@@ -332,7 +333,11 @@ function BlockShapes({
           <Polygon
             key={block.id}
             positions={ringLatLngs(ring)}
-            pathOptions={OUTLINE_STYLE}
+            pathOptions={
+              block.color === undefined
+                ? OUTLINE_STYLE
+                : { color: block.color, weight: 2, fillColor: block.color, fillOpacity: 0.35 }
+            }
             eventHandlers={{ click: () => onBlockClick?.(block.id) }}
           >
             <Tooltip permanent direction="center" className="block-name-tip">

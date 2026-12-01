@@ -764,7 +764,8 @@
     "loading": "Chargement…",
     "loadError": "Impossible de charger vos données.",
     "retry": "Réessayer",
-    "dzd": "DZD"
+    "dzd": "DZD",
+    "phase2": "Phase 2"
   },
   "stages": {
     "crumbBlock": "Blocs › {{block}}",
@@ -2593,6 +2594,47 @@
     "errors": {
       "titleRequired": "Saisissez la tâche.",
       "conflict": "Quelqu'un d'autre a modifié cette tâche. Rechargez et réessayez.",
+      "save": "Enregistrement impossible."
+    }
+  },
+  "maps": {
+    "title": "Cartes",
+    "sub": "Couches de cette parcelle",
+    "layers": {
+      "layout": "Plan",
+      "pests": "Ravageurs",
+      "weeds": "Adventices",
+      "soil_water": "Eau du sol",
+      "stage": "Stade"
+    },
+    "drawPatch": "Dessiner une zone",
+    "cancelDraw": "Annuler le dessin",
+    "importDrone": "Importer une carte drone",
+    "weedPatches": "Zones d'adventices",
+    "noPatches": "Aucune zone cartographiée",
+    "planControl": "Planifier un désherbage",
+    "newPatch": "Nouvelle zone d'adventices",
+    "statusLabel": "Statut",
+    "notes": "Notes",
+    "status": {
+      "infested": "Infestée",
+      "controlled": "Maîtrisée",
+      "partial": "Partielle",
+      "not_controlled": "Non maîtrisée"
+    },
+    "water": {
+      "ok": "Réserve en eau correcte",
+      "irrigate_soon": "Irriguer bientôt",
+      "no_data": "Données insuffisantes"
+    },
+    "openSoilWater": "Ouvrir sol et eau",
+    "openStages": "Ouvrir les stades",
+    "grossArea": "Surface brute",
+    "netArea": "Surface nette",
+    "noOutline": "Cette parcelle n'a pas encore de contour.",
+    "openSetup": "Ouvrir la configuration",
+    "errors": {
+      "polygon": "Dessinez une zone fermée d'au moins trois points.",
       "save": "Enregistrement impossible."
     }
   }

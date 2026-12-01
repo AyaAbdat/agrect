@@ -1646,3 +1646,9 @@ def list_history(db: Session, block: Block) -> list[BlockHistoryOut]:
         )
         for row in rows
     ]
+
+
+def polygon_area_ha(db: Session, geojson: dict[str, Any]) -> Decimal | None:
+    """Gross area (ha) of a valid GeoJSON polygon; None when invalid (same rule as outlines)."""
+    error, area = _inspect_outline(db, geojson)
+    return None if error is not None else area

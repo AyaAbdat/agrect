@@ -152,6 +152,9 @@ const TeamPage = lazy(() =>
 const PersonPage = lazy(() =>
   import("./features/team/PersonPage").then((m) => ({ default: m.PersonPage })),
 )
+const MapsPage = lazy(() =>
+  import("./features/maps/MapsPage").then((m) => ({ default: m.MapsPage })),
+)
 const RecordsPage = lazy(() =>
   import("./features/records/RecordsPage").then((m) => ({ default: m.RecordsPage })),
 )
@@ -269,6 +272,7 @@ export function App() {
           />
           <Route path="/blocks/:blockId/stages" element={suspended(<StagesPage />)} />
           <Route path="/blocks/:blockId/journal" element={suspended(<JournalPage />)} />
+          <Route path="/blocks/:blockId/maps" element={suspended(<MapsPage />)} />
           <Route path="/blocks/:blockId/costs" element={suspended(<BlockCostsPage />)} />
           <Route path="/costs" element={suspended(<FarmCostsPage />)} />
           <Route path="/team/machines/:machineId" element={suspended(<MachineDetailPage />)} />
@@ -295,6 +299,7 @@ export function App() {
                 item.segment !== "weather" &&
                 item.segment !== "soil-water" &&
                 item.segment !== "stages" &&
+                item.segment !== "maps" &&
                 item.segment !== "journal",
             )
             .map((item) => (
