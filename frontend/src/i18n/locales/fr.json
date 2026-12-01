@@ -2402,7 +2402,16 @@
         "task": "Tâche",
         "interval_days": "Intervalle (jours)",
         "last_done_date": "Dernière fois",
-        "owner_user_id": "Responsable"
+        "owner_user_id": "Responsable",
+        "recognition": "Reconnaissance",
+        "trigger": "Déclenchement",
+        "step1": "Étape 1",
+        "step2": "Étape 2",
+        "step3": "Étape 3",
+        "beneficials": "Auxiliaires",
+        "product_ids": "Produits",
+        "budget_dzd": "Budget",
+        "kind": "Type"
       }
     },
     "errors": {
@@ -2448,6 +2457,42 @@
       "sign": "Signer",
       "rulesNote": "Modifier les règles efface les signatures : le personnel doit les relire.",
       "required": "Saisissez la tâche et les règles."
+    },
+    "ipm": {
+      "bannerTitle": "Au lieu de la panique, un plan",
+      "bannerText": "Listez chaque ravageur et maladie avant la plantation : comment le reconnaître, son seuil de déclenchement, les étapes d'intervention, les auxiliaires, les produits autorisés, le stock et le budget. À revoir chaque saison.",
+      "title": "Ravageurs et maladies",
+      "sub": "Votre propre plan pour ce bloc. Les pièges du même ravageur s'affichent à côté du déclenchement.",
+      "add": "Ajouter un ravageur ou une maladie",
+      "empty": "Pas encore de plan PBI",
+      "cols": {
+        "name": "Ravageur ou maladie",
+        "trigger": "Déclenchement",
+        "steps": "Étapes 1 · 2 · 3",
+        "beneficials": "Auxiliaires",
+        "products": "Produits autorisés",
+        "stock": "Stock"
+      },
+      "kinds": {
+        "pest": "Ravageur",
+        "disease": "Maladie"
+      },
+      "fields": {
+        "recognition": "Comment le reconnaître",
+        "trigger": "Déclenchement (quand agir)",
+        "step1": "Étape 1",
+        "step2": "Étape 2",
+        "step3": "Étape 3",
+        "beneficials": "Auxiliaires à préserver",
+        "budget": "Budget (DZD)"
+      },
+      "nameHint": "Utilisez le même nom que sur vos pièges pour voir leurs comptages ici.",
+      "noProducts": "Aucun produit. Ajoutez-les dans Paramètres › Inventaires.",
+      "budgetLine": "Budget {{value}} DZD",
+      "reviewedOn": "Revu le {{date}}.",
+      "notReviewed": "Pas encore revu.",
+      "markReviewed": "Marquer revu aujourd'hui",
+      "delete": "Supprimer"
     }
   },
   "records": {
@@ -2923,5 +2968,12 @@
     "count_negative": "Le comptage ne peut pas être négatif",
     "not_found": "Piège introuvable",
     "count_not_found": "Comptage introuvable"
+  },
+  "ipm": {
+    "name_required": "Saisissez le ravageur ou la maladie",
+    "budget_negative": "Le budget ne peut pas être négatif",
+    "product_unknown": "Un des produits n'appartient pas à cette exploitation",
+    "reason_required": "Indiquez la raison du changement",
+    "not_found": "Introuvable"
   }
 }

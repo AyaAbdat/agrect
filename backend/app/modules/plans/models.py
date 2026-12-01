@@ -15,7 +15,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
@@ -182,3 +182,41 @@ class ProtocolSignoff(Base):
         UUID(as_uuid=True), ForeignKey("worker.id", ondelete="CASCADE"), nullable=False
     )
     signed_on: Mapped[date] = mapped_column(Date, nullable=False)
+
+
+class IpmEntry(Base):
+    """One pest or disease in a block's IPM plan (D-115); every value is the grower's."""
+
+    __tablename__ = "ipm_entry"
+    __table_args__ = (
+        CheckConstraint("kind IN ('pest','disease')", name="ipm_entry_kind_known"),
+        CheckConstraint("budget_dzd IS NULL OR budget_dzd >= 0", name="ipm_budget_non_negative"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    farm_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("farm.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    block_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("block.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    recognition: Mapped[str | None] = mapped_column(Text, nullable=True)
+    trigger: Mapped[str | None] = mapped_column(Text, nullable=True)
+    step1: Mapped[str | None] = mapped_column(Text, nullable=True)
+    step2: Mapped[str | None] = mapped_column(Text, nullable=True)
+    step3: Mapped[str | None] = mapped_column(Text, nullable=True)
+    beneficials: Mapped[str | None] = mapped_column(Text, nullable=True)
+    product_ids: Mapped[list[uuid.UUID]] = mapped_column(
+        ARRAY(UUID(as_uuid=True)), nullable=False, server_default=text("'{}'"), default=list
+    )
+    budget_dzd: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
+    reviewed_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )

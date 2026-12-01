@@ -2,7 +2,7 @@
 
 ## Current state
 
-Pests (traps and counts) done (T70–T71)
+IPM plan done (T72)
 
 ## Done
 
@@ -61,6 +61,7 @@ Pests (traps and counts) done (T70–T71)
 - T66–T67 season review (target yield, marketable %, water, treatments) and protocols with sign-offs
 - T68–T69 alerts and tasks page, weather parameter detail with hourly series
 - T70–T71 pests: traps, daily counts, thresholds, trap alert, trap page
+- T72 IPM plan per block with steps, beneficials, allowed products and stock, deviations
 
 ## Next
 

@@ -17,6 +17,7 @@ import type { FarmClock } from "../soilwater/types"
 import { farmToday } from "../weather/format"
 import { LoadError, PageHeader, PageSkeleton, cardClass } from "../weather/ui"
 import { CropPlanTab } from "./CropPlanTab"
+import { IpmTab } from "./IpmTab"
 import { MaintenanceTab } from "./MaintenanceTab"
 import { ProtocolsTab } from "./ProtocolsTab"
 import { SeasonReviewTab } from "./SeasonReviewTab"
@@ -160,6 +161,8 @@ export function PlansPage() {
           currentYear={currentYear}
           lang={lang}
         />
+      ) : tab === "ipm" ? (
+        <IpmTab farmId={farmId} block={selectedBlock} today={today} lang={lang} />
       ) : tab === "maintenance" ? (
         <MaintenanceTab
           farmId={farmId}

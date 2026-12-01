@@ -2402,7 +2402,16 @@
         "task": "Task",
         "interval_days": "Interval (days)",
         "last_done_date": "Last done",
-        "owner_user_id": "Owner"
+        "owner_user_id": "Owner",
+        "recognition": "Recognition",
+        "trigger": "Trigger",
+        "step1": "Step 1",
+        "step2": "Step 2",
+        "step3": "Step 3",
+        "beneficials": "Beneficials",
+        "product_ids": "Products",
+        "budget_dzd": "Budget",
+        "kind": "Type"
       }
     },
     "errors": {
@@ -2448,6 +2457,42 @@
       "sign": "Sign off",
       "rulesNote": "Changing the rules clears the sign-offs: staff read them again.",
       "required": "Enter the job and the rules."
+    },
+    "ipm": {
+      "bannerTitle": "Instead of panic, a plan",
+      "bannerText": "List every pest and disease before planting: how to recognise it, its trigger, escalation steps, beneficials, allowed products, stock and budget. Review it every season.",
+      "title": "Pests and diseases",
+      "sub": "Your own plan for this block. Traps for the same pest show next to the trigger.",
+      "add": "Add pest or disease",
+      "empty": "No IPM plan yet",
+      "cols": {
+        "name": "Pest or disease",
+        "trigger": "Trigger",
+        "steps": "Steps 1 · 2 · 3",
+        "beneficials": "Beneficials",
+        "products": "Allowed products",
+        "stock": "Stock"
+      },
+      "kinds": {
+        "pest": "Pest",
+        "disease": "Disease"
+      },
+      "fields": {
+        "recognition": "How to recognise it",
+        "trigger": "Trigger (when to act)",
+        "step1": "Step 1",
+        "step2": "Step 2",
+        "step3": "Step 3",
+        "beneficials": "Beneficials to protect",
+        "budget": "Budget (DZD)"
+      },
+      "nameHint": "Use the same name as on your traps so their counts show here.",
+      "noProducts": "No products yet. Add them in Settings › Inventories.",
+      "budgetLine": "Budget {{value}} DZD",
+      "reviewedOn": "Reviewed {{date}}.",
+      "notReviewed": "Not reviewed yet.",
+      "markReviewed": "Mark reviewed today",
+      "delete": "Delete"
     }
   },
   "records": {
@@ -2923,5 +2968,12 @@
     "count_negative": "The count cannot be negative",
     "not_found": "Trap not found",
     "count_not_found": "Count not found"
+  },
+  "ipm": {
+    "name_required": "Enter the pest or disease",
+    "budget_negative": "The budget cannot be negative",
+    "product_unknown": "One of the products is not in this farm",
+    "reason_required": "Give a reason for the change",
+    "not_found": "Not found"
   }
 }

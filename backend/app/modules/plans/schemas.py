@@ -204,3 +204,72 @@ class ProtocolOut(ApiModel):
 
 class ProtocolListOut(ApiModel):
     protocols: list[ProtocolOut]
+
+
+IpmKind = Literal["pest", "disease"]
+
+
+class IpmIn(BaseModel):
+    name: str = Field(max_length=160)
+    kind: IpmKind = "pest"
+    recognition: str | None = None
+    trigger: str | None = None
+    step1: str | None = None
+    step2: str | None = None
+    step3: str | None = None
+    beneficials: str | None = None
+    product_ids: list[uuid.UUID] = Field(default_factory=list)
+    budget_dzd: Decimal | None = None
+    reviewed_on: date | None = None
+
+
+class IpmPatch(BaseModel):
+    name: str | None = Field(default=None, max_length=160)
+    kind: IpmKind | None = None
+    recognition: str | None = None
+    trigger: str | None = None
+    step1: str | None = None
+    step2: str | None = None
+    step3: str | None = None
+    beneficials: str | None = None
+    product_ids: list[uuid.UUID] | None = None
+    budget_dzd: Decimal | None = None
+    reviewed_on: date | None = None
+    reason: str | None = None
+
+
+class IpmProductOut(ApiModel):
+    product_id: uuid.UUID
+    name: str
+    unit: str
+    on_hand: Decimal | None
+
+
+class IpmTrapOut(ApiModel):
+    id: uuid.UUID
+    name: str
+    status: str
+    latest_count: int | None
+
+
+class IpmEntryOut(ApiModel):
+    id: uuid.UUID
+    block_id: uuid.UUID
+    name: str
+    kind: str
+    recognition: str | None
+    trigger: str | None
+    step1: str | None
+    step2: str | None
+    step3: str | None
+    beneficials: str | None
+    products: list[IpmProductOut]
+    budget_dzd: Decimal | None
+    reviewed_on: date | None
+    traps: list[IpmTrapOut]
+    updated_at: datetime
+    version: int
+
+
+class IpmListOut(ApiModel):
+    entries: list[IpmEntryOut]

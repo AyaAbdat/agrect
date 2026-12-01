@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Header, Query, Response
 
 from app.core.deps import CurrentBlock, CurrentFarm, CurrentUser, Db
+from app.modules.plans.ipm import create_ipm, delete_ipm, ipm_deviations, list_ipm, update_ipm
 from app.modules.plans.schemas import (
     AssetDoneIn,
     AssetMaintenanceIn,
@@ -14,6 +15,10 @@ from app.modules.plans.schemas import (
     CropPlanPatch,
     CropPlanWeekPatch,
     DeviationsOut,
+    IpmEntryOut,
+    IpmIn,
+    IpmListOut,
+    IpmPatch,
     MaintenancePlanItemOut,
     MaintenancePlanOut,
     ProtocolIn,
@@ -207,4 +212,39 @@ def remove_protocol(
     protocol_id: uuid.UUID, farm: CurrentFarm, db: Db, if_match: IfMatch = None
 ) -> Response:
     delete_protocol(db, farm, protocol_id, if_match)
+    return Response(status_code=204)
+
+
+@blocks_router.get("/ipm", response_model=IpmListOut)
+def read_ipm(block: CurrentBlock, db: Db) -> IpmListOut:
+    return list_ipm(db, block)
+
+
+@blocks_router.get("/ipm/deviations", response_model=DeviationsOut)
+def read_ipm_deviations(block: CurrentBlock, db: Db) -> DeviationsOut:
+    return ipm_deviations(db, block)
+
+
+@blocks_router.post("/ipm", response_model=IpmEntryOut, status_code=201)
+def post_ipm(body: IpmIn, block: CurrentBlock, db: Db) -> IpmEntryOut:
+    return create_ipm(db, block, body)
+
+
+@blocks_router.patch("/ipm/{entry_id}", response_model=IpmEntryOut)
+def patch_ipm(
+    entry_id: uuid.UUID,
+    body: IpmPatch,
+    block: CurrentBlock,
+    user: CurrentUser,
+    db: Db,
+    if_match: IfMatch = None,
+) -> IpmEntryOut:
+    return update_ipm(db, block, user, entry_id, body, if_match)
+
+
+@blocks_router.delete("/ipm/{entry_id}", status_code=204)
+def remove_ipm(
+    entry_id: uuid.UUID, block: CurrentBlock, db: Db, if_match: IfMatch = None
+) -> Response:
+    delete_ipm(db, block, entry_id, if_match)
     return Response(status_code=204)
