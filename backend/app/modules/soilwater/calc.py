@@ -89,6 +89,20 @@ def water_left_mm(taw_mm: Decimal, dr_mm: Decimal) -> Decimal:
     return capacity - depletion
 
 
+def water_left(taw_mm: Decimal, depletion_mm: Decimal) -> tuple[Decimal, Decimal]:
+    """Water remaining in the root zone, in mm and as a percentage of TAW.
+
+    water_left_mm = taw_mm − depletion_mm
+    pct_of_taw = water_left_mm / taw_mm × 100
+
+    Source: FAO-56 (Allen et al. 1998), ch. 8, root-zone depletion Dr against
+    total available water TAW; AGRECT system design, Calculation reference —
+    Soil & water.
+    """
+    left = water_left_mm(taw_mm, depletion_mm)
+    return left, left / taw_mm * Decimal(100)
+
+
 def irrigate_below_mm(taw_mm: Decimal, raw_mm: Decimal) -> Decimal:
     """Water left at which irrigation is due.
 

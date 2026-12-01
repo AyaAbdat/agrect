@@ -1,5 +1,11 @@
+import type {
+  CaptureCategory,
+  CaptureKind,
+  CaptureReviewStatus,
+} from "../captures/types"
+
 export type SourceKind = "measured" | "estimated" | "calculated" | "entered"
-export type JournalKind = "operation" | "irrigation" | "harvest" | "stage"
+export type JournalKind = "operation" | "irrigation" | "harvest" | "stage" | "capture"
 export type OperationType =
   | "fertigation"
   | "foliar_application"
@@ -21,8 +27,8 @@ export type RateBasis = "per_ha" | "per_100l" | "per_block"
 export type JournalItem = {
   kind: JournalKind
   date: string
-  title: string
-  details: string | null
+  title?: string | null
+  details?: string | null
   link_id: string
   source: SourceKind | null
   operation_type: OperationType | null
@@ -30,6 +36,18 @@ export type JournalItem = {
   labour?: OperationLabour | null
   machines?: OperationMachine[]
   warnings: OperationWarning[]
+  title_code?: string | null
+  title_params?: Record<string, string | null | undefined> | null
+  params?: Record<string, string | null | undefined> | null
+  capture_kind?: CaptureKind | null
+  category?: CaptureCategory | null
+  review_status?: CaptureReviewStatus | null
+  has_file?: boolean | null
+  caption?: string | null
+  block_id?: string | null
+  row?: string | null
+  position?: string | null
+  version?: number | null
 }
 export type JournalList = { items: JournalItem[] }
 export type StageAtBrief = {
@@ -55,6 +73,7 @@ export type Product = {
   nutrient_k2o_pct: string | null
   preharvest_interval_days: number | null
   reentry_h: number | null
+  min_stock: string | null
   version: number
   created_at: string
   updated_at: string
@@ -164,4 +183,5 @@ export type JournalTypeFilter =
   | "harvest"
   | "stages"
   | "scouting"
+  | "waiting_review"
   | "more"

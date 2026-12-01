@@ -1,4 +1,5 @@
 import { formatNumber } from "../../lib/format"
+import { runClock } from "../soilwater/display"
 import { asNumber } from "../weather/format"
 import type {
   JournalItem,
@@ -8,6 +9,7 @@ import type {
   OperationType,
   OperationWarning,
   ProductUnit,
+  RateBasis,
   SourceKind,
 } from "./types"
 
@@ -28,7 +30,7 @@ const TYPE_KEYS: Record<OperationType, string> = {
   other: "journal.types.other",
 }
 
-const FILTER_QUERY: Record<Exclude<JournalTypeFilter, "all" | "more">, string> = {
+const FILTER_QUERY: Record<Exclude<JournalTypeFilter, "all" | "more" | "waiting_review">, string> = {
   fertigation: "fertigation",
   treatment: "crop_protection_spray",
   foliar: "foliar_application",
@@ -57,7 +59,7 @@ export function operationTypeKey(type: OperationType): string {
 }
 
 export function journalTypesQuery(filter: JournalTypeFilter): string | null {
-  if (filter === "all") return null
+  if (filter === "all" || filter === "waiting_review") return null
   if (filter === "more") return MORE_TYPES.join(",")
   return FILTER_QUERY[filter]
 }
@@ -79,8 +81,196 @@ export function itemTypeKey(item: JournalItem): string {
   if (item.kind === "irrigation") return "journal.kind.irrigation"
   if (item.kind === "harvest") return "journal.kind.harvest"
   if (item.kind === "stage") return "journal.kind.stage"
+  if (item.kind === "capture") return "journal.kind.capture"
   if (item.operation_type !== null) return operationTypeKey(item.operation_type)
   return "journal.kind.operation"
+}
+
+const CAPTURE_TITLE_KEYS: Record<string, { base: string; withCaption: string }> = {
+  "capture.title.photo": {
+    base: "captures.titles.photo",
+    withCaption: "captures.titles.photoWithCaption",
+  },
+  "capture.title.voice": {
+    base: "captures.titles.voice",
+    withCaption: "captures.titles.voiceWithCaption",
+  },
+  "capture.title.text": {
+    base: "captures.titles.text",
+    withCaption: "captures.titles.textWithCaption",
+  },
+}
+
+const PRODUCT_UNITS = new Set<ProductUnit>(["kg", "g", "l", "ml", "unit"])
+const RATE_BASES = new Set<RateBasis>(["per_ha", "per_100l", "per_block"])
+
+function isOperationType(value: string): value is OperationType {
+  return Object.prototype.hasOwnProperty.call(TYPE_KEYS, value)
+}
+
+function isProductUnit(value: string): value is ProductUnit {
+  return PRODUCT_UNITS.has(value as ProductUnit)
+}
+
+function isRateBasis(value: string): value is RateBasis {
+  return RATE_BASES.has(value as RateBasis)
+}
+
+function nonEmpty(value: string | null | undefined): string | null {
+  if (typeof value !== "string") return null
+  const trimmed = value.trim()
+  return trimmed === "" ? null : trimmed
+}
+
+function formatCanonical(value: string | null | undefined, lang: string, maxDecimals = 2): string {
+  const parsed = asNumber(value)
+  if (parsed === null) return "—"
+  const decimals = Number.isInteger(parsed) ? 0 : maxDecimals
+  return formatNumber(parsed, decimals, lang)
+}
+
+export function captureTitleText(
+  item: JournalItem,
+  t: (key: string, opts?: Record<string, string>) => string,
+): string {
+  const code = item.title_code
+  if (code !== null && code !== undefined && code !== "") {
+    const entry = CAPTURE_TITLE_KEYS[code]
+    const rawParams = item.title_params ?? item.params
+    const caption = nonEmpty(rawParams?.caption ?? item.caption)
+    if (entry !== undefined) {
+      return caption !== null ? t(entry.withCaption, { caption }) : t(entry.base)
+    }
+  }
+  return nonEmpty(item.title) ?? t(itemTypeKey(item))
+}
+
+export function journalTitleText(
+  item: JournalItem,
+  lang: string,
+  t: (key: string, opts?: Record<string, string>) => string,
+): string {
+  const code = nonEmpty(item.title_code)
+  const params = item.title_params ?? item.params ?? {}
+
+  if (code !== null) {
+    if (code in CAPTURE_TITLE_KEYS) {
+      return captureTitleText(item, t)
+    }
+
+    if (code === "journal.title.operation") {
+      const rawType = nonEmpty(params.operation_type)
+      const typeLabel =
+        rawType !== null && isOperationType(rawType)
+          ? t(operationTypeKey(rawType))
+          : t(itemTypeKey(item))
+      const target = nonEmpty(params.target)
+      return target !== null
+        ? t("journal.titles.operationTarget", { type: typeLabel, target })
+        : typeLabel
+    }
+
+    if (code === "journal.title.operation_product") {
+      const product = nonEmpty(params.product)
+      const rateRaw = nonEmpty(params.rate)
+      const unitRaw = nonEmpty(params.rate_unit)
+      const basisRaw = nonEmpty(params.rate_basis)
+      if (product !== null && rateRaw !== null && unitRaw !== null) {
+        const rate = formatCanonical(rateRaw, lang)
+        const unit = isProductUnit(unitRaw) ? unitLabel(unitRaw, t) : unitRaw
+        if (basisRaw !== null && isRateBasis(basisRaw)) {
+          return t("journal.titles.operationProduct", {
+            product,
+            rate,
+            unit,
+            basis: t(`journal.rateBasis.${basisRaw}`),
+          })
+        }
+        return t("journal.titles.operationProductSimple", { product, rate, unit })
+      }
+      if (product !== null) return product
+      const rawType = nonEmpty(params.operation_type)
+      return rawType !== null && isOperationType(rawType)
+        ? t(operationTypeKey(rawType))
+        : t(itemTypeKey(item))
+    }
+
+    if (code === "journal.title.irrigation") {
+      const depth = formatCanonical(params.depth_mm, lang, 1)
+      const volume = formatCanonical(params.volume_m3, lang, 1)
+      const durationNum = asNumber(params.duration_min)
+      const duration = durationNum !== null ? runClock(durationNum, lang) : "—"
+      return t("journal.titles.irrigation", { depth, volume, duration })
+    }
+
+    if (code === "journal.title.harvest") {
+      const pass = formatNumber(asNumber(params.pass_no), 0, lang)
+      const kg = formatCanonical(params.kg, lang, 0)
+      const kgHa = formatCanonical(params.kg_ha, lang, 0)
+      return t("journal.titles.harvest", { pass, kg, kgHa })
+    }
+
+    if (code === "journal.title.stage") {
+      const stageName =
+        nonEmpty(lang === "ar" ? params.stage_name_ar : lang === "en" ? params.stage_name_en : params.stage_name_fr) ??
+        nonEmpty(params.stage_name_fr) ??
+        nonEmpty(params.stage_name_en) ??
+        nonEmpty(params.stage_name_ar)
+      const stageCode = nonEmpty(params.stage_code)
+      if (stageName !== null && stageCode !== null && stageName !== stageCode) {
+        return t("journal.titles.stageWithCode", { name: stageName, code: stageCode })
+      }
+      if (stageName !== null) return stageName
+      if (stageCode !== null) return stageCode
+      return t("journal.kind.stage")
+    }
+
+    if (code === "journal.title.soil_check") {
+      const feel = nonEmpty(params.feel)
+      return feel !== null
+        ? t("journal.titles.soilCheckFeel", { feel })
+        : t("journal.titles.soilCheck")
+    }
+  }
+
+  return nonEmpty(item.title) ?? t(itemTypeKey(item))
+}
+
+export function journalDetailsText(
+  item: JournalItem,
+  lang: string,
+  t: (key: string, opts?: Record<string, string>) => string,
+): string | null {
+  const existing = nonEmpty(item.details)
+  if (existing !== null) return existing
+
+  const code = nonEmpty(item.title_code)
+  const params = item.title_params ?? item.params
+  if (code === null || params === null || params === undefined) return null
+
+  if (code === "journal.title.operation" || code === "journal.title.operation_product") {
+    const parts: string[] = []
+    if (code === "journal.title.operation_product") {
+      const totalQty = nonEmpty(params.total_qty)
+      const totalUnit = nonEmpty(params.total_unit)
+      const areaHa = nonEmpty(params.area_ha)
+      if (totalQty !== null && totalUnit !== null && isProductUnit(totalUnit) && areaHa !== null) {
+        const total = totalOnAreaText(totalQty, totalUnit, areaHa, lang, t)
+        if (total !== "—") parts.push(total)
+      }
+      const target = nonEmpty(params.target)
+      if (target !== null) parts.push(`${t("journal.target")}: ${target}`)
+    }
+    const waterM3 = nonEmpty(params.water_m3_ha)
+    if (waterM3 !== null) {
+      parts.push(t("journal.print.waterM3Ha", { m3: formatCanonical(waterM3, lang) }))
+    }
+    const valves = nonEmpty(params.valves)
+    if (valves !== null) parts.push(`${t("journal.valves")}: ${valves}`)
+    return parts.length > 0 ? parts.join(" · ") : null
+  }
+
+  return null
 }
 
 export function sourceKey(kind: SourceKind): string {

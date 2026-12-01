@@ -7,16 +7,9 @@ import { Button } from "@/components/ui/button"
 import { ApiError, apiGet, apiSend, setUnauthorizedHandler } from "../lib/api"
 import { clearToken, getToken, setToken } from "../lib/auth"
 
-type FarmSummary = {
-  id: string
-  name: string
-}
+import type { MeProfile } from "../features/settings/types"
 
-type Me = {
-  id: string
-  email: string
-  farms: FarmSummary[]
-}
+type Me = MeProfile
 
 type TokenResponse = {
   access_token: string

@@ -1,0 +1,262 @@
+"""Quick capture: save, list, review and delete field notes (D-098).
+
+Photo and voice notes start pending review; text notes start reviewed. Files live
+under settings.media_dir and are served only through the authenticated file endpoint.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import BinaryIO
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.core.errors import AppError
+from app.modules.auth.models import AppUser
+from app.modules.captures.files import media_path, remove_file, store_upload
+from app.modules.captures.models import (
+    Capture,
+    CaptureCategory,
+    CaptureKind,
+    CaptureReviewStatus,
+)
+from app.modules.captures.schemas import CaptureListOut, CaptureOut, CapturePatch
+from app.modules.farms.models import Farm
+from app.modules.registry.models import Block
+
+
+def _media_dir() -> Path:
+    return get_settings().media_dir
+
+
+def _clean(value: str | None) -> str | None:
+    if value is None:
+        return None
+    stripped = value.strip()
+    return stripped or None
+
+
+def _parse_enum[E: (CaptureKind, CaptureCategory)](enum_cls: type[E], raw: str | None) -> E | None:
+    cleaned = _clean(raw)
+    if cleaned is None:
+        return None
+    try:
+        return enum_cls(cleaned)
+    except ValueError:
+        return None
+
+
+def _parse_block_id(raw: str | None) -> uuid.UUID | None:
+    cleaned = _clean(raw)
+    if cleaned is None:
+        return None
+    try:
+        return uuid.UUID(cleaned)
+    except ValueError:
+        raise AppError("validation_error", 422, {"block_id": "uuid_parsing"}) from None
+
+
+def _farm_block_id(db: Session, farm: Farm, block_id: uuid.UUID | None) -> uuid.UUID | None:
+    if block_id is None:
+        return None
+    block = db.get(Block, block_id)
+    if block is None or block.farm_id != farm.id:
+        raise AppError("block.not_found", 404)
+    return block.id
+
+
+def _require_if_match(version: int, if_match: str | None) -> None:
+    if if_match is None or if_match.strip() == "":
+        raise AppError("conflict.version_required", 428)
+    token = if_match.strip()
+    if token.startswith("W/"):
+        token = token[2:]
+    try:
+        presented = int(token.strip('"'))
+    except ValueError:
+        raise AppError("conflict.version", 409) from None
+    if presented != version:
+        raise AppError("conflict.version", 409)
+
+
+def capture_out(row: Capture) -> CaptureOut:
+    return CaptureOut(
+        id=row.id,
+        block_id=row.block_id,
+        row=row.row,
+        position=row.position,
+        category=row.category,
+        kind=row.kind,
+        caption=row.caption,
+        review_status=row.review_status,
+        has_file=row.file_path is not None,
+        mime=row.mime,
+        bytes=row.bytes,
+        sha256=row.sha256,
+        created_by=row.created_by,
+        created_at=row.created_at,
+        reviewed_at=row.reviewed_at,
+        reviewed_by=row.reviewed_by,
+        version=row.version,
+    )
+
+
+def _capture_or_404(db: Session, farm: Farm, capture_id: uuid.UUID) -> Capture:
+    row = db.get(Capture, capture_id)
+    if row is None or row.farm_id != farm.id:
+        raise AppError("capture.not_found", 404)
+    return row
+
+
+def create_capture(
+    db: Session,
+    farm: Farm,
+    user: AppUser,
+    *,
+    kind: str | None,
+    category: str | None,
+    block_id: str | None,
+    row: str | None,
+    position: str | None,
+    caption: str | None,
+    file: BinaryIO | None,
+    content_type: str | None,
+) -> CaptureOut:
+    parsed_kind = _parse_enum(CaptureKind, kind)
+    parsed_category = _parse_enum(CaptureCategory, category)
+    text_body = _clean(caption)
+    errors: dict[str, str] = {}
+    if parsed_kind is None:
+        errors["kind"] = "capture.kind_required"
+    if parsed_category is None:
+        errors["category"] = "capture.category_required"
+    if parsed_kind == CaptureKind.text:
+        if text_body is None:
+            errors["caption"] = "capture.text_required"
+        if file is not None:
+            errors["file"] = "capture.file_type"
+    elif parsed_kind is not None and file is None:
+        errors["file"] = "capture.file_required"
+    if errors or parsed_kind is None or parsed_category is None:
+        raise AppError("validation_error", 422, errors)
+    chosen_block = _farm_block_id(db, farm, _parse_block_id(block_id))
+
+    stored = None
+    if file is not None:
+        stored = store_upload(
+            _media_dir(),
+            farm.id,
+            parsed_kind,
+            file,
+            content_type,
+            get_settings().capture_max_bytes,
+        )
+    is_text = parsed_kind == CaptureKind.text
+    capture = Capture(
+        id=uuid.uuid4(),
+        farm_id=farm.id,
+        block_id=chosen_block,
+        row=_clean(row),
+        position=_clean(position),
+        category=parsed_category,
+        kind=parsed_kind,
+        caption=text_body,
+        review_status=CaptureReviewStatus.reviewed if is_text else CaptureReviewStatus.pending,
+        file_path=None if stored is None else stored.relative_path,
+        mime=None if stored is None else stored.mime,
+        bytes=None if stored is None else stored.size_bytes,
+        sha256=None if stored is None else stored.sha256,
+        created_by=user.id,
+        version=1,
+    )
+    if is_text:
+        capture.reviewed_at = datetime.now(UTC)
+        capture.reviewed_by = user.id
+    db.add(capture)
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        remove_file(_media_dir(), capture.file_path)
+        raise
+    db.refresh(capture)
+    return capture_out(capture)
+
+
+def list_captures(
+    db: Session,
+    farm: Farm,
+    *,
+    review_status: CaptureReviewStatus | None,
+    block_id: uuid.UUID | None,
+    category: CaptureCategory | None,
+) -> CaptureListOut:
+    stmt = select(Capture).where(Capture.farm_id == farm.id)
+    if review_status is not None:
+        stmt = stmt.where(Capture.review_status == review_status)
+    if block_id is not None:
+        stmt = stmt.where(Capture.block_id == block_id)
+    if category is not None:
+        stmt = stmt.where(Capture.category == category)
+    rows = db.scalars(stmt.order_by(Capture.created_at.desc(), Capture.id)).all()
+    return CaptureListOut(captures=[capture_out(row) for row in rows])
+
+
+def capture_file(db: Session, farm: Farm, capture_id: uuid.UUID) -> tuple[Path, str, str]:
+    """The stored file, its Content-Type and a download name built from the capture id."""
+    row = _capture_or_404(db, farm, capture_id)
+    if row.file_path is None or row.mime is None:
+        raise AppError("capture.file_not_found", 404)
+    path = media_path(_media_dir(), row.file_path)
+    if not path.is_file():
+        raise AppError("capture.file_not_found", 404)
+    return path, row.mime, f"capture-{row.id}{path.suffix}"
+
+
+def update_capture(
+    db: Session,
+    farm: Farm,
+    user: AppUser,
+    capture_id: uuid.UUID,
+    body: CapturePatch,
+    if_match: str | None,
+) -> CaptureOut:
+    row = _capture_or_404(db, farm, capture_id)
+    _require_if_match(row.version, if_match)
+    sent = body.model_fields_set
+    if "caption" in sent:
+        caption = _clean(body.caption)
+        if caption is None and row.kind == CaptureKind.text:
+            raise AppError("validation_error", 422, {"caption": "capture.text_required"})
+        row.caption = caption
+    if "category" in sent:
+        if body.category is None:
+            raise AppError("validation_error", 422, {"category": "capture.category_required"})
+        row.category = body.category
+    if "block_id" in sent:
+        row.block_id = _farm_block_id(db, farm, body.block_id)
+    if "row" in sent:
+        row.row = _clean(body.row)
+    if "position" in sent:
+        row.position = _clean(body.position)
+    if body.review_status is not None and row.review_status != CaptureReviewStatus.reviewed:
+        row.review_status = CaptureReviewStatus.reviewed
+        row.reviewed_at = datetime.now(UTC)
+        row.reviewed_by = user.id
+    row.version += 1
+    db.commit()
+    db.refresh(row)
+    return capture_out(row)
+
+
+def delete_capture(db: Session, farm: Farm, capture_id: uuid.UUID, if_match: str | None) -> None:
+    row = _capture_or_404(db, farm, capture_id)
+    _require_if_match(row.version, if_match)
+    file_path = row.file_path
+    db.delete(row)
+    db.commit()
+    remove_file(_media_dir(), file_path)

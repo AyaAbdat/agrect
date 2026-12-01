@@ -1,7 +1,9 @@
 """Import every module's models here so Alembic autogenerate sees them."""
 
 from app.jobs.models import JobRun
+from app.modules.alerts.models import Alert, AlertRule, AlertSettings
 from app.modules.auth.models import AppUser
+from app.modules.captures.models import Capture
 from app.modules.catalog.models import (
     Crop,
     CropScale,
@@ -13,6 +15,7 @@ from app.modules.catalog.models import (
     Variety,
     VarietyChill,
 )
+from app.modules.dashboards.models import DashboardChart
 from app.modules.equipment.models import Machine, MachineUse, Maintenance
 from app.modules.farms.models import Farm
 from app.modules.harvest.models import HarvestEntry, HarvestQuality
@@ -51,13 +54,18 @@ from app.modules.weather.models import (
 )
 
 __all__ = [
+    "Alert",
+    "AlertRule",
+    "AlertSettings",
     "AppUser",
     "Attendance",
     "Block",
     "BlockSeason",
     "CapacityDecision",
+    "Capture",
     "CostLine",
     "Crop",
+    "DashboardChart",
     "CropScale",
     "Farm",
     "FarmStagePref",

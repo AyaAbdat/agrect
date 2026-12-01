@@ -22,6 +22,9 @@ services:
     env_file:
       - path: .env.prod
         required: false
+    volumes:
+      # Capture photos and voice notes (MEDIA_DIR in .env.prod).
+      - media:/srv/agrect/media
     depends_on:
       db:
         condition: service_healthy
@@ -44,5 +47,6 @@ services:
     restart: unless-stopped
 volumes:
   pgdata:
+  media:
   caddy_data:
   caddy_config:

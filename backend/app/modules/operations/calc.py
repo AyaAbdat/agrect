@@ -1,7 +1,7 @@
 """Pure field-operation calculations. No database and no I/O."""
 
 from collections.abc import Sequence
-from datetime import date
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Literal
 
@@ -119,3 +119,45 @@ def preharvest_ok(
         raise CalcInputError("phi_days", "operations.phi_invalid")
     days_since = (harvest_date - last_spray_date).days
     return days_since >= phi_days, days_since, phi_days
+
+
+def reentry_until(operation_end: datetime | None, reentry_h: int | None) -> datetime | None:
+    """End of an operation's re-entry interval; None without an end time or re-entry hours.
+
+    reentry_until = operation end (start + duration) + copied re-entry hours.
+
+    Source: AGRECT system design — Field operations, safety (copied re-entry hours); D-090.
+    """
+    if operation_end is None or reentry_h is None:
+        return None
+    return operation_end + timedelta(hours=reentry_h)
+
+
+def phi_clear_on(spray_date: date, phi_days: int | None) -> date | None:
+    """First day a harvest is allowed after a spray; None without a copied PHI.
+
+    phi_clear_on = spray date + PHI days (the preharvest_ok boundary: equal days is ok).
+
+    Source: AGRECT system design — Calculation reference (preharvest_ok); D-090.
+    """
+    if phi_days is None:
+        return None
+    return spray_date + timedelta(days=phi_days)
+
+
+def reentry_active(until: datetime | None, at: datetime) -> bool:
+    """Re-entry still running at ``at``: at < reentry_until (the end itself is clear).
+
+    Source: AGRECT system design — Alerts; D-090.
+    """
+    return until is not None and at < until
+
+
+def phi_active(clear_on: date | None, on: date) -> bool:
+    """Pre-harvest interval still running on ``on``: on < phi_clear_on.
+
+    Harvest on the clear-on day is allowed (same boundary as the PHI warning).
+
+    Source: AGRECT system design — Calculation reference (preharvest_ok); D-090.
+    """
+    return clear_on is not None and on < clear_on

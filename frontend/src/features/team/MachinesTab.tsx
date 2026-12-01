@@ -1,4 +1,4 @@
-import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
@@ -16,7 +16,7 @@ import { asNumber, formatMediumDate } from "../weather/format"
 import { LoadError, PageSkeleton, SourceTag, cardClass, outlineBtn, primaryBtn } from "../weather/ui"
 import { teamErrorKey } from "./errors"
 import { MachineDrawer } from "./MachineDrawer"
-import type { Machine, MachineDetail, MachineList, MaintenanceItem } from "./types"
+import type { Machine, MachineList, MaintenanceItem } from "./types"
 
 function pickNextMaintenance(items: MaintenanceItem[]): MaintenanceItem | null {
   const candidates = items.filter(
@@ -90,12 +90,6 @@ export function MachinesTab() {
     enabled: farmId !== null,
   })
   const machines = machinesQuery.data?.machines ?? []
-  const detailQueries = useQueries({
-    queries: machines.map((machine) => ({
-      queryKey: ["machine", machine.id],
-      queryFn: () => apiGet<MachineDetail>(`/v1/machines/${machine.id}`),
-    })),
-  })
 
   if (farmId === null) return null
   if (machinesQuery.isLoading) return <PageSkeleton />
@@ -179,10 +173,8 @@ export function MachinesTab() {
                 </tr>
               </thead>
               <tbody>
-                {machines.map((row, index) => {
-                  const detailQuery = detailQueries[index]
-                  const detail = detailQuery?.data
-                  const nextTask = detail !== undefined ? pickNextMaintenance(detail.maintenance) : null
+                {machines.map((row) => {
+                  const nextTask = pickNextMaintenance(row.maintenance)
                   const isOverdue = nextTask?.due.overdue === true
                   const isDue =
                     nextTask !== null && (nextTask.due.due_by_hours || nextTask.due.due_by_date)
@@ -206,29 +198,27 @@ export function MachinesTab() {
                         </span>
                       </td>
                       <td className="py-3">
-                        {detailQuery?.isLoading ? (
-                          <span className="inline-block h-4 w-16 animate-pulse rounded bg-[#E5E7EB]" />
-                        ) : detail?.current_engine_hours != null ? (
+                        {row.current_engine_hours !== null ? (
                           <span className="inline-flex items-center gap-1.5">
                             <span dir="ltr">
                               {t("team.machines.hoursValue", {
                                 hours: formatNumber(
-                                  asNumber(detail.current_engine_hours),
+                                  asNumber(row.current_engine_hours),
                                   1,
                                   lang,
                                 ),
                               })}
                             </span>
-                            <SourceTag kind="calculated" />
+                            {row.current_engine_hours_source !== null ? (
+                              <SourceTag kind={row.current_engine_hours_source} />
+                            ) : null}
                           </span>
                         ) : (
                           <span className="text-mut">{t("common.missing")}</span>
                         )}
                       </td>
                       <td className="py-3">
-                        {detailQuery?.isLoading ? (
-                          <span className="inline-block h-4 w-24 animate-pulse rounded bg-[#E5E7EB]" />
-                        ) : nextTask === null ? (
+                        {nextTask === null ? (
                           <span className="text-mut">{t("common.missing")}</span>
                         ) : (
                           <span

@@ -13,6 +13,7 @@ export function Drawer({
   onOpenChange,
   crumb,
   title,
+  sub,
   children,
   footer,
 }: {
@@ -20,6 +21,7 @@ export function Drawer({
   onOpenChange: (open: boolean) => void
   crumb?: string
   title: string
+  sub?: string
   children: ReactNode
   footer?: ReactNode
 }) {
@@ -38,6 +40,7 @@ export function Drawer({
           <div className="flex min-w-0 flex-col gap-1">
             {crumb ? <p className={crumbClass}>{crumb}</p> : null}
             <h1 className="text-[24px] font-bold leading-tight">{title}</h1>
+            {sub ? <p className="text-[12px] leading-snug text-mut">{sub}</p> : null}
           </div>
           <SheetClose
             render={

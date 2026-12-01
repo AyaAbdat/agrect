@@ -170,7 +170,7 @@ def block_degree_days_at(db: Session, block: Block, on: date) -> Decimal | None:
     ).all()
     cumulative: Decimal | None = None
     for row in rows:
-        gdd = _gdd_for_row(row, setting)
+        gdd = gdd_for_row(row, setting)
         if gdd is not None:
             cumulative = gdd if cumulative is None else cumulative + gdd
     return cumulative
@@ -340,7 +340,7 @@ def read_degree_days(
             override=setting.override,
         )
         for row in rows:
-            gdd = _gdd_for_row(row, setting)
+            gdd = gdd_for_row(row, setting)
             if gdd is None:
                 points.append(
                     DegreeDayPoint(
@@ -374,7 +374,7 @@ def read_degree_days(
             season_start=season,
             hours_total=_sum_int(row.chill_h for row in rows),
             portions_total=portions_total,
-            portions_status=_chill_portions_status(),
+            portions_status=chill_portions_status(),
             portions_reason=portions_reason,
         ),
         frost_h_total=_sum_int(row.frost_h for row in rows),
@@ -492,6 +492,14 @@ def read_thresholds(db: Session, farm: Farm) -> ThresholdsOut:
 
 
 def write_thresholds(db: Session, farm: Farm, body: ThresholdsIn) -> ThresholdsOut:
+    row = apply_thresholds(db, farm, body)
+    db.commit()
+    db.refresh(row)
+    return _thresholds_out(row)
+
+
+def apply_thresholds(db: Session, farm: Farm, body: ThresholdsIn) -> FarmThresholds:
+    """Write the farm thresholds and re-derive, inside the caller's transaction (no commit)."""
     _validate_thresholds(body)
     row = db.get(FarmThresholds, farm.id)
     if row is None:
@@ -504,9 +512,7 @@ def write_thresholds(db: Session, farm: Farm, body: ThresholdsIn) -> ThresholdsO
     db.flush()
     _rederive(db, farm, _zone(farm), datetime.now(UTC), None)
     publish("weather.daily_ready", {"db": db, "farm_id": farm.id, "from_date": None})
-    db.commit()
-    db.refresh(row)
-    return _thresholds_out(row)
+    return row
 
 
 def read_gdd_settings(db: Session, farm: Farm) -> list[GddSettingListItem]:
@@ -774,7 +780,8 @@ def _setting_for_degree_days(
     return effective_gdd_setting(db, block)
 
 
-def _gdd_for_row(row: WeatherDaily, setting: EffectiveGddSetting) -> Decimal | None:
+def gdd_for_row(row: WeatherDaily, setting: EffectiveGddSetting) -> Decimal | None:
+    """Degree days of one stored day with the method the setting names; None without tmin/tmax."""
     if row.tmin_c is None or row.tmax_c is None:
         return None
     if setting.method == GddMethod.single_sine:
@@ -991,10 +998,35 @@ def _write_chill_portions(
     db.flush()
 
 
-def _chill_portions_status() -> Literal["calculated_unverified", "calculated"]:
+def chill_portions_status() -> Literal["calculated_unverified", "calculated"]:
+    """Source label of chill portions (D-065): calculated once the chillR reference passes."""
     if _CHILL_PORTIONS_REFERENCE.is_file():
         return "calculated"
     return "calculated_unverified"
+
+
+def chill_portions_to_date(db: Session, farm: Farm, today: date) -> Decimal | None:
+    """Σ stored daily chill portions from the chill-season start through ``today`` (D-065).
+
+    None without a season start, without stored days, or when a day lacks portions.
+    Forecast days after ``today`` are not counted.
+    """
+    thresholds = db.get(FarmThresholds, farm.id)
+    if thresholds is None or thresholds.chill_season_start is None:
+        return None
+    season = season_start(today, thresholds.chill_season_start)
+    values = list(
+        db.scalars(
+            select(WeatherDaily.chill_portions).where(
+                WeatherDaily.farm_id == farm.id,
+                WeatherDaily.date >= season,
+                WeatherDaily.date <= today,
+            )
+        ).all()
+    )
+    if not values or any(value is None for value in values):
+        return None
+    return sum((value for value in values if value is not None), Decimal(0))
 
 
 def _chill_portions_summary(

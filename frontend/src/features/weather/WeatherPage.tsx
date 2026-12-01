@@ -175,7 +175,10 @@ export function WeatherPage() {
             <Button type="button" variant="outline" className={outlineBtn} onClick={() => setSourceOpen(true)}>
               {t("weather.sourceButton")}
             </Button>
-            <Link to="/alerts" className={`inline-flex items-center ${outlineBtn}`}>
+            <Link
+              to={`/blocks/${blockId}/weather/alerts`}
+              className={`inline-flex items-center ${outlineBtn}`}
+            >
               {t("top.alerts")}
             </Link>
           </>

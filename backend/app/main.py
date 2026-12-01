@@ -9,10 +9,13 @@ from app.core.errors import register_error_handlers
 from app.core.health import router as health_router
 from app.jobs.router import farm_router as jobs_farm_router
 from app.jobs.scheduler import start_jobs_if_enabled, stop_scheduler
+from app.modules.alerts.router import farm_router as alerts_farm_router
 from app.modules.auth.router import router as auth_router
+from app.modules.captures.router import farm_router as captures_farm_router
 from app.modules.catalog.router import farm_router as phenology_router
 from app.modules.catalog.router import router as catalog_router
 from app.modules.compare.router import farm_router as compare_farm_router
+from app.modules.dashboards.router import farm_router as dashboards_farm_router
 from app.modules.equipment.router import farm_router as equipment_farm_router
 from app.modules.equipment.router import machine_router as equipment_machine_router
 from app.modules.equipment.router import maintenance_router as equipment_maintenance_router
@@ -46,6 +49,7 @@ from app.modules.station.router import source_router as station_source_router
 from app.modules.timeline.router import farm_router as timeline_farm_router
 from app.modules.weather.router import blocks_router as weather_blocks_router
 from app.modules.weather.router import router as weather_router
+from app.modules.week_review.router import farm_router as week_review_farm_router
 
 
 @asynccontextmanager
@@ -119,6 +123,10 @@ def create_app() -> FastAPI:
     app.include_router(jobs_farm_router, prefix="/v1")
     app.include_router(compare_farm_router, prefix="/v1")
     app.include_router(timeline_farm_router, prefix="/v1")
+    app.include_router(alerts_farm_router, prefix="/v1")
+    app.include_router(week_review_farm_router, prefix="/v1")
+    app.include_router(dashboards_farm_router, prefix="/v1")
+    app.include_router(captures_farm_router, prefix="/v1")
     return app
 
 

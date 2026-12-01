@@ -11,6 +11,7 @@ const KIND_OPTIONS: { kind: JournalKind; labelKey: string }[] = [
   { kind: "irrigation", labelKey: "journal.print.includeIrrigations" },
   { kind: "harvest", labelKey: "journal.print.includeHarvests" },
   { kind: "stage", labelKey: "journal.print.includeStages" },
+  { kind: "capture", labelKey: "journal.print.includeCaptures" },
 ]
 
 function seasonStart(today: string): string {
@@ -44,6 +45,7 @@ function ExportJournalForm({
     irrigation: true,
     harvest: true,
     stage: true,
+    capture: true,
   })
 
   const chosenKinds = KIND_OPTIONS.filter((opt) => selected[opt.kind]).map((opt) => opt.kind)

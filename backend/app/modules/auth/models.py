@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, func
+from sqlalchemy import DateTime, String, func, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
@@ -19,6 +19,20 @@ class AppUser(Base):
         nullable=False,
         server_default=func.now(),
     )
+    # Profile (D-101): email is read-only here; phone is E.164 or null.
+    name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    language: Mapped[str] = mapped_column(
+        String(2), nullable=False, default="fr", server_default=text("'fr'")
+    )
+    # Display units, stored only: no conversion yet (D-101).
+    light_unit: Mapped[str] = mapped_column(
+        String(12), nullable=False, default="j_cm2", server_default=text("'j_cm2'")
+    )
+    humidity_deficit_unit: Mapped[str] = mapped_column(
+        String(12), nullable=False, default="g_m3", server_default=text("'g_m3'")
+    )
+    version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))
 
     @validates("email")
     def _lowercase_email(self, _key: str, value: str) -> str:

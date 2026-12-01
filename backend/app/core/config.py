@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     open_meteo_archive_url: str = "https://archive-api.open-meteo.com/v1/archive"
     history_years: int = 10
     jobs_enabled: bool = False
+    # Capture photos and voice notes (D-098). Dev: <repo>/media (gitignored); prod: a volume.
+    media_dir: Path = REPO_ROOT / "media"
+    # Largest capture photo or voice note, in bytes (10 MiB).
+    capture_max_bytes: int = 10 * 1024 * 1024
 
     @field_validator("jwt_secret")
     @classmethod
@@ -42,6 +46,13 @@ class Settings(BaseSettings):
     def history_years_in_range(cls, value: int) -> int:
         if value < 1 or value > 30:
             raise ValueError("HISTORY_YEARS must be between 1 and 30")
+        return value
+
+    @field_validator("capture_max_bytes")
+    @classmethod
+    def capture_max_bytes_positive(cls, value: int) -> int:
+        if value < 1:
+            raise ValueError("CAPTURE_MAX_BYTES must be at least 1")
         return value
 
     @property

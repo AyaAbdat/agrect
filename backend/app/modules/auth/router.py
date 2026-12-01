@@ -1,4 +1,6 @@
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Header, Response
 from sqlalchemy import select
 
 from app.core.config import get_settings
@@ -6,8 +8,8 @@ from app.core.deps import CurrentUser, Db
 from app.core.errors import AppError
 from app.core.security import create_access_token, verify_password
 from app.modules.auth.models import AppUser
-from app.modules.auth.schemas import FarmSummary, LoginIn, MeOut, TokenOut
-from app.modules.farms.models import Farm
+from app.modules.auth.schemas import LoginIn, MeOut, MePatch, TokenOut
+from app.modules.auth.service import me_out, update_me
 
 router = APIRouter(tags=["auth"])
 
@@ -32,12 +34,20 @@ def login(body: LoginIn, db: Db) -> TokenOut:
 
 
 @router.get("/me", response_model=MeOut)
-def me(user: CurrentUser, db: Db) -> MeOut:
-    farms = db.scalars(
-        select(Farm).where(Farm.owner_user_id == user.id).order_by(Farm.name, Farm.id)
-    ).all()
-    return MeOut(
-        id=user.id,
-        email=user.email,
-        farms=[FarmSummary(id=farm.id, name=farm.name) for farm in farms],
-    )
+def me(user: CurrentUser, db: Db, response: Response) -> MeOut:
+    out = me_out(db, user)
+    response.headers["ETag"] = str(out.version)
+    return out
+
+
+@router.patch("/me", response_model=MeOut)
+def patch_me(
+    body: MePatch,
+    user: CurrentUser,
+    db: Db,
+    response: Response,
+    if_match: Annotated[str | None, Header(alias="If-Match")] = None,
+) -> MeOut:
+    out = update_me(db, user, body, if_match)
+    response.headers["ETag"] = str(out.version)
+    return out

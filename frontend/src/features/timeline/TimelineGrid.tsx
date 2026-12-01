@@ -1,9 +1,9 @@
-import { AlertTriangle, ShoppingBasket } from "lucide-react"
+import { ShoppingBasket } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router"
 import { formatNumber } from "../../lib/format"
-import { cropLabel, localizedName } from "../blocks/types"
+import { localizedName } from "../blocks/types"
 import { massText } from "../harvest/display"
 import { operationTypeKey } from "../journal/display"
 import { formatMediumDate } from "../weather/format"
@@ -129,7 +129,8 @@ export function TimelineGrid({
           {/* Rows */}
           <div className="divide-y divide-line">
             {rows.map((row, rowIndex) => {
-              const cropName = cropLabel(row.block.crop, lang) ?? t("common.missing")
+              const cropName =
+                row.crop !== null ? localizedName(row.crop.names, lang) : t("common.missing")
               const rowTip = activeTip?.rowId === row.block.id ? activeTip : null
               const tipBelow = rowIndex === 0 && rows.length > 1
 
@@ -165,15 +166,6 @@ export function TimelineGrid({
                       </div>
                       <p className="mt-0.5 truncate text-[11px] text-mut">{cropName}</p>
                     </div>
-                    {row.partialError ? (
-                      <span
-                        className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-amb"
-                        title={t("timeline.partialRowWarning")}
-                        aria-label={t("timeline.partialRowWarning")}
-                      >
-                        <AlertTriangle className="size-3" aria-hidden="true" />
-                      </span>
-                    ) : null}
                   </div>
 
                   {/* Timeline track */}
@@ -196,225 +188,218 @@ export function TimelineGrid({
                       ))}
                     </div>
 
-                    {row.loading ? (
-                      <div className="absolute inset-x-3 top-[23px] h-[16px] animate-pulse rounded-md bg-[#E5E7EB]" />
-                    ) : (
-                      <>
-                        {/* Crop bars (lighter before first harvest, solid after) */}
-                        {row.bars.map((bar) => {
-                          const totalWidth = Math.max(0.4, bar.endPct - bar.startPct)
-                          if (bar.splitPct === null) {
-                            return (
-                              <div
-                                key={bar.year}
-                                className="pointer-events-none absolute top-[22px] h-[18px] rounded-md"
-                                style={{
-                                  left: `${bar.startPct}%`,
-                                  width: `${totalWidth}%`,
-                                  backgroundColor: row.palette.light,
-                                  boxShadow: `inset 0 0 0 1px ${row.palette.border}33`,
-                                }}
-                              />
-                            )
-                          }
-                          const preWidth = Math.max(0, bar.splitPct - bar.startPct)
-                          const postWidth = Math.max(0.4, bar.endPct - bar.splitPct)
-                          return (
-                            <div key={bar.year} className="pointer-events-none">
-                              {preWidth > 0 ? (
-                                <div
-                                  className="absolute top-[22px] h-[18px] rounded-l-md"
-                                  style={{
-                                    left: `${bar.startPct}%`,
-                                    width: `${preWidth}%`,
-                                    backgroundColor: row.palette.light,
-                                    boxShadow: `inset 0 0 0 1px ${row.palette.border}33`,
-                                  }}
-                                />
-                              ) : null}
-                              <div
-                                className={`absolute top-[22px] h-[18px] ${
-                                  preWidth > 0 ? "rounded-r-md" : "rounded-md"
-                                }`}
-                                style={{
-                                  left: `${bar.splitPct}%`,
-                                  width: `${postWidth}%`,
-                                  backgroundColor: row.palette.solid,
-                                }}
-                              />
-                            </div>
-                          )
-                        })}
-
-                        {/* Operation ticks */}
-                        {row.operations.map((op) => {
-                          const typeLabel =
-                            op.operationType !== null
-                              ? t(operationTypeKey(op.operationType))
-                              : t("journal.kind.operation")
-                          const lines = [op.title]
-                          if (op.details !== null && op.details !== "") {
-                            lines.push(op.details)
-                          }
-                          lines.push(formatMediumDate(op.date, lang))
-                          return (
-                            <button
-                              key={op.id}
-                              type="button"
-                              aria-label={`${typeLabel}: ${op.title}`}
-                              onClick={(event) => event.stopPropagation()}
-                              onMouseEnter={() =>
-                                setActiveTip({
-                                  rowId: row.block.id,
-                                  xPct: op.xPct,
-                                  title: typeLabel,
-                                  lines,
-                                })
-                              }
-                              onMouseLeave={() => setActiveTip(null)}
-                              onFocus={() =>
-                                setActiveTip({
-                                  rowId: row.block.id,
-                                  xPct: op.xPct,
-                                  title: typeLabel,
-                                  lines,
-                                })
-                              }
-                              onBlur={() => setActiveTip(null)}
-                              className="absolute top-[7px] z-10 flex h-[13px] w-[9px] -translate-x-1/2 items-center justify-center rounded-xs focus:outline-none focus:ring-2 focus:ring-pri"
-                              style={{ left: `${op.xPct}%` }}
-                            >
-                              <span
-                                className="block h-[10px] w-[3px] rounded-full"
-                                style={{ backgroundColor: op.color }}
-                              />
-                            </button>
-                          )
-                        })}
-
-                        {/* Confirmed stage dots */}
-                        {row.stages.map((stage) => {
-                          const stageTitle = `${stage.code} · ${localizedName(stage.name, lang)}`
-                          const dateText = formatMediumDate(stage.date, lang)
-                          return (
-                            <button
-                              key={stage.id}
-                              type="button"
-                              aria-label={`${stageTitle} (${dateText})`}
-                              onClick={(event) => event.stopPropagation()}
-                              onMouseEnter={() =>
-                                setActiveTip({
-                                  rowId: row.block.id,
-                                  xPct: stage.xPct,
-                                  title: stageTitle,
-                                  lines: [dateText],
-                                })
-                              }
-                              onMouseLeave={() => setActiveTip(null)}
-                              onFocus={() =>
-                                setActiveTip({
-                                  rowId: row.block.id,
-                                  xPct: stage.xPct,
-                                  title: stageTitle,
-                                  lines: [dateText],
-                                })
-                              }
-                              onBlur={() => setActiveTip(null)}
-                              className="absolute top-[31px] z-10 flex size-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-pri"
-                              style={{ left: `${stage.xPct}%` }}
-                            >
-                              <span className="block size-2.5 rounded-full border-[1.5px] border-white bg-pri shadow-xs" />
-                            </button>
-                          )
-                        })}
-
-                        {/* Harvest pass basket markers */}
-                        {row.harvests.map((harvest) => {
-                          const passTitle = t("timeline.tooltip.harvestPass", {
-                            pass: formatNumber(harvest.passNo, 0, lang),
-                          })
-                          const kgLine = `${massText(harvest.kg, lang)} ${t("harvest.unit.kg")} · ${formatMediumDate(harvest.date, lang)}`
-                          return (
-                            <button
-                              key={harvest.id}
-                              type="button"
-                              aria-label={`${passTitle}: ${kgLine}`}
-                              onClick={(event) => event.stopPropagation()}
-                              onMouseEnter={() =>
-                                setActiveTip({
-                                  rowId: row.block.id,
-                                  xPct: harvest.xPct,
-                                  title: passTitle,
-                                  lines: [kgLine],
-                                })
-                              }
-                              onMouseLeave={() => setActiveTip(null)}
-                              onFocus={() =>
-                                setActiveTip({
-                                  rowId: row.block.id,
-                                  xPct: harvest.xPct,
-                                  title: passTitle,
-                                  lines: [kgLine],
-                                })
-                              }
-                              onBlur={() => setActiveTip(null)}
-                              className="absolute top-[31px] z-10 flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-pri shadow-xs ring-1 ring-pri/50 transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-pri"
-                              style={{ left: `${harvest.xPct}%` }}
-                            >
-                              <ShoppingBasket className="size-3" aria-hidden="true" />
-                            </button>
-                          )
-                        })}
-
-                        {/* Irrigation weekly density strip */}
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-0 bottom-[6px] h-[5px] bg-[#F3F4F6]"
-                        />
-                        {row.irrigations.map((bin) => {
-                          const title = t("timeline.tooltip.irrigationWeek", {
-                            week: formatNumber(bin.week, 0, lang),
-                            year: String(bin.year),
-                          })
-                          const countLine = t("timeline.tooltip.irrigationCount", {
-                            count: formatNumber(bin.count, 0, lang),
-                          })
-                          return (
-                            <button
-                              key={bin.key}
-                              type="button"
-                              aria-label={`${title}: ${countLine}`}
-                              onClick={(event) => event.stopPropagation()}
-                              onMouseEnter={() =>
-                                setActiveTip({
-                                  rowId: row.block.id,
-                                  xPct: bin.startPct + bin.widthPct / 2,
-                                  title,
-                                  lines: [countLine],
-                                })
-                              }
-                              onMouseLeave={() => setActiveTip(null)}
-                              onFocus={() =>
-                                setActiveTip({
-                                  rowId: row.block.id,
-                                  xPct: bin.startPct + bin.widthPct / 2,
-                                  title,
-                                  lines: [countLine],
-                                })
-                              }
-                              onBlur={() => setActiveTip(null)}
-                              className="absolute bottom-[5px] z-10 h-[7px] rounded-xs focus:outline-none focus:ring-1 focus:ring-pri"
+                    {/* Crop bars (lighter before first harvest, solid after) */}
+                    {row.bars.map((bar) => {
+                      const totalWidth = Math.max(0.4, bar.endPct - bar.startPct)
+                      if (bar.splitPct === null) {
+                        return (
+                          <div
+                            key={bar.year}
+                            className="pointer-events-none absolute top-[22px] h-[18px] rounded-md"
+                            style={{
+                              left: `${bar.startPct}%`,
+                              width: `${totalWidth}%`,
+                              backgroundColor: row.palette.light,
+                              boxShadow: `inset 0 0 0 1px ${row.palette.border}33`,
+                            }}
+                          />
+                        )
+                      }
+                      const preWidth = Math.max(0, bar.splitPct - bar.startPct)
+                      const postWidth = Math.max(0.4, bar.endPct - bar.splitPct)
+                      return (
+                        <div key={bar.year} className="pointer-events-none">
+                          {preWidth > 0 ? (
+                            <div
+                              className="absolute top-[22px] h-[18px] rounded-l-md"
                               style={{
-                                left: `${bin.startPct}%`,
-                                width: `${bin.widthPct}%`,
-                                backgroundColor: "#0284C7",
-                                opacity: irrigationOpacity(bin.count),
+                                left: `${bar.startPct}%`,
+                                width: `${preWidth}%`,
+                                backgroundColor: row.palette.light,
+                                boxShadow: `inset 0 0 0 1px ${row.palette.border}33`,
                               }}
                             />
-                          )
-                        })}
-                      </>
-                    )}
+                          ) : null}
+                          <div
+                            className={`absolute top-[22px] h-[18px] ${
+                              preWidth > 0 ? "rounded-r-md" : "rounded-md"
+                            }`}
+                            style={{
+                              left: `${bar.splitPct}%`,
+                              width: `${postWidth}%`,
+                              backgroundColor: row.palette.solid,
+                            }}
+                          />
+                        </div>
+                      )
+                    })}
+
+                    {/* Operation ticks */}
+                    {row.operations.map((op) => {
+                      const typeLabel = t(operationTypeKey(op.operationType))
+                      const productsText = op.products.length > 0 ? op.products.join(", ") : null
+                      const lines =
+                        productsText !== null
+                          ? [productsText, formatMediumDate(op.date, lang)]
+                          : [formatMediumDate(op.date, lang)]
+                      const ariaLabel =
+                        productsText !== null ? `${typeLabel}: ${productsText}` : typeLabel
+                      return (
+                        <button
+                          key={op.id}
+                          type="button"
+                          aria-label={ariaLabel}
+                          onClick={(event) => event.stopPropagation()}
+                          onMouseEnter={() =>
+                            setActiveTip({
+                              rowId: row.block.id,
+                              xPct: op.xPct,
+                              title: typeLabel,
+                              lines,
+                            })
+                          }
+                          onMouseLeave={() => setActiveTip(null)}
+                          onFocus={() =>
+                            setActiveTip({
+                              rowId: row.block.id,
+                              xPct: op.xPct,
+                              title: typeLabel,
+                              lines,
+                            })
+                          }
+                          onBlur={() => setActiveTip(null)}
+                          className="absolute top-[7px] z-10 flex h-[13px] w-[9px] -translate-x-1/2 items-center justify-center rounded-xs focus:outline-none focus:ring-2 focus:ring-pri"
+                          style={{ left: `${op.xPct}%` }}
+                        >
+                          <span
+                            className="block h-[10px] w-[3px] rounded-full"
+                            style={{ backgroundColor: op.color }}
+                          />
+                        </button>
+                      )
+                    })}
+
+                    {/* Confirmed stage dots */}
+                    {row.stages.map((stage) => {
+                      const stageTitle = `${stage.code} · ${localizedName(stage.name, lang)}`
+                      const dateText = formatMediumDate(stage.date, lang)
+                      return (
+                        <button
+                          key={stage.id}
+                          type="button"
+                          aria-label={`${stageTitle} (${dateText})`}
+                          onClick={(event) => event.stopPropagation()}
+                          onMouseEnter={() =>
+                            setActiveTip({
+                              rowId: row.block.id,
+                              xPct: stage.xPct,
+                              title: stageTitle,
+                              lines: [dateText],
+                            })
+                          }
+                          onMouseLeave={() => setActiveTip(null)}
+                          onFocus={() =>
+                            setActiveTip({
+                              rowId: row.block.id,
+                              xPct: stage.xPct,
+                              title: stageTitle,
+                              lines: [dateText],
+                            })
+                          }
+                          onBlur={() => setActiveTip(null)}
+                          className="absolute top-[31px] z-10 flex size-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-pri"
+                          style={{ left: `${stage.xPct}%` }}
+                        >
+                          <span className="block size-2.5 rounded-full border-[1.5px] border-white bg-pri shadow-xs" />
+                        </button>
+                      )
+                    })}
+
+                    {/* Harvest pass basket markers */}
+                    {row.harvests.map((harvest) => {
+                      const passTitle = t("timeline.tooltip.harvestPass", {
+                        pass: formatNumber(harvest.passNo, 0, lang),
+                      })
+                      const kgLine = `${massText(harvest.kg, lang)} ${t("harvest.unit.kg")} · ${formatMediumDate(harvest.date, lang)}`
+                      return (
+                        <button
+                          key={harvest.id}
+                          type="button"
+                          aria-label={`${passTitle}: ${kgLine}`}
+                          onClick={(event) => event.stopPropagation()}
+                          onMouseEnter={() =>
+                            setActiveTip({
+                              rowId: row.block.id,
+                              xPct: harvest.xPct,
+                              title: passTitle,
+                              lines: [kgLine],
+                            })
+                          }
+                          onMouseLeave={() => setActiveTip(null)}
+                          onFocus={() =>
+                            setActiveTip({
+                              rowId: row.block.id,
+                              xPct: harvest.xPct,
+                              title: passTitle,
+                              lines: [kgLine],
+                            })
+                          }
+                          onBlur={() => setActiveTip(null)}
+                          className="absolute top-[31px] z-10 flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-pri shadow-xs ring-1 ring-pri/50 transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-pri"
+                          style={{ left: `${harvest.xPct}%` }}
+                        >
+                          <ShoppingBasket className="size-3" aria-hidden="true" />
+                        </button>
+                      )
+                    })}
+
+                    {/* Irrigation weekly density strip */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-[6px] h-[5px] bg-[#F3F4F6]"
+                    />
+                    {row.irrigations.map((bin) => {
+                      const title = t("timeline.tooltip.irrigationWeek", {
+                        week: formatNumber(bin.week, 0, lang),
+                        year: String(bin.year),
+                      })
+                      const countLine = t("timeline.tooltip.irrigationCount", {
+                        count: formatNumber(bin.count, 0, lang),
+                      })
+                      return (
+                        <button
+                          key={bin.key}
+                          type="button"
+                          aria-label={`${title}: ${countLine}`}
+                          onClick={(event) => event.stopPropagation()}
+                          onMouseEnter={() =>
+                            setActiveTip({
+                              rowId: row.block.id,
+                              xPct: bin.startPct + bin.widthPct / 2,
+                              title,
+                              lines: [countLine],
+                            })
+                          }
+                          onMouseLeave={() => setActiveTip(null)}
+                          onFocus={() =>
+                            setActiveTip({
+                              rowId: row.block.id,
+                              xPct: bin.startPct + bin.widthPct / 2,
+                              title,
+                              lines: [countLine],
+                            })
+                          }
+                          onBlur={() => setActiveTip(null)}
+                          className="absolute bottom-[5px] z-10 h-[7px] rounded-xs focus:outline-none focus:ring-1 focus:ring-pri"
+                          style={{
+                            left: `${bin.startPct}%`,
+                            width: `${bin.widthPct}%`,
+                            backgroundColor: "#0284C7",
+                            opacity: irrigationOpacity(bin.count),
+                          }}
+                        />
+                      )
+                    })}
 
                     {/* Vertical Today line */}
                     {todayPct !== null ? (

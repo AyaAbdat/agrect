@@ -8,6 +8,8 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
 
 `scripts/deploy.sh` runs that after a fast-forward pull. On API start the entrypoint waits for Postgres, applies migrations, and loads the catalogue. Both steps are idempotent.
 
+Capture photos and voice notes are files, not database rows. They live in the `media` named volume, mounted in the API container at `/srv/agrect/media` (`MEDIA_DIR` in `.env.prod`). The API serves them only to the farm owner; Caddy never serves them directly.
+
 ## First install
 
 1. Log in with an SSH key. Leave password login off.
@@ -79,6 +81,8 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
 
    Set `JOBS_ENABLED=true` in `.env.prod` (the example already has it). The API then runs the background jobs: the hourly weather refresh, the nightly re-derive at 00:30 farm time, the history backfill at 03:00 and the maintenance count at 06:00. If the API runs several worker processes, a Postgres advisory lock lets only one of them run the jobs. On a server installed before this setting existed, add the line to `.env.prod` and restart the API. Check the last runs with `GET /v1/farms/{farm_id}/jobs/status`.
 
+   Keep `MEDIA_DIR=/srv/agrect/media` (the example already has it): it is where the `media` volume is mounted in the API container. On a server installed before captures existed, add the line to `.env.prod`; the next `bash scripts/deploy.sh` creates the volume.
+
    Point an A record for `app.agrect.com` at this server. `13.140.215.136.sslip.io` needs no DNS record; it resolves to `13.140.215.136`.
 
 7. Start:
@@ -107,7 +111,7 @@ cd /opt/agrect
 bash scripts/backup.sh
 ```
 
-The dump is `/root/backups/agrect-YYYYMMDD-HHMM.sql.gz`. The script keeps the newest 14 files. Copy dumps off the server as well; this directory lives on the same disk as the database.
+The dump is `/root/backups/agrect-YYYYMMDD-HHMM.sql.gz` and the capture files are `/root/backups/agrect-media-YYYYMMDD-HHMM.tar.gz` (a tar of the `media` volume, taken through the running API container). The script keeps the newest 14 of each. Copy both off the server as well; this directory lives on the same disk as the database.
 
 ## Restore
 
@@ -122,6 +126,15 @@ gunzip -c /root/backups/agrect-YYYYMMDD-HHMM.sql.gz \
   | docker compose --env-file .env.prod -f docker-compose.prod.yml exec -T db \
     sh -c 'psql --set ON_ERROR_STOP=1 --username="$POSTGRES_USER" --dbname="$POSTGRES_DB"'
 docker compose --env-file .env.prod -f docker-compose.prod.yml start api
+```
+
+Restore the capture files from the archive with the same stamp, so that every capture row finds its file:
+
+```bash
+cd /opt/agrect
+gunzip -c /root/backups/agrect-media-YYYYMMDD-HHMM.tar.gz \
+  | docker compose --env-file .env.prod -f docker-compose.prod.yml exec -T api \
+    sh -c 'rm -rf /srv/agrect/media/* && tar -C /srv/agrect -xf -'
 ```
 
 ## Logs

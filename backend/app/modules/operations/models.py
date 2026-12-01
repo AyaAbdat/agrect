@@ -90,6 +90,8 @@ class Product(Base):
     nutrient_k2o_pct: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
     preharvest_interval_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
     reentry_h: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Low-stock alert level in the product's unit; null = off.
+    min_stock: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
     version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

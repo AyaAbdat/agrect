@@ -16,6 +16,7 @@ from app.modules.soilwater.calc import (
     status,
     taw_mm,
     volume_m3,
+    water_left,
     water_left_mm,
 )
 from tests.vectors import D, VectorCase, assert_matches, load
@@ -138,3 +139,22 @@ def test_depth_runtime_and_etc() -> None:
     soil_mm, runoff_mm = soil_entering(D("10"), D("60"), D("0.5"))
     assert soil_mm == D("5")
     assert runoff_mm == D("0")
+
+
+def _vector(case_id: str) -> VectorCase:
+    return next(case for case in load("soilwater") if case["id"] == case_id)
+
+
+def test_water_left_from_the_vectors() -> None:
+    """TAW of the water_store vector minus Dr of the daily_balance vector (150 − 31)."""
+    store = _vector("soilwater.water_store")
+    balance = _vector("soilwater.daily_balance")
+    taw = D(store["expected"]["taw_mm"])
+    depletion = D(balance["expected"]["dr_mm"])
+    left_mm, pct = water_left(taw, depletion)
+    assert_matches(left_mm, "119")
+    assert_matches(pct, "79.33")
+    assert water_left(D("150"), D("0")) == (D("150"), D("100"))
+    with pytest.raises(CalcInputError) as raised:
+        water_left(D("0"), D("1"))
+    assert raised.value.code == "soilwater.taw_mm_must_be_positive"

@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import SessionLocal
 from app.jobs.models import JobRun, JobStatus
+from app.modules.alerts.service import evaluate_farm
 from app.modules.equipment.service import farm_maintenance_due
 from app.modules.farms.models import Farm
 from app.modules.farms.service import read_lat_lon
@@ -177,16 +178,31 @@ def _has_location(db: Session, farm: Farm) -> bool:
 # --- tasks ------------------------------------------------------------------
 
 
-def _refresh_task(db: Session, farm: Farm, _now: datetime) -> str:
+def _refresh_task(db: Session, farm: Farm, now: datetime) -> str:
     if not _has_location(db, farm):
+        evaluate_farm(db, farm, now)
         return _SKIPPED_NO_LOCATION
-    out = weather.refresh(db, farm)
+    try:
+        out = weather.refresh(db, farm)
+    except Exception as refresh_error:
+        # The refresh failed: alerts still run (weather_stale comes from exactly this).
+        logger.exception("weather refresh failed for farm %s", farm.id)
+        db.rollback()
+        try:
+            evaluate_farm(db, farm, now)
+            db.commit()
+        except Exception:
+            logger.exception("alert evaluation after a failed refresh failed for farm %s", farm.id)
+            db.rollback()
+        raise refresh_error
+    evaluate_farm(db, farm, now)
     return f"hours={out.hours} days={out.days}"
 
 
 def _derive_task(db: Session, farm: Farm, now: datetime) -> str:
     yesterday: date = _local(farm, now).date() - timedelta(days=1)
     days = weather.rederive_day(db, farm, yesterday)
+    evaluate_farm(db, farm, now)
     return f"date={yesterday.isoformat()} days={days}"
 
 

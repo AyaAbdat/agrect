@@ -65,5 +65,11 @@ def test_me_lists_farm(
     assert response.json() == {
         "id": str(user.id),
         "email": "owner@agrect.app",
+        "name": None,
+        "phone": None,
+        "language": "fr",
+        "role": "owner",
+        "units": {"light": "j_cm2", "humidity_deficit": "g_m3"},
+        "version": 1,
         "farms": [{"id": str(farm.id), "name": "North plot"}],
     }

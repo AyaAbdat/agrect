@@ -1,12 +1,18 @@
 import { useParams } from "react-router"
 import { settingsTitleKey } from "../app/navigation"
 import { PlaceholderPage } from "../components/PlaceholderPage"
+import { AlertSettingsPage } from "../features/alerts/AlertSettingsPage"
 import { InventoriesPage } from "../features/inventories/InventoriesPage"
 import { FarmDetailsPage } from "../features/settings/FarmDetailsPage"
+import { ProfilePage } from "../features/settings/ProfilePage"
+import { UnitsPage } from "../features/settings/UnitsPage"
 
 export function SettingsSectionPage() {
   const { section } = useParams()
+  if (section === "profile") return <ProfilePage />
+  if (section === "units") return <UnitsPage />
   if (section === "inventories") return <InventoriesPage />
   if (section === "farm-details") return <FarmDetailsPage />
+  if (section === "alerts") return <AlertSettingsPage />
   return <PlaceholderPage titleKey={settingsTitleKey(section)} phase="phase2" />
 }

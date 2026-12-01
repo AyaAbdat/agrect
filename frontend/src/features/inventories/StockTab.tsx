@@ -111,6 +111,7 @@ export function StockTab() {
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: ["stock", farmId] })
     void queryClient.invalidateQueries({ queryKey: ["stock-moves", farmId] })
+    void queryClient.invalidateQueries({ queryKey: ["alerts", farmId] })
   }
 
   async function confirmDelete() {
@@ -171,6 +172,11 @@ export function StockTab() {
                     <td className="py-3 font-semibold">
                       <span className="flex items-center gap-2">
                         {row.product_name}
+                        {row.low === true ? (
+                          <span className="rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[10px] font-semibold text-red">
+                            {t("inventories.stock.lowBadge")}
+                          </span>
+                        ) : null}
                         {row.unit_mismatch_count > 0 ? (
                           <span
                             className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb"

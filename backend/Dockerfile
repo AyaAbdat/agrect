@@ -11,7 +11,7 @@ ENV PYTHONUNBUFFERED=1 \
     UV_CACHE_DIR=/home/agrect/.cache/uv
 
 RUN useradd --create-home --uid 1000 agrect \
-    && mkdir -p /srv/agrect/backend /home/agrect/.cache/uv \
+    && mkdir -p /srv/agrect/backend /srv/agrect/media /home/agrect/.cache/uv \
     && chown -R agrect:agrect /srv/agrect /home/agrect
 
 WORKDIR /srv/agrect/backend

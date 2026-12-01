@@ -30,6 +30,11 @@ const OverviewPage = lazy(() =>
 const WeatherPage = lazy(() =>
   import("./features/weather/WeatherPage").then((m) => ({ default: m.WeatherPage })),
 )
+const WeatherAlertsPage = lazy(() =>
+  import("./features/alerts/WeatherAlertsPage").then((m) => ({
+    default: m.WeatherAlertsPage,
+  })),
+)
 const DegreeDaysPage = lazy(() =>
   import("./features/weather/DegreeDaysPage").then((m) => ({
     default: m.DegreeDaysPage,
@@ -117,6 +122,16 @@ const ComparePage = lazy(() =>
     default: m.ComparePage,
   })),
 )
+const DashboardsPage = lazy(() =>
+  import("./features/dashboards/DashboardsPage").then((m) => ({
+    default: m.DashboardsPage,
+  })),
+)
+const WeekReviewPage = lazy(() =>
+  import("./features/weekreview/WeekReviewPage").then((m) => ({
+    default: m.WeekReviewPage,
+  })),
+)
 const JournalPage = lazy(() =>
   import("./features/journal/JournalPage").then((m) => ({ default: m.JournalPage })),
 )
@@ -133,6 +148,9 @@ const BlockCostsPage = lazy(() =>
 )
 const TeamPage = lazy(() =>
   import("./features/team/TeamPage").then((m) => ({ default: m.TeamPage })),
+)
+const PlansPage = lazy(() =>
+  import("./features/plans/PlansPage").then((m) => ({ default: m.PlansPage })),
 )
 const MachineDetailPage = lazy(() =>
   import("./features/team/MachineDetailPage").then((m) => ({
@@ -173,6 +191,8 @@ export function App() {
           <Route path="/station" element={suspended(<StationPage />)} />
           <Route path="/season-timeline" element={suspended(<SeasonTimelinePage />)} />
           <Route path="/compare" element={suspended(<ComparePage />)} />
+          <Route path="/dashboards" element={suspended(<DashboardsPage />)} />
+          <Route path="/week-review" element={suspended(<WeekReviewPage />)} />
           <Route path="/harvest" element={suspended(<HarvestPage />)} />
           {farmNav
             .filter(
@@ -182,6 +202,8 @@ export function App() {
                 item.to !== "/station" &&
                 item.to !== "/season-timeline" &&
                 item.to !== "/compare" &&
+                item.to !== "/dashboards" &&
+                item.to !== "/week-review" &&
                 item.to !== "/harvest",
             )
             .map((item) => (
@@ -200,6 +222,10 @@ export function App() {
           <Route path="/blocks/:blockId/edit" element={suspended(<BlockWizardPage />)} />
           <Route path="/blocks/:blockId/setup" element={suspended(<BlockSetupPage />)} />
           <Route path="/blocks/:blockId/overview" element={suspended(<OverviewPage />)} />
+          <Route
+            path="/blocks/:blockId/weather/alerts"
+            element={suspended(<WeatherAlertsPage />)}
+          />
           <Route
             path="/blocks/:blockId/weather/degree-day-settings"
             element={suspended(<DegreeDaySettingsPage />)}
@@ -240,8 +266,9 @@ export function App() {
           <Route path="/costs" element={suspended(<FarmCostsPage />)} />
           <Route path="/team/machines/:machineId" element={suspended(<MachineDetailPage />)} />
           <Route path="/team" element={suspended(<TeamPage />)} />
+          <Route path="/plans" element={suspended(<PlansPage />)} />
           {plansNav
-            .filter((item) => item.to !== "/team")
+            .filter((item) => item.to !== "/team" && item.to !== "/plans")
             .map((item) => (
               <Route
                 key={item.to}

@@ -8,10 +8,10 @@ import { apiGet } from "../lib/api"
 import { useAuth } from "./auth"
 import { useInstallPrompt } from "./useInstallPrompt"
 import { blockNav, farmNav, plansNav } from "./navigation"
-import { Drawer } from "../components/Drawer"
-import { EmptyState } from "../components/EmptyState"
 import { LogoMark } from "../components/LogoMark"
-import { Badge } from "@/components/ui/badge"
+import { AlertsDrawer } from "../features/alerts/AlertsDrawer"
+import { AlertsPill } from "../features/alerts/AlertsPill"
+import { QuickCaptureDrawer } from "../features/captures/QuickCaptureDrawer"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -104,6 +104,7 @@ export function AppShell() {
       ? user.email.charAt(0).toUpperCase()
       : t("common.missing")
   const [captureOpen, setCaptureOpen] = useState(false)
+  const [alertsOpen, setAlertsOpen] = useState(false)
   const { canInstall, install } = useInstallPrompt()
   const settingsActive = pathname.startsWith("/settings")
   const language = isLang(i18n.resolvedLanguage)
@@ -225,15 +226,7 @@ export function AppShell() {
         <Link to="/ask" className={`${pillClass} bg-pri font-bold text-white`}>
           {t("top.ask")}
         </Link>
-        <Link
-          to="/alerts"
-          className={`${pillClass} gap-2 border border-line`}
-        >
-          {t("top.alerts")}
-          <Badge variant="secondary" className="bg-[#E5E7EB] text-mut">
-            {t("common.missing")}
-          </Badge>
-        </Link>
+        <AlertsPill farmId={currentFarmId} onClick={() => setAlertsOpen(true)} />
         <DropdownMenu>
           <DropdownMenuTrigger className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-[#F1F3F2] text-[12px] font-semibold">
             {avatar}
@@ -277,13 +270,20 @@ export function AppShell() {
           <Outlet />
         </div>
       </main>
-      <Drawer
+      <QuickCaptureDrawer
         open={captureOpen}
         onOpenChange={setCaptureOpen}
-        title={t("drawer.captureTitle")}
-      >
-        <EmptyState phase="phase2" fill={false} />
-      </Drawer>
+        farmId={currentFarmId}
+        blocks={blocks}
+        defaultBlockId={selected?.id ?? null}
+      />
+      <AlertsDrawer
+        open={alertsOpen}
+        onOpenChange={setAlertsOpen}
+        farmId={currentFarmId}
+        blocks={blocks}
+        selectedBlock={selected}
+      />
     </div>
   )
 }

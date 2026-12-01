@@ -12,6 +12,8 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
+from collections import defaultdict
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
@@ -21,7 +23,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.errors import AppError
-from app.core.events import subscribe
+from app.core.events import publish, subscribe
 from app.modules.auth.models import AppUser
 from app.modules.equipment.models import MachineUse
 from app.modules.farms.models import Farm
@@ -155,6 +157,35 @@ def _price_for(
         stmt = stmt.where(Price.product_id == product_id)
     stmt = stmt.order_by(Price.valid_from.desc(), Price.created_at.desc())
     return db.scalars(stmt.limit(1)).first()
+
+
+class PriceBook:
+    """A farm's prices loaded once; ``price_for`` follows the same rule as ``_price_for``.
+
+    The latest price whose valid_from is on or before the date wins; on a tie the
+    most recently created one (D-072).
+    """
+
+    def __init__(self, prices: Iterable[Price]) -> None:
+        by_key: dict[tuple[PriceResource, uuid.UUID | None], list[Price]] = defaultdict(list)
+        for price in prices:
+            by_key[(price.resource, price.product_id)].append(price)
+        for rows in by_key.values():
+            rows.sort(key=lambda row: (row.valid_from, row.created_at), reverse=True)
+        self._by_key = dict(by_key)
+
+    def price_for(
+        self, resource: PriceResource, product_id: uuid.UUID | None, on: date
+    ) -> Price | None:
+        for price in self._by_key.get((resource, product_id), []):
+            if price.valid_from <= on:
+                return price
+        return None
+
+
+def load_price_book(db: Session, farm_id: uuid.UUID) -> PriceBook:
+    """Every price of the farm in one query."""
+    return PriceBook(db.scalars(select(Price).where(Price.farm_id == farm_id)).all())
 
 
 # --- posting ---------------------------------------------------------------
@@ -686,6 +717,8 @@ def create_stock_move(db: Session, farm: Farm, user: AppUser, body: StockMoveIn)
         user_id=user.id,
     )
     db.add(row)
+    db.flush()
+    publish("stock.moved", {"db": db, "farm_id": farm.id})
     db.commit()
     db.refresh(row)
     return _move_out(row)
@@ -695,7 +728,10 @@ def delete_stock_move(db: Session, user: AppUser, move_id: uuid.UUID) -> None:
     row = _move_or_404(db, user, move_id)
     if row.kind == StockMoveKind.use:
         raise AppError("inputs.use_not_deletable", 409)
+    farm_id = row.farm_id
     db.delete(row)
+    db.flush()
+    publish("stock.moved", {"db": db, "farm_id": farm_id})
     db.commit()
 
 
@@ -718,6 +754,13 @@ def _mismatch_counts(db: Session, farm_id: uuid.UUID) -> dict[uuid.UUID, int]:
         if not calc.units_compatible(line.total_unit.value, product.unit.value):
             counts[product.id] = counts.get(product.id, 0) + 1
     return counts
+
+
+def _low(on_hand: Decimal, min_stock: Decimal | None, mismatches: int) -> bool | None:
+    """On hand below min_stock; None when no level is set or unit mismatches make it unknown."""
+    if min_stock is None or mismatches > 0:
+        return None
+    return on_hand < min_stock
 
 
 def get_stock(db: Session, farm: Farm) -> StockOut:
@@ -752,7 +795,7 @@ def get_stock(db: Session, farm: Farm) -> StockOut:
                 last_purchase=max(purchases) if purchases else None,
                 uses_this_season=uses,
                 unit_mismatch_count=mismatch_counts.get(product.id, 0),
-                low=None,
+                low=_low(on_hand, product.min_stock, mismatch_counts.get(product.id, 0)),
             )
         )
     return StockOut(items=items)
@@ -785,16 +828,30 @@ def _block_names(db: Session, block_ids: set[uuid.UUID]) -> dict[uuid.UUID, str]
     return {row[0]: row[1] for row in rows}
 
 
-def _scan_operations(
-    db: Session,
-    farm_id: uuid.UUID,
-    operations: list[Operation],
+def scan_operations(
+    operations: Iterable[Operation],
+    prices: PriceBook,
+    labour_operation_ids: Collection[uuid.UUID],
+    machine_uses: Mapping[uuid.UUID, Sequence[MachineUse]],
+    block_names: Mapping[uuid.UUID, str],
 ) -> tuple[list[str], list[UnitMismatchOut]]:
-    """Products used without a price and operation lines whose unit cannot convert."""
+    """missing_prices and unit_mismatches for a set of operations (D-072, D-075, D-083).
+
+    missing_prices = product names used on a date without a price (sorted), then the
+    codes of labour, machine and fuel used on a date without a price, in that order.
+    unit_mismatches = operation lines whose unit cannot convert to the product unit,
+    newest first. Products are loaded on the operations; nothing is queried here.
+    """
     names: set[str] = set()
     mismatches: list[UnitMismatchOut] = []
-    block_names = _block_names(db, {operation.block_id for operation in operations})
+    used: dict[PriceResource, set[date]] = {resource: set() for resource in _OPERATION_RESOURCES}
     for operation in operations:
+        if operation.id in labour_operation_ids:
+            used[PriceResource.labour_h].add(operation.date)
+        for use in machine_uses.get(operation.id, []):
+            used[PriceResource.machine_h].add(operation.date)
+            if use.fuel_l is not None:
+                used[PriceResource.fuel_l].add(operation.date)
         for line in operation.products:
             product = line.product
             if not calc.units_compatible(line.total_unit.value, product.unit.value):
@@ -810,36 +867,39 @@ def _scan_operations(
                     )
                 )
                 continue
-            price = _price_for(db, farm_id, PriceResource.product, product.id, operation.date)
-            if price is None:
+            if prices.price_for(PriceResource.product, product.id, operation.date) is None:
                 names.add(product.name)
     missing = sorted(names) + [
-        _resource_code(resource) for resource in _missing_resources(db, farm_id, operations)
+        _resource_code(resource)
+        for resource, days in used.items()
+        if any(prices.price_for(resource, None, day) is None for day in days)
     ]
     mismatches.sort(key=lambda row: (row.date, str(row.operation_id), row.product), reverse=True)
     return missing, mismatches
 
 
-def _missing_resources(
-    db: Session, farm_id: uuid.UUID, operations: list[Operation]
-) -> list[PriceResource]:
-    """Labour, machine and fuel used on a date that has no price, in label order."""
+def _scan_operations(
+    db: Session,
+    farm_id: uuid.UUID,
+    operations: list[Operation],
+) -> tuple[list[str], list[UnitMismatchOut]]:
+    """Load what ``scan_operations`` needs (a fixed number of queries) and run it."""
     if not operations:
-        return []
-    by_id = {operation.id: operation for operation in operations}
-    used: dict[PriceResource, set[date]] = {resource: set() for resource in _OPERATION_RESOURCES}
-    labour_ops = db.scalars(select(LabourLog.operation_id).where(LabourLog.operation_id.in_(by_id)))
-    for op_id in labour_ops:
-        used[PriceResource.labour_h].add(by_id[op_id].date)
-    for use in db.scalars(select(MachineUse).where(MachineUse.operation_id.in_(by_id))):
-        used[PriceResource.machine_h].add(by_id[use.operation_id].date)
-        if use.fuel_l is not None:
-            used[PriceResource.fuel_l].add(by_id[use.operation_id].date)
-    return [
-        resource
-        for resource, days in used.items()
-        if any(_price_for(db, farm_id, resource, None, day) is None for day in days)
-    ]
+        return [], []
+    ids = [operation.id for operation in operations]
+    labour_ids = set(
+        db.scalars(select(LabourLog.operation_id).where(LabourLog.operation_id.in_(ids)))
+    )
+    uses: dict[uuid.UUID, list[MachineUse]] = defaultdict(list)
+    for use in db.scalars(select(MachineUse).where(MachineUse.operation_id.in_(ids))):
+        uses[use.operation_id].append(use)
+    return scan_operations(
+        operations,
+        load_price_book(db, farm_id),
+        labour_ids,
+        uses,
+        _block_names(db, {operation.block_id for operation in operations}),
+    )
 
 
 def _season_operations(

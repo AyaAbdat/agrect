@@ -25,6 +25,8 @@ import { LoadError, outlineBtn, primaryBtn } from "../weather/ui"
 import {
   isoWeekText,
   itemTypeKey,
+  journalDetailsText,
+  journalTitleText,
   m3FromWaterLiters,
   sourceKey,
   totalOnAreaText,
@@ -149,10 +151,11 @@ function OperationDetails({
 }) {
   const { t } = useTranslation()
   if (operation === undefined) {
+    const details = journalDetailsText(item, lang, t)
     return (
       <div className="flex flex-col gap-0.5">
-        <p className="font-medium">{item.title}</p>
-        {item.details !== null ? <p className="text-[11px]">{item.details}</p> : null}
+        <p className="font-medium">{journalTitleText(item, lang, t)}</p>
+        {details !== null ? <p className="text-[11px]">{details}</p> : null}
       </div>
     )
   }
@@ -220,10 +223,11 @@ function IrrigationDetails({
 }) {
   const { t } = useTranslation()
   if (event === undefined) {
+    const details = journalDetailsText(item, lang, t)
     return (
       <div className="flex flex-col gap-0.5">
-        <p>{item.title}</p>
-        {item.details !== null ? <p>{item.details}</p> : null}
+        <p>{journalTitleText(item, lang, t)}</p>
+        {details !== null ? <p>{details}</p> : null}
       </div>
     )
   }
@@ -257,10 +261,11 @@ function HarvestDetails({
 }) {
   const { t } = useTranslation()
   if (entry === undefined) {
+    const details = journalDetailsText(item, lang, t)
     return (
       <div className="flex flex-col gap-0.5">
-        <p>{item.title}</p>
-        {item.details !== null ? <p>{item.details}</p> : null}
+        <p>{journalTitleText(item, lang, t)}</p>
+        {details !== null ? <p>{details}</p> : null}
       </div>
     )
   }
@@ -308,10 +313,12 @@ function StageDetails({
       </p>
     )
   }
+  const title = journalTitleText(item, lang, t)
+  const details = journalDetailsText(item, lang, t)
   return (
     <p>
       {t("journal.print.stageFallback", {
-        title: item.details !== null ? `${item.title} (${item.details})` : item.title,
+        title: details !== null ? `${title} (${details})` : title,
       })}
     </p>
   )
@@ -608,6 +615,13 @@ export function JournalPrintPage() {
                           entry={harvestsById.get(item.link_id)}
                           lang={lang}
                         />
+                      ) : item.kind === "capture" ? (
+                        <div className="flex flex-col gap-0.5">
+                          <p className="font-medium">{journalTitleText(item, lang, t)}</p>
+                          {item.details !== null && item.details !== undefined ? (
+                            <p className="text-[11px]">{item.details}</p>
+                          ) : null}
+                        </div>
                       ) : (
                         <StageDetails
                           item={item}

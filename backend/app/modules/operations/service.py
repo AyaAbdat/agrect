@@ -12,7 +12,9 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.errors import AppError
 from app.core.events import publish
+from app.modules.alerts.trigger import schedule_evaluation
 from app.modules.auth.models import AppUser
+from app.modules.captures.models import Capture, CaptureKind
 from app.modules.catalog.models import StageDef
 from app.modules.equipment.service import (
     apply_operation_machines,
@@ -90,6 +92,7 @@ _PRODUCT_FIELDS = (
     "nutrient_k2o_pct",
     "preharvest_interval_days",
     "reentry_h",
+    "min_stock",
 )
 
 _OPERATION_FIELDS = (
@@ -104,23 +107,6 @@ _OPERATION_FIELDS = (
     "notes",
     "area_ha",
 )
-
-_TYPE_TITLE = {
-    OperationType.fertigation: "Fertigation",
-    OperationType.foliar_application: "Foliar application",
-    OperationType.crop_protection_spray: "Treatment",
-    OperationType.herbicide: "Weed control",
-    OperationType.pruning: "Pruning",
-    OperationType.shoot_cluster_thinning: "Thinning",
-    OperationType.growth_regulator: "Growth regulator",
-    OperationType.girdling: "Girdling",
-    OperationType.leaf_removal: "Leaf removal",
-    OperationType.cover_netting: "Cover netting",
-    OperationType.tillage: "Tillage",
-    OperationType.sowing: "Sowing",
-    OperationType.nitrogen_application: "Nitrogen application",
-    OperationType.other: "Other",
-}
 
 
 def _require_if_match(version: int, if_match: str | None) -> None:
@@ -196,10 +182,16 @@ def _product_out(row: Product) -> ProductOut:
         nutrient_k2o_pct=row.nutrient_k2o_pct,
         preharvest_interval_days=row.preharvest_interval_days,
         reentry_h=row.reentry_h,
+        min_stock=row.min_stock,
         version=row.version,
         created_at=row.created_at,
         updated_at=row.updated_at,
     )
+
+
+def _check_min_stock(value: Decimal | None) -> None:
+    if value is not None and value < 0:
+        raise AppError("validation_error", 422, {"min_stock": "operations.min_stock_invalid"})
 
 
 def _product_or_404(db: Session, user: AppUser, product_id: uuid.UUID) -> Product:
@@ -237,6 +229,7 @@ def create_product(db: Session, farm: Farm, user: AppUser, body: ProductIn) -> P
         raise AppError("validation_error", 422, {"name": "operations.product_name_required"})
     if _name_taken(db, farm.id, name, None):
         raise AppError("validation_error", 422, {"name": "operations.product_name_taken"})
+    _check_min_stock(body.min_stock)
     now = datetime.now(UTC)
     row = Product(
         farm_id=farm.id,
@@ -249,6 +242,7 @@ def create_product(db: Session, farm: Farm, user: AppUser, body: ProductIn) -> P
         nutrient_k2o_pct=body.nutrient_k2o_pct,
         preharvest_interval_days=body.preharvest_interval_days,
         reentry_h=body.reentry_h,
+        min_stock=body.min_stock,
         version=1,
         updated_at=now,
     )
@@ -264,6 +258,8 @@ def create_product(db: Session, farm: Farm, user: AppUser, body: ProductIn) -> P
         changed=list(_PRODUCT_FIELDS),
         reason=None,
     )
+    if row.min_stock is not None:
+        schedule_evaluation(db, farm.id, "product.min_stock")
     db.commit()
     db.refresh(row)
     return _product_out(row)
@@ -302,6 +298,9 @@ def update_product(
         row.preharvest_interval_days = body.preharvest_interval_days
     if "reentry_h" in body.model_fields_set:
         row.reentry_h = body.reentry_h
+    if "min_stock" in body.model_fields_set:
+        _check_min_stock(body.min_stock)
+        row.min_stock = body.min_stock
     changed = [field for field in _PRODUCT_FIELDS if getattr(row, field) != before[field]]
     row.version += 1
     row.updated_at = datetime.now(UTC)
@@ -316,6 +315,9 @@ def update_product(
         changed=changed,
         reason=_clean_reason(body.reason),
     )
+    if "min_stock" in changed:
+        # Low-stock alert follows at once, after the save commits (D-092).
+        schedule_evaluation(db, row.farm_id, "product.min_stock")
     db.commit()
     db.refresh(row)
     return _product_out(row)
@@ -346,6 +348,8 @@ def delete_product(
         changed=["deleted"],
         reason=_clean_reason(reason),
     )
+    if row.min_stock is not None:
+        schedule_evaluation(db, row.farm_id, "product.deleted")
     db.delete(row)
     db.commit()
 
@@ -681,7 +685,7 @@ def create_operation(
         reason=None,
     )
     db.flush()
-    publish("operation.logged", {"db": db, "operation_id": row.id})
+    publish("operation.logged", {"db": db, "operation_id": row.id, "farm_id": row.farm_id})
     db.commit()
     return _operation_out(db, _operation_or_404(db, user, row.id))
 
@@ -788,7 +792,7 @@ def update_operation(
         reason=_clean_reason(body.reason),
     )
     db.flush()
-    publish("operation.logged", {"db": db, "operation_id": row.id})
+    publish("operation.logged", {"db": db, "operation_id": row.id, "farm_id": row.farm_id})
     db.commit()
     return _operation_out(db, _operation_or_404(db, user, row.id))
 
@@ -815,7 +819,10 @@ def delete_operation(
     )
     db.delete(row)
     db.flush()
-    publish("operation.logged", {"db": db, "operation_id": operation_id})
+    publish(
+        "operation.logged",
+        {"db": db, "operation_id": operation_id, "farm_id": row.farm_id},
+    )
     db.commit()
 
 
@@ -874,6 +881,16 @@ def _reentry_product_name(row: Operation) -> str:
         if first is not None:
             return first.name
     return ""
+
+
+def operation_end(row: Operation) -> datetime | None:
+    """End of the operation (start + duration); None without a start time."""
+    return _operation_end(row)
+
+
+def safety_product_name(row: Operation) -> str:
+    """Name of the product that drove the operation's copied safety interval."""
+    return _reentry_product_name(row)
 
 
 def block_reentry(db: Session, block: Block) -> ReentryOut | None:
@@ -968,49 +985,38 @@ def _canon_qty(value: Decimal) -> str:
     return text or "0"
 
 
-def _unit_label(unit: str) -> str:
-    if unit == "l":
-        return "L"
-    if unit == "ml":
-        return "mL"
-    return unit
-
-
-def _operation_title(row: Operation) -> str:
-    label = _TYPE_TITLE.get(row.type, row.type.value)
-    if not row.products:
-        return label
-    line = row.products[0]
-    product_name = line.product.name if line.product is not None else ""
-    rate = _canon_qty(line.rate)
-    rate_unit = _unit_label(line.rate_unit.value)
-    area = _canon_qty(row.area_ha)
-    total = _canon_qty(line.total_qty)
-    total_unit = _unit_label(line.total_unit.value)
-    rate_part = f"{rate} {rate_unit}/ha"
-    if line.rate_basis.value == "per_100l":
-        rate_part = f"{rate} {rate_unit} per 100 L"
-    elif line.rate_basis.value == "per_block":
-        rate_part = f"{rate} {rate_unit}/block"
-    return (f"{label} — {product_name} {rate_part} on {area} ha = {total} {total_unit}").strip()
-
-
-def _operation_details(db: Session, row: Operation) -> str | None:
-    parts: list[str] = []
-    if row.target:
-        parts.append(row.target)
+def _operation_params(db: Session, row: Operation) -> tuple[str, dict[str, str | None]]:
+    """Title code and raw values of an operation line (units as stored codes, D-103)."""
     water = next((line.water_l_ha for line in row.products if line.water_l_ha is not None), None)
-    if water is not None:
-        m3 = water / Decimal(1000)
-        parts.append(f"{_canon_qty(m3)} m³/ha")
     valve_ids = list(row.valve_ids or [])
-    if valve_ids:
-        names = db.scalars(
+    names = (
+        db.scalars(
             select(Valve.name).where(Valve.id.in_(valve_ids)).order_by(Valve.sort, Valve.name)
         ).all()
-        if names:
-            parts.append(", ".join(names))
-    return " · ".join(parts) if parts else None
+        if valve_ids
+        else []
+    )
+    params: dict[str, str | None] = {
+        "operation_type": row.type.value,
+        "target": row.target or None,
+        "water_m3_ha": None if water is None else _canon_qty(water / Decimal(1000)),
+        "valves": ", ".join(names) if names else None,
+    }
+    if not row.products:
+        return "journal.title.operation", params
+    line = row.products[0]
+    params.update(
+        {
+            "product": line.product.name if line.product is not None else None,
+            "rate": _canon_qty(line.rate),
+            "rate_unit": line.rate_unit.value,
+            "rate_basis": line.rate_basis.value,
+            "area_ha": _canon_qty(row.area_ha),
+            "total_qty": _canon_qty(line.total_qty),
+            "total_unit": line.total_unit.value,
+        }
+    )
+    return "journal.title.operation_product", params
 
 
 def _parse_types(raw: str | None) -> set[str] | None:
@@ -1055,12 +1061,13 @@ def list_journal(
         for row in db.scalars(stmt).all():
             if wanted is not None and "operation" not in wanted and row.type.value not in wanted:
                 continue
+            title_code, params = _operation_params(db, row)
             items.append(
                 JournalItemOut(
                     kind=JournalKind.operation,
                     date=row.date,
-                    title=_operation_title(row),
-                    details=_operation_details(db, row),
+                    title_code=title_code,
+                    params=params,
                     link_id=row.id,
                     source="calculated",
                     operation_type=row.type,
@@ -1082,14 +1089,16 @@ def list_journal(
                 continue
             if date_to is not None and local > date_to:
                 continue
-            depth = _canon_qty(event.depth_mm)
-            volume = _canon_qty(event.volume_m3)
             items.append(
                 JournalItemOut(
                     kind=JournalKind.irrigation,
                     date=local,
-                    title=f"Irrigation — {depth} mm · {volume} m³",
-                    details=f"{event.duration_min} min",
+                    title_code="journal.title.irrigation",
+                    params={
+                        "depth_mm": _canon_qty(event.depth_mm),
+                        "volume_m3": _canon_qty(event.volume_m3),
+                        "duration_min": str(event.duration_min),
+                    },
                     link_id=event.id,
                     source=event.source.value,  # type: ignore[arg-type]
                 )
@@ -1107,14 +1116,18 @@ def list_journal(
                 continue
             if date_to is not None and entry.date > date_to:
                 continue
-            qty = _canon_qty(entry.quantity)
-            kg = _canon_qty(entry.kg)
             items.append(
                 JournalItemOut(
                     kind=JournalKind.harvest,
                     date=entry.date,
-                    title=f"Harvest — pass {entry.pass_no}: {qty} {entry.unit.value} = {kg} kg",
-                    details=f"{_canon_qty(entry.kg_ha)} kg/ha",
+                    title_code="journal.title.harvest",
+                    params={
+                        "pass_no": str(entry.pass_no),
+                        "quantity": _canon_qty(entry.quantity),
+                        "unit": entry.unit.value,
+                        "kg": _canon_qty(entry.kg),
+                        "kg_ha": _canon_qty(entry.kg_ha),
+                    },
                     link_id=entry.id,
                     source="calculated",
                 )
@@ -1143,20 +1156,73 @@ def list_journal(
                 if date_to is not None and obs.observed_on > date_to:
                     continue
                 stage = stage_rows.get(obs.stage_def_id)
-                name = stage.name_en if stage is not None else obs.stage_def_id.hex
                 items.append(
                     JournalItemOut(
                         kind=JournalKind.stage,
                         date=obs.observed_on,
-                        title=f"Stage — {name}",
-                        details=stage.code if stage is not None else None,
+                        title_code="journal.title.stage",
+                        params={
+                            "stage_code": None if stage is None else stage.code,
+                            "stage_name_fr": None if stage is None else stage.name_fr,
+                            "stage_name_ar": None if stage is None else stage.name_ar,
+                            "stage_name_en": None if stage is None else stage.name_en,
+                        },
                         link_id=obs.stage_def_id,
                         source="entered",
                     )
                 )
 
+    if _wants(wanted, "capture", "captures"):
+        items.extend(_capture_items(db, block, zone, date_from, date_to))
+
     items.sort(key=lambda item: (item.date, str(item.link_id)), reverse=True)
     return JournalListOut(items=items)
+
+
+_CAPTURE_TITLE_CODE = {
+    CaptureKind.photo: "capture.title.photo",
+    CaptureKind.voice: "capture.title.voice",
+    CaptureKind.text: "capture.title.text",
+}
+
+
+def _capture_items(
+    db: Session,
+    block: Block,
+    zone: ZoneInfo,
+    date_from: date | None,
+    date_to: date | None,
+) -> list[JournalItemOut]:
+    """Captures placed on the block, dated by their farm-local creation day (D-098)."""
+    rows = db.scalars(
+        select(Capture).where(Capture.block_id == block.id, Capture.farm_id == block.farm_id)
+    ).all()
+    found: list[JournalItemOut] = []
+    for row in rows:
+        local = _aware(row.created_at).astimezone(zone).date()
+        if date_from is not None and local < date_from:
+            continue
+        if date_to is not None and local > date_to:
+            continue
+        found.append(
+            JournalItemOut(
+                kind=JournalKind.capture,
+                date=local,
+                title_code=_CAPTURE_TITLE_CODE[row.kind],
+                params={"caption": row.caption, "row": row.row, "position": row.position},
+                link_id=row.id,
+                source="entered",
+                capture_kind=row.kind,
+                category=row.category,
+                review_status=row.review_status,
+                has_file=row.file_path is not None,
+                caption=row.caption,
+                row=row.row,
+                position=row.position,
+                version=row.version,
+            )
+        )
+    return found
 
 
 def stage_at(db: Session, block: Block, on: date) -> StageAtOut:

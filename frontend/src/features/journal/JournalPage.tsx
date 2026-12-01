@@ -10,7 +10,16 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useAuth } from "../../app/auth"
 import { apiGet, apiSend } from "../../lib/api"
-import { activeLang, type BlockDetail } from "../blocks/types"
+import { activeLang, type BlockDetail, type BlockListItem } from "../blocks/types"
+import { CaptureMedia } from "../captures/CaptureMedia"
+import { captureErrorState } from "../captures/errors"
+import { QuickCaptureDrawer } from "../captures/QuickCaptureDrawer"
+import {
+  captureCategoryKey,
+  isWaitingForReview,
+  type CaptureItem,
+  type CaptureListOut,
+} from "../captures/types"
 import { money } from "../inventories/money"
 import { RegisterHarvestDrawer } from "../harvest/RegisterHarvestDrawer"
 import type { HarvestEntry, HarvestList } from "../harvest/types"
@@ -32,6 +41,8 @@ import {
   groupByOperationType,
   isoWeekText,
   itemTypeKey,
+  journalDetailsText,
+  journalTitleText,
   journalTypesQuery,
   labourDetailsText,
   machinesDetailsText,
@@ -64,6 +75,7 @@ const CHIP_FILTERS: JournalTypeFilter[] = [
   "thinning",
   "harvest",
   "stages",
+  "waiting_review",
   "more",
 ]
 
@@ -110,10 +122,22 @@ export function JournalPage() {
   const [pendingDelete, setPendingDelete] = useState<Operation | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [editingCapture, setEditingCapture] = useState<CaptureItem | null>(null)
+  const [captureDrawerOpen, setCaptureDrawerOpen] = useState(false)
+  const [pendingCaptureDelete, setPendingCaptureDelete] = useState<CaptureItem | null>(null)
+  const [captureDeleteError, setCaptureDeleteError] = useState<string | null>(null)
+  const [deletingCapture, setDeletingCapture] = useState(false)
+  const [reviewingCaptureId, setReviewingCaptureId] = useState<string | null>(null)
+  const [captureBannerError, setCaptureBannerError] = useState<string | null>(null)
 
   const farmQuery = useQuery({
     queryKey: ["farm", farmId],
     queryFn: () => apiGet<FarmClock>(`/v1/farms/${farmId}`),
+    enabled: farmId !== null,
+  })
+  const blocksQuery = useQuery({
+    queryKey: ["blocks", farmId],
+    queryFn: () => apiGet<BlockListItem[]>(`/v1/farms/${farmId}/blocks`),
     enabled: farmId !== null,
   })
   const blockQuery = useQuery({
@@ -156,7 +180,42 @@ export function JournalPage() {
     queryFn: () => apiGet<HarvestList>(`/v1/blocks/${blockId}/harvest`),
     enabled: blockId !== undefined,
   })
-  const items = journalQuery.data?.items ?? []
+  const capturesQuery = useQuery({
+    queryKey: ["captures", farmId, blockId],
+    queryFn: () =>
+      apiGet<CaptureListOut>(
+        `/v1/farms/${farmId}/captures?block_id=${encodeURIComponent(blockId ?? "")}`,
+      ),
+    enabled: farmId !== null && blockId !== undefined,
+  })
+  const captureById = useMemo(
+    () => new Map((capturesQuery.data?.captures ?? []).map((row) => [row.id, row])),
+    [capturesQuery.data],
+  )
+  const blockNameById = useMemo(
+    () => new Map((blocksQuery.data ?? []).map((row) => [row.id, row.name])),
+    [blocksQuery.data],
+  )
+  const rawItems = useMemo(() => {
+    const list = journalQuery.data?.items ?? []
+    const seen = new Set<string>()
+    const unique: JournalItem[] = []
+    for (const item of list) {
+      const key = `${item.kind}:${item.link_id}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      unique.push(item)
+    }
+    return unique
+  }, [journalQuery.data])
+  const items = useMemo(() => {
+    if (filter !== "waiting_review") return rawItems
+    return rawItems.filter((item) => {
+      if (item.kind !== "capture") return false
+      const cap = captureById.get(item.link_id)
+      return isWaitingForReview(cap?.review_status ?? item.review_status)
+    })
+  }, [rawItems, filter, captureById])
   const grouped = useMemo(() => groupByOperationType(items), [items])
 
   if (blockId === undefined || farmId === null) return null
@@ -211,6 +270,83 @@ export function JournalPage() {
     setHarvestOpen(true)
   }
 
+  function captureFromItem(item: JournalItem): CaptureItem | null {
+    const existing = captureById.get(item.link_id)
+    if (existing !== undefined) return existing
+    if (
+      typeof item.version !== "number" ||
+      item.capture_kind === null ||
+      item.capture_kind === undefined ||
+      item.category === null ||
+      item.category === undefined
+    ) {
+      return null
+    }
+    return {
+      id: item.link_id,
+      block_id: item.block_id ?? blockId ?? null,
+      kind: item.capture_kind,
+      category: item.category,
+      row: item.row ?? null,
+      position: item.position ?? null,
+      caption: item.caption ?? null,
+      review_status: item.review_status ?? "pending",
+      has_file: item.has_file ?? false,
+      version: item.version,
+    }
+  }
+
+  async function markCaptureReviewed(capture: CaptureItem) {
+    if (farmId === null) return
+    setReviewingCaptureId(capture.id)
+    setCaptureBannerError(null)
+    try {
+      await apiSend<CaptureItem>(
+        "PATCH",
+        `/v1/farms/${farmId}/captures/${capture.id}`,
+        { review_status: "reviewed" },
+        { "If-Match": String(capture.version) },
+      )
+      await queryClient.invalidateQueries({ queryKey: ["journal", blockId] })
+      await queryClient.invalidateQueries({ queryKey: ["captures", farmId] })
+    } catch (error: unknown) {
+      const state = captureErrorState(error)
+      setCaptureBannerError(state.form ?? "captures.errors.save")
+      if (state.conflict) {
+        await queryClient.invalidateQueries({ queryKey: ["journal", blockId] })
+        await queryClient.invalidateQueries({ queryKey: ["captures", farmId] })
+      }
+    } finally {
+      setReviewingCaptureId(null)
+    }
+  }
+
+  async function confirmDeleteCapture() {
+    if (pendingCaptureDelete === null || farmId === null) return
+    setDeletingCapture(true)
+    setCaptureDeleteError(null)
+    try {
+      await apiSend(
+        "DELETE",
+        `/v1/farms/${farmId}/captures/${pendingCaptureDelete.id}`,
+        undefined,
+        { "If-Match": String(pendingCaptureDelete.version) },
+      )
+      await queryClient.invalidateQueries({ queryKey: ["journal", blockId] })
+      await queryClient.invalidateQueries({ queryKey: ["captures", farmId] })
+      setPendingCaptureDelete(null)
+    } catch (error: unknown) {
+      const state = captureErrorState(error)
+      setCaptureDeleteError(state.form ?? "captures.errors.delete")
+      if (state.conflict) {
+        await queryClient.invalidateQueries({ queryKey: ["journal", blockId] })
+        await queryClient.invalidateQueries({ queryKey: ["captures", farmId] })
+      }
+    } finally {
+      setDeletingCapture(false)
+    }
+  }
+
   async function confirmDelete() {
     if (pendingDelete === null) return
     setDeleting(true)
@@ -244,92 +380,197 @@ export function JournalPage() {
   function RowList({ rows }: { rows: JournalItem[] }) {
     return (
       <ul className="divide-y divide-line">
-        {rows.map((item) => (
-          <li key={`${item.kind}-${item.link_id}`} className="flex flex-wrap items-start gap-3 py-3">
-            <div className="min-w-[120px]">
-              <p className="text-[13px] font-semibold">{formatMediumDate(item.date, lang)}</p>
-              <p className="text-[11px] text-mut" dir="ltr">
-                {t("journal.isoWeek", { week: isoWeekText(item.date, lang) })}
-              </p>
-            </div>
-            <span className="inline-flex rounded-full border border-line px-2 py-0.5 text-[11px] font-semibold">
-              {t(itemTypeKey(item))}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold">{item.title}</p>
-              {(() => {
-                const op = item.kind === "operation" ? operationById.get(item.link_id) : undefined
-                const labour =
-                  item.kind === "operation" ? (item.labour ?? op?.labour ?? null) : null
-                const machines =
-                  item.kind === "operation" ? (item.machines ?? op?.machines ?? []) : []
-                const labourLine = labourDetailsText(labour, lang, t)
-                const machinesLine = machinesDetailsText(machines, lang, t)
-                const detailParts = [item.details, labourLine, machinesLine].filter(
-                  (part): part is string => part !== null && part !== "",
-                )
-                return detailParts.length > 0 ? (
-                  <p className="text-[12px] text-mut">{detailParts.join(" · ")}</p>
-                ) : null
-              })()}
-              {item.cost_dzd !== null ? (
-                <p className="text-[12px] text-mut" dir="ltr">
-                  {money(item.cost_dzd, lang)} {t("common.dzd")}
+        {rows.map((item) => {
+          const isCapture = item.kind === "capture"
+          const capture = isCapture ? captureFromItem(item) : null
+          const captureKind = capture?.kind ?? item.capture_kind ?? null
+          const captureCategory = capture?.category ?? item.category ?? null
+          const captureHasFile = capture?.has_file ?? item.has_file ?? false
+          const captureWaiting =
+            isCapture && isWaitingForReview(capture?.review_status ?? item.review_status)
+          const captureBlockName =
+            capture?.block_id !== null && capture?.block_id !== undefined
+              ? (blockNameById.get(capture.block_id) ?? block.name)
+              : block.name
+          const capturePlaceParts = isCapture
+            ? [
+                captureBlockName,
+                capture?.row ? t("captures.rowValue", { row: capture.row }) : null,
+                capture?.position
+                  ? t("captures.positionValue", { position: capture.position })
+                  : null,
+              ].filter((part): part is string => part !== null && part !== "")
+            : []
+
+          return (
+            <li key={`${item.kind}-${item.link_id}`} className="flex flex-wrap items-start gap-3 py-3">
+              <div className="min-w-[120px]">
+                <p className="text-[13px] font-semibold">{formatMediumDate(item.date, lang)}</p>
+                <p className="text-[11px] text-mut" dir="ltr">
+                  {t("journal.isoWeek", { week: isoWeekText(item.date, lang) })}
                 </p>
-              ) : null}
-              {item.warnings.map((warning, index) => (
-                <p key={warningKey(warning, index)} className="text-[12px] text-amb">
-                  {warningText(warning, t)}
-                </p>
-              ))}
-              <div className="mt-1 flex flex-wrap items-center gap-2">
-                <JournalSourceTag kind={item.source} />
               </div>
-            </div>
-            <div className="ms-auto flex flex-wrap items-center gap-2">
-              {item.kind === "operation" ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    className="inline-flex size-8 items-center justify-center rounded-full text-[16px] text-mut"
-                    aria-label={t("journal.rowMenu")}
-                  >
-                    ⋯
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => openOperationEdit(item.link_id)}>
-                      {t("journal.edit")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => {
-                        void apiGet<Operation>(`/v1/operations/${item.link_id}`).then(setPendingDelete)
-                      }}
+              <span className="inline-flex rounded-full border border-line px-2 py-0.5 text-[11px] font-semibold">
+                {t(itemTypeKey(item))}
+              </span>
+              <div className="min-w-0 flex-1">
+                {isCapture &&
+                captureHasFile &&
+                (captureKind === "photo" || captureKind === "voice") &&
+                farmId !== null ? (
+                  <div className="mb-2">
+                    <CaptureMedia
+                      farmId={farmId}
+                      captureId={item.link_id}
+                      kind={captureKind}
+                      alt={capture?.caption ?? journalTitleText(item, lang, t)}
+                    />
+                  </div>
+                ) : null}
+                <p className="text-[13px] font-semibold">
+                  {journalTitleText(item, lang, t)}
+                </p>
+                {isCapture ? (
+                  capturePlaceParts.length > 0 ? (
+                    <p className="text-[12px] text-mut">{capturePlaceParts.join(" · ")}</p>
+                  ) : null
+                ) : (
+                  (() => {
+                    const op = item.kind === "operation" ? operationById.get(item.link_id) : undefined
+                    const labour =
+                      item.kind === "operation" ? (item.labour ?? op?.labour ?? null) : null
+                    const machines =
+                      item.kind === "operation" ? (item.machines ?? op?.machines ?? []) : []
+                    const labourLine = labourDetailsText(labour, lang, t)
+                    const machinesLine = machinesDetailsText(machines, lang, t)
+                    const detailParts = [
+                      journalDetailsText(item, lang, t),
+                      labourLine,
+                      machinesLine,
+                    ].filter((part): part is string => part !== null && part !== "")
+                    return detailParts.length > 0 ? (
+                      <p className="text-[12px] text-mut">{detailParts.join(" · ")}</p>
+                    ) : null
+                  })()
+                )}
+                {item.cost_dzd !== null ? (
+                  <p className="text-[12px] text-mut" dir="ltr">
+                    {money(item.cost_dzd, lang)} {t("common.dzd")}
+                  </p>
+                ) : null}
+                {item.warnings.map((warning, index) => (
+                  <p key={warningKey(warning, index)} className="text-[12px] text-amb">
+                    {warningText(warning, t)}
+                  </p>
+                ))}
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  {isCapture && captureCategory !== null ? (
+                    <span className="shrink-0 rounded-full border border-line bg-[#F9FAFB] px-2 py-0.5 text-[10px] font-semibold text-text">
+                      {t(captureCategoryKey(captureCategory))}
+                    </span>
+                  ) : null}
+                  {captureWaiting ? (
+                    <span className="shrink-0 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb">
+                      {t("captures.waitingForReview")}
+                    </span>
+                  ) : null}
+                  <JournalSourceTag kind={item.source} />
+                </div>
+              </div>
+              <div className="ms-auto flex flex-wrap items-center gap-2">
+                {isCapture ? (
+                  <>
+                    {captureWaiting ? (
+                      <button
+                        type="button"
+                        className={`${outlineBtn} disabled:cursor-not-allowed disabled:opacity-50`}
+                        disabled={capture === null || reviewingCaptureId === item.link_id}
+                        onClick={() => {
+                          if (capture !== null) void markCaptureReviewed(capture)
+                        }}
+                      >
+                        {reviewingCaptureId === item.link_id
+                          ? t("captures.markingReviewed")
+                          : t("captures.markReviewed")}
+                      </button>
+                    ) : null}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        className="inline-flex size-8 items-center justify-center rounded-full text-[16px] text-mut disabled:cursor-not-allowed disabled:opacity-40"
+                        aria-label={t("journal.rowMenu")}
+                        disabled={capture === null}
+                      >
+                        ⋯
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          disabled={capture === null}
+                          onClick={() => {
+                            if (capture === null) return
+                            setEditingCapture(capture)
+                            setCaptureDrawerOpen(true)
+                          }}
+                        >
+                          {t("journal.edit")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          disabled={capture === null}
+                          onClick={() => {
+                            if (capture === null) return
+                            setCaptureDeleteError(null)
+                            setPendingCaptureDelete(capture)
+                          }}
+                        >
+                          {t("journal.delete")}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </>
+                ) : null}
+                {item.kind === "operation" ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      className="inline-flex size-8 items-center justify-center rounded-full text-[16px] text-mut"
+                      aria-label={t("journal.rowMenu")}
                     >
-                      {t("journal.delete")}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : null}
-              {item.kind === "irrigation" ? (
-                <button type="button" className={outlineBtn} onClick={() => openIrrigation(item)}>
-                  {t("journal.open")}
-                </button>
-              ) : null}
-              {item.kind === "harvest" ? (
-                <button type="button" className={outlineBtn} onClick={() => openHarvest(item)}>
-                  {t("journal.open")}
-                </button>
-              ) : null}
-              {item.kind === "stage" ? (
-                <Link
-                  to={`/blocks/${blockId}/stages/${item.link_id}`}
-                  className={`inline-flex items-center ${outlineBtn}`}
-                >
-                  {t("journal.openStage")}
-                </Link>
-              ) : null}
-            </div>
-          </li>
-        ))}
+                      ⋯
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => openOperationEdit(item.link_id)}>
+                        {t("journal.edit")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => {
+                          void apiGet<Operation>(`/v1/operations/${item.link_id}`).then(setPendingDelete)
+                        }}
+                      >
+                        {t("journal.delete")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : null}
+                {item.kind === "irrigation" ? (
+                  <button type="button" className={outlineBtn} onClick={() => openIrrigation(item)}>
+                    {t("journal.open")}
+                  </button>
+                ) : null}
+                {item.kind === "harvest" ? (
+                  <button type="button" className={outlineBtn} onClick={() => openHarvest(item)}>
+                    {t("journal.open")}
+                  </button>
+                ) : null}
+                {item.kind === "stage" ? (
+                  <Link
+                    to={`/blocks/${blockId}/stages/${item.link_id}`}
+                    className={`inline-flex items-center ${outlineBtn}`}
+                  >
+                    {t("journal.openStage")}
+                  </Link>
+                ) : null}
+              </div>
+            </li>
+          )
+        })}
       </ul>
     )
   }
@@ -377,19 +618,21 @@ export function JournalPage() {
                   ? t("journal.types.thinning")
                   : chip === "stages"
                     ? t("journal.kind.stage")
-                    : chip === "more"
-                      ? t("journal.moreTypes")
-                      : t(
-                          chip === "all"
-                            ? "journal.filterAll"
-                            : chip === "foliar"
-                              ? "journal.types.foliar"
-                              : chip === "irrigation"
-                                ? "journal.types.irrigation"
-                                : chip === "harvest"
-                                  ? "journal.types.harvest"
-                                  : `journal.types.${chip}`,
-                        )}
+                    : chip === "waiting_review"
+                      ? t("captures.waitingForReview")
+                      : chip === "more"
+                        ? t("journal.moreTypes")
+                        : t(
+                            chip === "all"
+                              ? "journal.filterAll"
+                              : chip === "foliar"
+                                ? "journal.types.foliar"
+                                : chip === "irrigation"
+                                  ? "journal.types.irrigation"
+                                  : chip === "harvest"
+                                    ? "journal.types.harvest"
+                                    : `journal.types.${chip}`,
+                          )}
           </ChoiceChip>
         ))}
       </div>
@@ -432,6 +675,15 @@ export function JournalPage() {
         </label>
       </div>
 
+      {captureBannerError !== null ? (
+        <div
+          role="alert"
+          className="rounded-xl bg-[#FEF2F2] px-3.5 py-2.5 text-[12px] font-medium text-red"
+        >
+          {t(captureBannerError)}
+        </div>
+      ) : null}
+
       <section className={cardClass}>
         {empty ? (
           <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
@@ -451,7 +703,8 @@ export function JournalPage() {
                   {t(
                     group.key === "irrigation" ||
                       group.key === "harvest" ||
-                      group.key === "stage"
+                      group.key === "stage" ||
+                      group.key === "capture"
                       ? `journal.kind.${group.key}`
                       : operationTypeKey(group.key as OperationType),
                   )}
@@ -508,6 +761,22 @@ export function JournalPage() {
         entry={harvestEntry}
         entryBlock={block}
       />
+      <QuickCaptureDrawer
+        open={captureDrawerOpen}
+        onOpenChange={(nextOpen) => {
+          setCaptureDrawerOpen(nextOpen)
+          if (!nextOpen) setEditingCapture(null)
+        }}
+        farmId={farmId}
+        blocks={blocksQuery.data ?? []}
+        defaultBlockId={blockId}
+        capture={editingCapture}
+        onSaved={() => {
+          setCaptureBannerError(null)
+          void journalQuery.refetch()
+          void capturesQuery.refetch()
+        }}
+      />
       {pendingDelete !== null ? (
         <ConfirmDialog
           title={t("journal.deleteTitle")}
@@ -521,6 +790,21 @@ export function JournalPage() {
             setDeleteError(null)
           }}
           onConfirm={() => void confirmDelete()}
+        />
+      ) : null}
+      {pendingCaptureDelete !== null ? (
+        <ConfirmDialog
+          title={t("captures.deleteTitle")}
+          text={t("captures.deleteText")}
+          cancelLabel={t("captures.cancel")}
+          confirmLabel={t("journal.delete")}
+          pending={deletingCapture}
+          error={captureDeleteError === null ? null : t(captureDeleteError)}
+          onCancel={() => {
+            setPendingCaptureDelete(null)
+            setCaptureDeleteError(null)
+          }}
+          onConfirm={() => void confirmDeleteCapture()}
         />
       ) : null}
     </div>

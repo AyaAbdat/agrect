@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
+from app.modules.alerts.trigger import schedule_evaluation
 from app.modules.auth.models import AppUser
 from app.modules.equipment import calc
 from app.modules.equipment.models import Machine, MachineStatus, MachineUse, Maintenance
@@ -458,6 +459,7 @@ def create_maintenance(
         changed=list(_MAINTENANCE_FIELDS),
         reason=None,
     )
+    schedule_evaluation(db, farm.id, "maintenance")
     db.commit()
     db.refresh(row)
     return _maintenance_result(db, row, machine, farm)
@@ -485,6 +487,7 @@ def _save_maintenance(
         changed=changed,
         reason=reason,
     )
+    schedule_evaluation(db, row.farm_id, "maintenance")
     db.commit()
     db.refresh(row)
 
@@ -546,6 +549,7 @@ def delete_maintenance(
         changed=["deleted"],
         reason=_clean(reason),
     )
+    schedule_evaluation(db, row.farm_id, "maintenance")
     db.delete(row)
     db.commit()
 

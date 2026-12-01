@@ -1,10 +1,58 @@
-import type { BlockListItem } from "../blocks/types"
-import type { HarvestEntry } from "../harvest/types"
+import type { LocalizedName } from "../blocks/types"
 import { isoWeekNumber } from "../journal/display"
-import type { JournalItem, OperationType } from "../journal/types"
-import type { BlockStages, StageName } from "../stages/types"
+import type { OperationType } from "../journal/types"
 
 export type TimelineSpan = "this" | "two"
+
+export type TimelineApiBlock = {
+  id: string
+  name: string
+}
+
+export type TimelineApiCrop = {
+  code: string
+  names: LocalizedName
+}
+
+export type TimelineApiStage = {
+  date: string
+  code: string
+  names: LocalizedName
+}
+
+export type TimelineApiHarvest = {
+  date: string
+  pass_no: number
+  kg: string
+}
+
+export type TimelineApiOperation = {
+  date: string
+  type: OperationType
+  products: string[]
+}
+
+export type TimelineApiIrrigationWeek = {
+  week_start: string
+  count: number
+}
+
+export type TimelineApiRow = {
+  block: TimelineApiBlock
+  crop: TimelineApiCrop | null
+  season_start: string | null
+  first_harvest_date: string | null
+  stages: TimelineApiStage[]
+  harvest: TimelineApiHarvest[]
+  operations: TimelineApiOperation[]
+  irrigation_weeks: TimelineApiIrrigationWeek[]
+}
+
+export type TimelineResponse = {
+  date_from: string
+  date_to: string
+  blocks: TimelineApiRow[]
+}
 
 export type CropPalette = {
   solid: string
@@ -22,7 +70,7 @@ export type TimelineYearBar = {
 export type TimelineStageMarker = {
   id: string
   code: string
-  name: StageName
+  name: LocalizedName
   date: string
   xPct: number
 }
@@ -38,9 +86,8 @@ export type TimelineHarvestMarker = {
 export type TimelineOpMarker = {
   id: string
   date: string
-  title: string
-  details: string | null
-  operationType: OperationType | null
+  products: string[]
+  operationType: OperationType
   color: string
   xPct: number
 }
@@ -55,15 +102,14 @@ export type TimelineIrrigationBin = {
 }
 
 export type TimelineRowData = {
-  block: BlockListItem
+  block: TimelineApiBlock
+  crop: TimelineApiCrop | null
   palette: CropPalette
   bars: TimelineYearBar[]
   stages: TimelineStageMarker[]
   harvests: TimelineHarvestMarker[]
   operations: TimelineOpMarker[]
   irrigations: TimelineIrrigationBin[]
-  partialError: boolean
-  loading: boolean
 }
 
 const CROP_PALETTES: Record<string, CropPalette> = {
@@ -184,7 +230,7 @@ export function dateEndPct(isoDate: string, years: number[]): number | null {
   return positionPct(isoDate, years, 1)
 }
 
-function firstHarvestInYear(entries: HarvestEntry[], year: number): string | null {
+function firstHarvestInYear(entries: TimelineApiHarvest[], year: number): string | null {
   const prefix = `${year}-`
   let earliest: string | null = null
   for (const entry of entries) {
@@ -196,14 +242,13 @@ function firstHarvestInYear(entries: HarvestEntry[], year: number): string | nul
 
 export function buildYearBar(
   year: number,
-  stages: BlockStages | null | undefined,
-  harvests: HarvestEntry[],
+  seasonStart: string | null,
+  harvests: TimelineApiHarvest[],
   years: number[],
 ): TimelineYearBar | null {
-  const rawStart = stages?.season.start_date
   const effectiveStart =
-    rawStart !== null && rawStart !== undefined && rawStart.startsWith(`${year}-`)
-      ? rawStart
+    seasonStart !== null && seasonStart.startsWith(`${year}-`)
+      ? seasonStart
       : `${year}-01-01`
   const startPct = dateStartPct(effectiveStart, years)
   const endPct = dateEndPct(`${year}-12-31`, years)
@@ -222,135 +267,136 @@ export function buildYearBar(
 }
 
 export function buildStageMarkers(
-  stagesByYear: (BlockStages | null | undefined)[],
+  stages: TimelineApiStage[],
   years: number[],
 ): TimelineStageMarker[] {
   const seen = new Set<string>()
   const out: TimelineStageMarker[] = []
-  for (const data of stagesByYear) {
-    if (data === null || data === undefined) continue
-    for (const row of data.stages) {
-      if (row.label !== "observed" || row.date === null) continue
-      const xPct = dateToAxisPct(row.date, years)
-      if (xPct === null) continue
-      const id = `${row.stage.id}-${row.date}`
-      if (seen.has(id)) continue
-      seen.add(id)
-      out.push({
-        id,
-        code: row.stage.code,
-        name: row.stage.name,
-        date: row.date,
-        xPct,
-      })
-    }
+  for (const stage of stages) {
+    const xPct = dateToAxisPct(stage.date, years)
+    if (xPct === null) continue
+    const id = `${stage.code}-${stage.date}`
+    if (seen.has(id)) continue
+    seen.add(id)
+    out.push({
+      id,
+      code: stage.code,
+      name: stage.names,
+      date: stage.date,
+      xPct,
+    })
   }
   out.sort((a, b) => a.date.localeCompare(b.date))
   return out
 }
 
 export function buildHarvestMarkers(
-  entries: HarvestEntry[],
+  entries: TimelineApiHarvest[],
   years: number[],
 ): TimelineHarvestMarker[] {
   const out: TimelineHarvestMarker[] = []
-  for (const entry of entries) {
+  entries.forEach((entry, index) => {
     const xPct = dateToAxisPct(entry.date, years)
-    if (xPct === null) continue
+    if (xPct === null) return
     out.push({
-      id: entry.id,
+      id: `${entry.date}-${entry.pass_no}-${index}`,
       date: entry.date,
       passNo: entry.pass_no,
       kg: entry.kg,
       xPct,
     })
-  }
+  })
   out.sort((a, b) => a.date.localeCompare(b.date) || a.passNo - b.passNo)
   return out
 }
 
 export function buildOpMarkers(
-  items: JournalItem[],
+  operations: TimelineApiOperation[],
   years: number[],
 ): TimelineOpMarker[] {
   const out: TimelineOpMarker[] = []
-  for (const item of items) {
-    if (item.kind !== "operation") continue
-    const xPct = dateToAxisPct(item.date, years)
-    if (xPct === null) continue
+  operations.forEach((op, index) => {
+    const xPct = dateToAxisPct(op.date, years)
+    if (xPct === null) return
     out.push({
-      id: `${item.link_id}-${item.date}`,
-      date: item.date,
-      title: item.title,
-      details: item.details,
-      operationType: item.operation_type,
-      color: operationColor(item.operation_type),
+      id: `${op.date}-${op.type}-${index}`,
+      date: op.date,
+      products: op.products,
+      operationType: op.type,
+      color: operationColor(op.type),
       xPct,
     })
-  }
+  })
   out.sort((a, b) => a.date.localeCompare(b.date))
   return out
 }
 
-function weekBoundsInYear(isoDate: string, year: number): [string, string] {
-  const parts = parseIsoParts(isoDate)
-  if (parts === null) return [`${year}-01-01`, `${year}-01-07`]
-  const utc = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]))
-  const dayNum = utc.getUTCDay() || 7
-  const monday = new Date(utc)
-  monday.setUTCDate(utc.getUTCDate() - (dayNum - 1))
+function weekIsoBounds(weekStart: string): {
+  startIso: string
+  endIso: string
+  isoYear: number
+  isoWeek: number
+} | null {
+  const parts = parseIsoParts(weekStart)
+  if (parts === null) return null
+  const monday = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]))
+  const thursday = new Date(monday)
+  thursday.setUTCDate(monday.getUTCDate() + 3)
   const sunday = new Date(monday)
   sunday.setUTCDate(monday.getUTCDate() + 6)
-  const yearStart = `${year}-01-01`
-  const yearEnd = `${year}-12-31`
-  const startIso = monday.toISOString().slice(0, 10)
-  const endIso = sunday.toISOString().slice(0, 10)
-  return [
-    startIso < yearStart ? yearStart : startIso,
-    endIso > yearEnd ? yearEnd : endIso,
-  ]
+  return {
+    startIso: monday.toISOString().slice(0, 10),
+    endIso: sunday.toISOString().slice(0, 10),
+    isoYear: thursday.getUTCFullYear(),
+    isoWeek: isoWeekNumber(weekStart),
+  }
 }
 
 export function buildIrrigationBins(
-  items: JournalItem[],
+  weeks: TimelineApiIrrigationWeek[],
   years: number[],
 ): TimelineIrrigationBin[] {
-  const buckets = new Map<
-    string,
-    { year: number; week: number; count: number; sampleDate: string }
-  >()
-  for (const item of items) {
-    if (item.kind !== "irrigation") continue
-    const parts = parseIsoParts(item.date)
-    if (parts === null) continue
-    const year = parts[0]
-    if (!years.includes(year)) continue
-    const week = isoWeekNumber(item.date)
-    const key = `${year}-${week}`
-    const existing = buckets.get(key)
-    if (existing !== undefined) {
-      existing.count += 1
-    } else {
-      buckets.set(key, { year, week, count: 1, sampleDate: item.date })
-    }
-  }
+  if (years.length === 0) return []
+  const axisStart = `${years[0]}-01-01`
+  const axisEnd = `${years[years.length - 1]}-12-31`
   const bins: TimelineIrrigationBin[] = []
-  for (const [key, bucket] of buckets) {
-    const [startIso, endIso] = weekBoundsInYear(bucket.sampleDate, bucket.year)
-    const startPct = dateStartPct(startIso, years)
-    const endPct = dateEndPct(endIso, years)
+  for (const item of weeks) {
+    if (item.count <= 0) continue
+    const bounds = weekIsoBounds(item.week_start)
+    if (bounds === null) continue
+    if (bounds.endIso < axisStart || bounds.startIso > axisEnd) continue
+    const clampedStart = bounds.startIso < axisStart ? axisStart : bounds.startIso
+    const clampedEnd = bounds.endIso > axisEnd ? axisEnd : bounds.endIso
+    const startPct = dateStartPct(clampedStart, years)
+    const endPct = dateEndPct(clampedEnd, years)
     if (startPct === null || endPct === null) continue
     bins.push({
-      key,
-      year: bucket.year,
-      week: bucket.week,
-      count: bucket.count,
+      key: item.week_start,
+      year: bounds.isoYear,
+      week: bounds.isoWeek,
+      count: item.count,
       startPct,
       widthPct: Math.max(0.6, endPct - startPct),
     })
   }
   bins.sort((a, b) => a.startPct - b.startPct)
   return bins
+}
+
+export function mapTimelineRow(row: TimelineApiRow, years: number[]): TimelineRowData {
+  const bars = years
+    .map((year) => buildYearBar(year, row.season_start, row.harvest, years))
+    .filter((bar): bar is TimelineYearBar => bar !== null)
+  return {
+    block: row.block,
+    crop: row.crop,
+    palette: cropPalette(row.crop?.code),
+    bars,
+    stages: buildStageMarkers(row.stages, years),
+    harvests: buildHarvestMarkers(row.harvest, years),
+    operations: buildOpMarkers(row.operations, years),
+    irrigations: buildIrrigationBins(row.irrigation_weeks, years),
+  }
 }
 
 export function irrigationOpacity(count: number): number {

@@ -222,6 +222,10 @@ def test_five_day_balance_recomputes_forward(
     assert Decimal(event["runoff_mm"]) == Decimal("0")
     assert event["source"] == "calculated"
     event_id = event["id"]
+    journal = client.get(f"/v1/blocks/{block_id}/journal", headers=headers).json()
+    irrigation_item = next(item for item in journal["items"] if item["kind"] == "irrigation")
+    assert irrigation_item["title_code"] == "journal.title.irrigation"
+    assert irrigation_item["params"] == {"depth_mm": "30", "volume_m3": "60", "duration_min": "90"}
 
     after = client.get(f"/v1/blocks/{block_id}/water-balance", headers=headers, params=window)
     assert after.status_code == 200

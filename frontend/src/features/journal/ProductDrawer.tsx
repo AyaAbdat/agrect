@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { Drawer } from "../../components/Drawer"
 import { apiSend } from "../../lib/api"
+import { decimalInput, isDecimal, wireDecimal } from "../weather/format"
 import { ChoiceChip, FieldError, FieldLabel, fieldClass, outlineBtn, primaryBtn } from "../weather/ui"
 import { journalErrorState } from "./errors"
 import type { Product, ProductKind, ProductUnit } from "./types"
@@ -33,6 +34,7 @@ export function ProductDrawer({
   const [activeIngredient, setActiveIngredient] = useState("")
   const [phi, setPhi] = useState("")
   const [reentry, setReentry] = useState("")
+  const [minStock, setMinStock] = useState("")
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -46,6 +48,7 @@ export function ProductDrawer({
       setActiveIngredient("")
       setPhi("")
       setReentry("")
+      setMinStock("")
     } else {
       setName(product.name)
       setKind(product.kind)
@@ -53,6 +56,7 @@ export function ProductDrawer({
       setActiveIngredient(product.active_ingredient ?? "")
       setPhi(product.preharvest_interval_days === null ? "" : String(product.preharvest_interval_days))
       setReentry(product.reentry_h === null ? "" : String(product.reentry_h))
+      setMinStock(decimalInput(product.min_stock))
     }
     setErrors({})
     setFormError(null)
@@ -70,6 +74,10 @@ export function ProductDrawer({
     if (reentry.trim() !== "" && (!/^\d+$/.test(reentry.trim()) || (reWire ?? 0) < 0)) {
       next.reentry_h = "journal.errors.reentry"
     }
+    const minStockWire = wireDecimal(minStock)
+    if (minStockWire !== null && (!isDecimal(minStock) || Number(minStockWire) < 0)) {
+      next.min_stock = "journal.errors.minStock"
+    }
     setErrors(next)
     setFormError(null)
     if (Object.keys(next).length > 0) return
@@ -81,6 +89,7 @@ export function ProductDrawer({
       active_ingredient: activeIngredient.trim() === "" ? null : activeIngredient.trim(),
       preharvest_interval_days: phiWire,
       reentry_h: reWire,
+      min_stock: minStockWire,
     }
     try {
       let saved: Product
@@ -91,7 +100,11 @@ export function ProductDrawer({
           "If-Match": String(product.version),
         })
       }
-      await queryClient.invalidateQueries({ queryKey: ["products", farmId] })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["products", farmId] }),
+        queryClient.invalidateQueries({ queryKey: ["stock", farmId] }),
+        queryClient.invalidateQueries({ queryKey: ["alerts", farmId] }),
+      ])
       setSaving(false)
       onSaved(saved)
       onOpenChange(false)
@@ -191,6 +204,23 @@ export function ProductDrawer({
             <FieldError message={errors.reentry_h} />
           </label>
         </div>
+        <label className="block">
+          <FieldLabel label={t("journal.minStock")} tag="optional" />
+          <span className="flex h-10 items-center rounded-[10px] border border-[#C7D2C9] pe-3 focus-within:ring-2 focus-within:ring-mint">
+            <input
+              className="h-full min-w-0 flex-1 bg-transparent px-3 text-[13px] outline-none"
+              inputMode="decimal"
+              dir="ltr"
+              lang="en"
+              autoComplete="off"
+              value={minStock}
+              aria-invalid={errors.min_stock !== undefined}
+              onChange={(change) => setMinStock(change.target.value)}
+            />
+            <span className="text-mut">{t(`journal.units.${unit}`)}</span>
+          </span>
+          <FieldError message={errors.min_stock} />
+        </label>
         {formError !== null ? <FieldError message={formError} /> : null}
       </form>
     </Drawer>

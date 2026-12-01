@@ -16,6 +16,7 @@ from pydantic import (
     model_serializer,
 )
 
+from app.modules.captures.models import CaptureCategory, CaptureKind, CaptureReviewStatus
 from app.modules.operations.models import OperationType, ProductKind, ProductUnit, RateBasis
 
 
@@ -66,6 +67,7 @@ class ProductIn(BaseModel):
     nutrient_k2o_pct: OptionalDecimal = None
     preharvest_interval_days: int | None = Field(default=None, ge=0)
     reentry_h: int | None = Field(default=None, ge=0)
+    min_stock: OptionalDecimal = None
 
 
 class ProductPatch(BaseModel):
@@ -78,6 +80,7 @@ class ProductPatch(BaseModel):
     nutrient_k2o_pct: OptionalDecimal = None
     preharvest_interval_days: int | None = Field(default=None, ge=0)
     reentry_h: int | None = Field(default=None, ge=0)
+    min_stock: OptionalDecimal = None
     reason: str | None = None
 
 
@@ -93,6 +96,7 @@ class ProductOut(ApiModel):
     nutrient_k2o_pct: Decimal | None
     preharvest_interval_days: int | None
     reentry_h: int | None
+    min_stock: Decimal | None
     version: int
     created_at: datetime
     updated_at: datetime
@@ -250,18 +254,34 @@ class JournalKind(enum.StrEnum):
     irrigation = "irrigation"
     harvest = "harvest"
     stage = "stage"
+    capture = "capture"
 
 
 class JournalItemOut(ApiModel):
+    """One journal line. No display text: the client builds it from title_code and params.
+
+    title_code: journal.title.operation, journal.title.operation_product,
+    journal.title.irrigation, journal.title.harvest, journal.title.stage,
+    capture.title.photo, capture.title.voice or capture.title.text (D-103).
+    """
+
     kind: JournalKind
     date: Date
-    title: str
-    details: str | None
+    title_code: str
+    params: dict[str, str | None]
     link_id: uuid.UUID
     source: Literal["measured", "estimated", "calculated", "entered"] | None = None
     operation_type: OperationType | None = None
     cost_dzd: Decimal | None = None
     warnings: list[OperationWarningOut] = []
+    capture_kind: CaptureKind | None = None
+    category: CaptureCategory | None = None
+    review_status: CaptureReviewStatus | None = None
+    has_file: bool | None = None
+    caption: str | None = None
+    row: str | None = None
+    position: str | None = None
+    version: int | None = None
 
 
 class JournalListOut(ApiModel):

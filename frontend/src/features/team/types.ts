@@ -108,8 +108,14 @@ export type Machine = {
   updated_at: string
 }
 
+export type MachineListItem = Machine & {
+  current_engine_hours: string | null
+  current_engine_hours_source: "calculated" | null
+  maintenance: MaintenanceItem[]
+}
+
 export type MachineList = {
-  machines: Machine[]
+  machines: MachineListItem[]
 }
 
 export type MachineBrief = {
@@ -155,9 +161,6 @@ export type MachineSeasonUse = {
   source: "calculated"
 }
 
-export type MachineDetail = Machine & {
-  current_engine_hours: string | null
-  current_engine_hours_source: "calculated" | null
+export type MachineDetail = MachineListItem & {
   uses_this_season: MachineSeasonUse
-  maintenance: MaintenanceItem[]
 }

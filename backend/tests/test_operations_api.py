@@ -515,8 +515,25 @@ def test_journal_lists_newest_first_and_filters(
     assert kinds == ["harvest", "operation", "stage"]
     assert items[0]["link_id"] == harvest.json()["id"]
     assert items[1]["link_id"] == op.json()["id"]
-    assert "Treatment" in items[1]["title"]
-    assert "Powdery mildew" in (items[1]["details"] or "")
+    # No English from the API: a code and raw values (D-103).
+    assert "title" not in items[1] and "details" not in items[1]
+    assert items[0]["title_code"] == "journal.title.harvest"
+    assert items[0]["params"]["kg"] == "100"
+    assert items[0]["params"]["unit"] == "kg"
+    assert items[1]["title_code"] == "journal.title.operation_product"
+    op_params = items[1]["params"]
+    assert op_params["operation_type"] == "crop_protection_spray"
+    assert op_params["product"] == "Journal Spray"
+    assert (op_params["rate"], op_params["rate_unit"], op_params["rate_basis"]) == (
+        "150",
+        "ml",
+        "per_100l",
+    )
+    assert op_params["target"] == "Powdery mildew"
+    assert op_params["water_m3_ha"] == "1"
+    assert items[2]["title_code"] == "journal.title.stage"
+    assert items[2]["params"]["stage_code"]
+    assert items[2]["params"]["stage_name_fr"]
     assert items[1]["operation_type"] == "crop_protection_spray"
     assert items[2]["kind"] == "stage"
     assert items[2]["link_id"] == stage_id
