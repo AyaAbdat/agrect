@@ -34,7 +34,7 @@ export function Drawer({
       <SheetContent
         side={side}
         showCloseButton={false}
-        className="w-[460px]! max-w-[460px]! gap-[18px] overflow-hidden p-7 text-[13px] sm:max-w-[460px]!"
+        className="w-full! max-w-full! gap-[18px] overflow-hidden p-4 pt-[max(1rem,env(safe-area-inset-top))] text-[13px] sm:w-[460px]! sm:max-w-[460px]! sm:p-7"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">

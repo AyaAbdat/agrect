@@ -13,6 +13,7 @@ import { farmDateAndTime, farmWallIso, mm2 } from "./display"
 import { soilErrorKey } from "./errors"
 import { refreshWater } from "./refresh"
 import type { IrrigationEvent, IrrigationPreview } from "./types"
+import { sendOrKeep } from "../../lib/outbox"
 
 const FORM_ID = "log-irrigation"
 
@@ -150,7 +151,17 @@ export function LogIrrigationDrawer({
     }
     try {
       if (event === null) {
-        await apiSend("POST", `/v1/blocks/${blockId}/irrigation-events`, payload)
+        const result = await sendOrKeep({
+          method: "POST",
+          url: `/v1/blocks/${blockId}/irrigation-events`,
+          body: payload,
+          label: `${t("soil.drawerTitle")} · ${date} ${time}`,
+        })
+        if (result.queued) {
+          setSaving(false)
+          onOpenChange(false)
+          return
+        }
       } else {
         await apiSend(
           "PATCH",

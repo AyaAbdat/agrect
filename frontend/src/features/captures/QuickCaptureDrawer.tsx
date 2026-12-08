@@ -10,7 +10,7 @@ import {
 } from "react"
 import { useTranslation } from "react-i18next"
 import { Drawer } from "../../components/Drawer"
-import { apiSend, apiUpload } from "../../lib/api"
+import { apiSend } from "../../lib/api"
 import type { BlockListItem } from "../blocks/types"
 import {
   ChoiceChip,
@@ -27,6 +27,7 @@ import {
   type CaptureItem,
   type CaptureKind,
 } from "./types"
+import { sendOrKeep } from "../../lib/outbox"
 
 const FORM_ID = "quick-capture-form"
 const MAX_VOICE_SECONDS = 120
@@ -384,24 +385,29 @@ export function QuickCaptureDrawer({
           { "If-Match": String(capture.version) },
         )
       } else {
-        const formData = new FormData()
-        formData.append("kind", effectiveKind)
-        formData.append("category", category as CaptureCategory)
-        if (blockId !== "") formData.append("block_id", blockId)
-        if (row.trim() !== "") formData.append("row", row.trim())
-        if (position.trim() !== "") formData.append("position", position.trim())
-        if (trimmedCaption !== "") formData.append("caption", trimmedCaption)
+        const parts: { name: string; value: string | Blob; filename?: string }[] = [
+          { name: "kind", value: effectiveKind },
+          { name: "category", value: category as CaptureCategory },
+        ]
+        if (blockId !== "") parts.push({ name: "block_id", value: blockId })
+        if (row.trim() !== "") parts.push({ name: "row", value: row.trim() })
+        if (position.trim() !== "") parts.push({ name: "position", value: position.trim() })
+        if (trimmedCaption !== "") parts.push({ name: "caption", value: trimmedCaption })
         if (effectiveKind === "photo" && photoFile !== null) {
-          formData.append("file", photoFile)
+          parts.push({ name: "file", value: photoFile, filename: photoFile.name })
         } else if (effectiveKind === "voice" && voiceFile !== null) {
-          formData.append("file", voiceFile)
+          parts.push({ name: "file", value: voiceFile, filename: voiceFile.name })
         }
-        setUploadPct(0)
-        await apiUpload<CaptureItem>(
-          `/v1/farms/${farmId}/captures`,
-          formData,
-          (pct) => setUploadPct(pct),
-        )
+        const result = await sendOrKeep<CaptureItem>({
+          method: "POST",
+          url: `/v1/farms/${farmId}/captures`,
+          form: parts,
+          label: `${t("captures.title")}${trimmedCaption !== "" ? ` · ${trimmedCaption.slice(0, 40)}` : ""}`,
+        })
+        if (result.queued) {
+          onOpenChange(false)
+          return
+        }
       }
 
       await queryClient.invalidateQueries({ queryKey: ["journal"] })

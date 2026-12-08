@@ -262,3 +262,86 @@ body,
   }
 }
 
+
+/* Phones and small tablets (D-121): pages built for the desktop grid stack into one
+   column, wide tables scroll sideways, page headers wrap. */
+@media (max-width: 1023px) {
+  /* Wide content scrolls inside its own box (tables, tab bars); the page never sways sideways. */
+  main {
+    overflow-x: hidden;
+  }
+  main [class*="grid-cols-["],
+  main .grid-cols-3,
+  main .grid-cols-5,
+  main .grid-cols-6,
+  main .grid-cols-7 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  main .grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  main [class*="grid-cols-["] > [class*="col-span-"],
+  main .grid-cols-3 > [class*="col-span-"],
+  main .grid-cols-4 > [class*="col-span-"],
+  main .grid-cols-5 > [class*="col-span-"],
+  main .grid-cols-6 > [class*="col-span-"],
+  main .grid-cols-7 > [class*="col-span-"] {
+    grid-column: 1 / -1 !important;
+  }
+  main table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  main header {
+    flex-wrap: wrap;
+  }
+  main header > div:last-child {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  /* Tab bars scroll sideways instead of squeezing labels. */
+  main .flex.gap-1.border-b,
+  main [role="tablist"].border-b {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  main .flex.gap-1.border-b > *,
+  main [role="tablist"].border-b > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  main h1 {
+    font-size: 21px;
+  }
+
+  /* Fixed-width side columns become full width and their row wraps under the main column. */
+  main .w-\[260px\],
+  main .w-\[280px\],
+  main .w-\[320px\],
+  main .w-\[340px\],
+  main .w-\[360px\],
+  main .w-\[380px\],
+  main .w-\[400px\],
+  main .w-\[420px\],
+  main .w-\[460px\],
+  main .w-\[480px\],
+  main .w-\[600px\],
+  main .w-\[640px\],
+  main .w-\[680px\],
+  main .w-\[700px\],
+  main .w-\[720px\],
+  main .w-\[760px\],
+  main .w-\[780px\],
+  main .w-\[900px\],
+  main .w-\[956px\],
+  main .w-\[960px\] {
+    width: 100% !important;
+    max-width: 100%;
+  }
+  main .flex:not(.flex-col):has(> .w-\[260px\], > .w-\[280px\], > .w-\[320px\], > .w-\[340px\], > .w-\[360px\], > .w-\[380px\], > .w-\[400px\], > .w-\[420px\], > .w-\[460px\], > .w-\[480px\], > .w-\[600px\], > .w-\[640px\], > .w-\[680px\], > .w-\[700px\], > .w-\[720px\], > .w-\[760px\], > .w-\[780px\], > .w-\[900px\], > .w-\[956px\], > .w-\[960px\]) {
+    flex-wrap: wrap;
+  }
+}

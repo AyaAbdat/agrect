@@ -22,6 +22,7 @@ import {
 } from "../weather/ui"
 import { TrapForm } from "./TrapForm"
 import { STATUS_PILL, type TrapDetail } from "./types"
+import { sendOrKeep } from "../../lib/outbox"
 
 function Tile({ label, value, foot }: { label: string; value: string; foot?: string }) {
   return (
@@ -91,12 +92,18 @@ export function TrapPage() {
     setSaving(true)
     setError(undefined)
     try {
-      const saved = await apiSend<TrapDetail>("POST", `/v1/blocks/${blockId}/traps/${trapId}/counts`, {
-        observed_on: day === "" ? null : day,
-        count: value,
-        notes: note.trim() === "" ? null : note.trim(),
+      const result = await sendOrKeep<TrapDetail>({
+        method: "POST",
+        url: `/v1/blocks/${blockId}/traps/${trapId}/counts`,
+        body: {
+          observed_on: day === "" ? today : day,
+          count: value,
+          notes: note.trim() === "" ? null : note.trim(),
+        },
+        label: `${trap.name} · ${value}`,
       })
-      refresh(saved)
+      if (result.queued) setTaskNote("pests.keptOffline")
+      else refresh(result.data)
       setCount("")
       setNote("")
     } catch (err: unknown) {

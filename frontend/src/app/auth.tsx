@@ -62,6 +62,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearToken()
     setHasToken(false)
     queryClient.clear()
+    // Saved API answers belong to this account; drop them on logout (D-122).
+    if ("caches" in window) void caches.delete("agrect-api")
     void navigate("/login", { replace: true })
   }, [navigate, queryClient])
 

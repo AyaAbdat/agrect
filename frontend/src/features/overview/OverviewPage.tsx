@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import type { TrapList } from "../pests/types"
 import { Link, useParams } from "react-router"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "../../app/auth"
@@ -350,34 +351,24 @@ function WaterTile({ blockId, lang }: { blockId: string; lang: string }) {
   )
 }
 
-function StaticTile({
-  label,
-  value,
-  unit,
-  sub,
-}: {
-  label: string
-  value: string
-  unit?: string
-  sub: string
-}) {
+function PestTile({ blockId }: { blockId: string }) {
+  const { t } = useTranslation()
+  const query = useQuery({
+    queryKey: ["traps", blockId],
+    queryFn: () => apiGet<TrapList>(`/v1/blocks/${blockId}/traps`),
+  })
+  const traps = (query.data?.traps ?? []).filter((trap) => trap.active)
+  const above = traps.filter((trap) => trap.status === "above").length
   return (
-    <section className={cardClass}>
-      <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 text-[12px] text-mut">{label}</p>
-        <PhaseTag />
-      </div>
-      <p className="mt-2 text-[20px] font-bold leading-tight">
-        {value}
-        {unit !== undefined ? (
-          <>
-            {" "}
-            <span className="text-[12px] font-medium text-mut">{unit}</span>
-          </>
-        ) : null}
+    <Link to={`/blocks/${blockId}/pests`} className={`${cardClass} block hover:border-pri`}>
+      <p className="text-[12px] text-mut">{t("overview.pestPressure")}</p>
+      <p className={`mt-2 text-[20px] font-bold leading-tight ${above > 0 ? "text-red" : ""}`}>
+        {traps.length === 0 ? t("common.missing") : t("overview.trapsAbove", { above, traps: traps.length })}
       </p>
-      <p className="mt-1 text-[12px] text-mut">{sub}</p>
-    </section>
+      <p className="mt-1 text-[12px] text-mut">
+        {traps.length === 0 ? t("overview.noTraps") : t("overview.trapsAboveSub")}
+      </p>
+    </Link>
   )
 }
 
@@ -726,7 +717,7 @@ function PlanCard({ blockId, lang }: { blockId: string; lang: string }) {
 }
 
 export function OverviewPage() {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const { blockId } = useParams()
   const { currentFarmId } = useAuth()
   const lang = activeLang(i18n.resolvedLanguage ?? i18n.language)
@@ -746,7 +737,6 @@ export function OverviewPage() {
   const block = blockQuery.data
   const zone = farmQuery.data?.timezone ?? null
   const today = zone === null ? null : farmToday(zone)
-  const missing = t("common.missing")
   return (
     <div className="flex flex-col gap-4">
       <OverviewHeader
@@ -760,11 +750,7 @@ export function OverviewPage() {
       <div className="grid grid-cols-4 gap-3">
         <StageTile blockId={blockId} farmId={farmId} lang={lang} />
         <WaterTile blockId={blockId} lang={lang} />
-        <StaticTile
-          label={t("overview.pestPressure")}
-          value={missing}
-          sub={t("overview.noTraps")}
-        />
+        <PestTile blockId={blockId} />
         <YieldTile blockId={blockId} farmId={farmId} lang={lang} />
       </div>
       <div className="grid grid-cols-[minmax(0,1.55fr)_minmax(280px,0.85fr)] items-start gap-3">

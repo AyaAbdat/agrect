@@ -52,6 +52,21 @@ export default defineConfig({
         skipWaiting: true,
         runtimeCaching: [
           {
+            // Last data seen stays readable without a connection (D-122). Files, exports
+            // and auth stay network-only; the cache is cleared on logout.
+            urlPattern: ({ url, request }) =>
+              request.method === "GET" &&
+              url.pathname.startsWith("/v1/") &&
+              !/\/(file|auth|login)(\/|$)|\.zip$|\/export/.test(url.pathname),
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "agrect-api",
+              networkTimeoutSeconds: 5,
+              expiration: { maxEntries: 400, maxAgeSeconds: 7 * 24 * 3600 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
             urlPattern: /\/v1\//,
             handler: "NetworkOnly",
           },

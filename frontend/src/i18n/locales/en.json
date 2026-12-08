@@ -924,7 +924,9 @@
     "reentryLine": "Re-entry closed until {{until}} ({{product}})",
     "planTitle": "Plan vs actual",
     "planCrop": "Crop",
-    "costTile": "Cost this season"
+    "costTile": "Cost this season",
+    "trapsAbove": "{{above}} of {{traps}} traps",
+    "trapsAboveSub": "at or above your threshold"
   },
   "harvest": {
     "sub": "Registration and forecast",
@@ -3153,7 +3155,8 @@
       "save": "Could not save. Try again."
     },
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "keptOffline": "No connection: the count is saved on this device and will be sent when the connection returns."
   },
   "trap": {
     "name_required": "Enter a trap name",
@@ -3207,5 +3210,23 @@
   },
   "audit": {
     "season_invalid": "Choose a valid season"
+  },
+  "mobile": {
+    "menu": "Menu",
+    "tabs": "Main sections",
+    "today": "Today",
+    "blocks": "Blocks",
+    "capture": "Capture",
+    "journal": "Journal",
+    "alerts": "Alerts",
+    "offline": "Offline · {{count}} entries saved on this device, sent when connected",
+    "waiting": "{{count}} entries waiting to be sent",
+    "failed": "{{count}} refused",
+    "show": "Show",
+    "hide": "Hide",
+    "sendNow": "Send now",
+    "retry": "Retry",
+    "discard": "Discard",
+    "refused": "refused by the server"
   }
 }

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
-import { ChevronDown, Settings } from "lucide-react"
+import { ChevronDown, Menu, Settings } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router"
 import { activeLang, selectedBlockId, type BlockListItem } from "../features/blocks/types"
@@ -46,6 +46,8 @@ import {
 import { asNumber } from "../features/weather/format"
 import type { NowOut } from "../features/weather/types"
 import { showChecklist } from "../features/today/checklistVisibility"
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import { MobileBlockTabs, MobileTabs, OfflineBanner } from "./MobileChrome"
 
 const pillClass =
   "inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-[12px] font-semibold"
@@ -104,6 +106,7 @@ export function AppShell() {
       ? user.email.charAt(0).toUpperCase()
       : t("common.missing")
   const [captureOpen, setCaptureOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [alertsOpen, setAlertsOpen] = useState(false)
   const { canInstall, install } = useInstallPrompt()
   const settingsActive = pathname.startsWith("/settings")
@@ -113,17 +116,8 @@ export function AppShell() {
       ? i18n.language
       : "fr"
 
-  return (
-    <div className="grid h-screen min-w-[1100px] grid-cols-[240px_minmax(0,1fr)] grid-rows-[64px_minmax(0,1fr)] bg-bg text-text">
-      <aside className="row-span-2 flex h-full flex-col border-e border-line bg-white px-3 pb-3">
-        <div className="flex h-16 shrink-0 items-center gap-2.5">
-          <LogoMark size={30} />
-          <div className="min-w-0 leading-tight">
-            <div className="text-[15px] font-bold">{t("app.name")}</div>
-            <div className="text-[11px] text-mut">{t("app.workspace")}</div>
-          </div>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">
+  const navList = (
+    <>
           <p className={sectionLabelClass}>{t("nav.farm")}</p>
           {farmNav.map((item) => (
             <NavLink
@@ -196,6 +190,21 @@ export function AppShell() {
               {t(item.labelKey)}
             </NavLink>
           ))}
+    </>
+  )
+
+  return (
+    <div className="grid h-dvh grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] bg-bg text-text lg:min-w-[1100px] lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[64px_minmax(0,1fr)]">
+      <aside className="row-span-2 hidden h-full flex-col border-e border-line bg-white px-3 pb-3 lg:flex">
+        <div className="flex h-16 shrink-0 items-center gap-2.5">
+          <LogoMark size={30} />
+          <div className="min-w-0 leading-tight">
+            <div className="text-[15px] font-bold">{t("app.name")}</div>
+            <div className="text-[11px] text-mut">{t("app.workspace")}</div>
+          </div>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {navList}
         </div>
         <div className="shrink-0 border-t border-line pt-2">
           <NavLink
@@ -207,23 +216,35 @@ export function AppShell() {
           </NavLink>
         </div>
       </aside>
-      <header className="flex min-w-0 items-center gap-3 border-b border-line bg-white ps-8 pe-6">
-        <div className={`${pillClass} gap-1 bg-mint text-pri`}>
+      <header className="flex min-w-0 items-center gap-2 border-b border-line bg-white px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] lg:gap-3 lg:py-0 lg:ps-8 lg:pe-6">
+        <button
+          type="button"
+          aria-label={t("mobile.menu")}
+          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line lg:hidden"
+          onClick={() => setMenuOpen(true)}
+        >
+          <Menu className="size-5" aria-hidden="true" />
+        </button>
+        <Link to="/blocks" className={`${pillClass} min-w-0 gap-1 bg-mint text-pri lg:pointer-events-none`}>
+          <span className="truncate">
           {/^\/blocks\/[^/]+\//.test(pathname) && selected !== null
             ? selected.name
             : t("top.allBlocks")}
-          <ChevronDown className="size-4" aria-hidden="true" />
+          </span>
+          <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
+        </Link>
+        <div className="hidden min-w-0 xl:flex">
+          <OutsideStrip farmId={currentFarmId} />
         </div>
-        <OutsideStrip farmId={currentFarmId} />
         <div className="flex-1" />
         <button
           type="button"
-          className={`${pillClass} border border-[#C7D2C9] text-pri`}
+          className={`${pillClass} border border-[#C7D2C9] text-pri max-lg:hidden`}
           onClick={() => setCaptureOpen(true)}
         >
           {t("top.capture")}
         </button>
-        <Link to="/ask" className={`${pillClass} bg-pri font-bold text-white`}>
+        <Link to="/ask" className={`${pillClass} bg-pri font-bold text-white max-lg:hidden`}>
           {t("top.ask")}
         </Link>
         <AlertsPill farmId={currentFarmId} onClick={() => setAlertsOpen(true)} />
@@ -265,11 +286,38 @@ export function AppShell() {
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
-      <main className="min-h-0 overflow-y-auto px-8 pt-7 pb-12">
-        <div className="flex w-full max-w-[1136px] flex-col gap-5">
+      <main className="min-h-0 overflow-y-auto px-3 pt-4 pb-8 lg:px-8 lg:pt-7 lg:pb-12">
+        <div className="flex w-full max-w-[1136px] flex-col gap-4 lg:gap-5">
+          <OfflineBanner />
+          {selected !== null && /^\/blocks\/[^/]+\/[^/]+/.test(pathname) && !pathname.endsWith("/print") ? (
+            <MobileBlockTabs blockId={selected.id} />
+          ) : null}
           <Outlet />
         </div>
       </main>
+      <MobileTabs
+        blockId={selected?.id ?? null}
+        onCapture={() => setCaptureOpen(true)}
+      />
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side={i18n.dir() === "rtl" ? "right" : "left"} className="w-[86vw] max-w-[320px] gap-0 overflow-y-auto p-3">
+          <SheetTitle className="flex items-center gap-2.5 py-2 pr-10">
+            <LogoMark size={30} />
+            <span className="text-[15px] font-bold">{t("app.name")}</span>
+          </SheetTitle>
+          <div onClick={(event) => {
+            if ((event.target as HTMLElement).closest("a") !== null) setMenuOpen(false)
+          }}>
+            {navList}
+            <div className="mt-2 border-t border-line pt-2">
+              <NavLink to="/settings/workspace" className={() => navItemClass(settingsActive)}>
+                <Settings className="me-2 size-4" aria-hidden="true" />
+                {t("nav.settings")}
+              </NavLink>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
       <QuickCaptureDrawer
         open={captureOpen}
         onOpenChange={setCaptureOpen}

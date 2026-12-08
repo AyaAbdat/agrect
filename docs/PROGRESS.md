@@ -2,7 +2,7 @@
 
 ## Current state
 
-Compliance water, farm map, audit pack and certificates done (T74–T77)
+Phone version and offline entry done (T78–T79)
 
 ## Done
 
@@ -64,6 +64,7 @@ Compliance water, farm map, audit pack and certificates done (T74–T77)
 - T72 IPM plan per block with steps, beneficials, allowed products and stock, deviations
 - T73 scores: plan vs actual per block (water, crop, soil), 8-week trend
 - T74–T77 compliance water permits, farm map features, audit pack (print to PDF + attachments zip), certificate files on qualifications
+- T78–T79 phone version (bottom tabs, menu, stacked pages, block chips) and offline entry with sync
 
 ## Next
 

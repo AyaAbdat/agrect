@@ -924,7 +924,9 @@
     "reentryLine": "Non-réentrée jusqu'à {{until}} ({{product}})",
     "planTitle": "Prévu et réalisé",
     "planCrop": "Culture",
-    "costTile": "Coût cette saison"
+    "costTile": "Coût cette saison",
+    "trapsAbove": "{{above}} piège(s) sur {{traps}}",
+    "trapsAboveSub": "au seuil ou au-dessus"
   },
   "harvest": {
     "sub": "Enregistrement et prévision",
@@ -3153,7 +3155,8 @@
       "save": "Enregistrement impossible. Réessayez."
     },
     "cancel": "Annuler",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "keptOffline": "Pas de réseau : le comptage est enregistré sur l'appareil et sera envoyé au retour du réseau."
   },
   "trap": {
     "name_required": "Saisissez un nom de piège",
@@ -3207,5 +3210,23 @@
   },
   "audit": {
     "season_invalid": "Choisissez une saison valide"
+  },
+  "mobile": {
+    "menu": "Menu",
+    "tabs": "Sections principales",
+    "today": "Aujourd'hui",
+    "blocks": "Blocs",
+    "capture": "Saisir",
+    "journal": "Journal",
+    "alerts": "Alertes",
+    "offline": "Hors ligne · {{count}} saisie(s) enregistrée(s) sur l'appareil, envoyée(s) au retour du réseau",
+    "waiting": "{{count}} saisie(s) en attente d'envoi",
+    "failed": "{{count}} refusée(s)",
+    "show": "Voir",
+    "hide": "Masquer",
+    "sendNow": "Envoyer maintenant",
+    "retry": "Réessayer",
+    "discard": "Abandonner",
+    "refused": "refusée par le serveur"
   }
 }

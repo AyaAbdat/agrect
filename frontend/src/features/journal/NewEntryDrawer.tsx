@@ -48,6 +48,7 @@ import type {
   RateBasis,
   StageAt,
 } from "./types"
+import { sendOrKeep } from "../../lib/outbox"
 
 const FORM_ID = "journal-new-entry"
 
@@ -505,7 +506,18 @@ export function NewEntryDrawer({
     let saved: Operation
     try {
       if (targetOp === null) {
-        saved = await apiSend<Operation>("POST", `/v1/farms/${farmId}/operations`, payload)
+        const result = await sendOrKeep<Operation>({
+          method: "POST",
+          url: `/v1/farms/${farmId}/operations`,
+          body: payload,
+          label: `${t(`journal.types.${type}`, { defaultValue: type })} · ${date}`,
+        })
+        if (result.queued) {
+          setSaving(false)
+          onOpenChange(false)
+          return
+        }
+        saved = result.data
       } else {
         saved = await apiSend<Operation>("PATCH", `/v1/operations/${targetOp.id}`, payload, {
           "If-Match": String(targetOp.version),

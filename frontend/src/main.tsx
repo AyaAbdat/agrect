@@ -9,6 +9,7 @@ import "@fontsource/noto-sans-arabic/700.css"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { registerSW } from "virtual:pwa-register"
+import { startOutbox } from "./lib/outbox"
 import { App } from "./App"
 import { Providers } from "./app/providers"
 import "./i18n"
@@ -29,6 +30,8 @@ registerSW({
     })
   },
 })
+
+startOutbox()
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
