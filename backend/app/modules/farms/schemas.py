@@ -40,3 +40,4 @@ class FarmOut(BaseModel):
     timezone: str
     weather_source: WeatherSource
     version: int
+    has_logo: bool = False

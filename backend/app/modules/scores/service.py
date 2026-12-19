@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.access import visible_blocks_clause
 from app.modules.farms.models import Farm
 from app.modules.plans.models import CropPlan, CropPlanWeek
 from app.modules.plans.service import _actuals
@@ -37,7 +38,11 @@ def farm_scores(db: Session, farm: Farm) -> ScoresOut:
     blocks = list(
         db.scalars(
             select(Block)
-            .where(Block.farm_id == farm.id, Block.status != BlockStatus.archived)
+            .where(
+                Block.farm_id == farm.id,
+                Block.status != BlockStatus.archived,
+                visible_blocks_clause(Block.id),
+            )
             .order_by(Block.name)
         ).all()
     )

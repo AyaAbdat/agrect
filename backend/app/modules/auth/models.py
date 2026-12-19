@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, func, text
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, func, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
@@ -33,7 +33,33 @@ class AppUser(Base):
         String(12), nullable=False, default="g_m3", server_default=text("'g_m3'")
     )
     version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))
+    # Shared Agrect admin account (Mohammed and Aya): sees every client, read-only farm view.
+    is_admin: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
+    photo_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    photo_mime: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     @validates("email")
     def _lowercase_email(self, _key: str, value: str) -> str:
         return value.lower()
+
+
+class PasswordReset(Base):
+    """One-time password-reset link created from the admin account (D-123); SHA-256 only."""
+
+    __tablename__ = "password_reset"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("app_user.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )

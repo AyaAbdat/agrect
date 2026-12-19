@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import doneby
 from app.core.errors import AppError
 from app.modules.auth.models import AppUser
 from app.modules.farms.models import Farm
@@ -83,6 +84,9 @@ def _outs(db: Session, farm: Farm, rows: list[FarmTask]) -> list[TaskOut]:
             done_at=row.done_at,
             version=row.version,
             created_at=row.created_at,
+            done_by=doneby.out(db, row.done_by_worker_id, row.created_by)
+            if row.status == "done"
+            else None,
         )
         for row in rows
     ]
@@ -116,6 +120,9 @@ def create_task(db: Session, farm: Farm, user: AppUser, body: TaskIn) -> TaskOut
         status=body.status,
         done_at=datetime.now(UTC) if body.status == "done" else None,
         created_by=user.id,
+        done_by_worker_id=doneby.resolve(db, farm.id, user, body.done_by_worker_id)
+        if body.status == "done"
+        else None,
     )
     db.add(row)
     db.commit()
@@ -153,6 +160,11 @@ def update_task(
             changed = True
             if field == "status":
                 row.done_at = datetime.now(UTC) if value == "done" else None
+    if "done_by_worker_id" in body.model_fields_set:
+        chosen = doneby.resolve(db, farm.id, None, body.done_by_worker_id)
+        if row.done_by_worker_id != chosen:
+            row.done_by_worker_id = chosen
+            changed = True
     if changed:
         row.version += 1
         row.updated_at = datetime.now(UTC)

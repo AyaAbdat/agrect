@@ -109,6 +109,10 @@ class Operation(Base):
     __tablename__ = "operation"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    # D-125: the person who did the work (null: the user who entered it).
+    done_by_worker_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("worker.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     farm_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("farm.id", ondelete="CASCADE"),

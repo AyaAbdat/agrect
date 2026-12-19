@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.access import farm_allowed, visible_blocks_clause
 from app.core.errors import AppError
 from app.core.events import publish, subscribe
 from app.modules.auth.models import AppUser
@@ -541,7 +542,7 @@ def _price_or_404(db: Session, user: AppUser, price_id: uuid.UUID) -> tuple[Pric
     if row is None:
         raise AppError("price.not_found", 404)
     farm = db.get(Farm, row.farm_id)
-    if farm is None or farm.owner_user_id != user.id:
+    if farm is None or not farm_allowed(db, user, farm):
         raise AppError("price.not_found", 404)
     return row, farm
 
@@ -688,7 +689,7 @@ def _move_or_404(db: Session, user: AppUser, move_id: uuid.UUID) -> StockMove:
     if row is None:
         raise AppError("stock_move.not_found", 404)
     farm = db.get(Farm, row.farm_id)
-    if farm is None or farm.owner_user_id != user.id:
+    if farm is None or not farm_allowed(db, user, farm):
         raise AppError("stock_move.not_found", 404)
     return row
 
@@ -965,7 +966,9 @@ def farm_costs(db: Session, farm: Farm, season: int | None) -> FarmCostsOut:
     year = season if season is not None else _season_year(farm)
     start, end = _season_bounds(year)
     blocks = db.scalars(
-        select(Block).where(Block.farm_id == farm.id).order_by(Block.name, Block.id)
+        select(Block)
+        .where(Block.farm_id == farm.id, visible_blocks_clause(Block.id))
+        .order_by(Block.name, Block.id)
     ).all()
     lines = db.scalars(
         select(CostLine).where(

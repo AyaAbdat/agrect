@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.access import visible_blocks_clause
 from app.core.errors import AppError
 from app.modules.catalog.models import Crop, StageDef
 from app.modules.farms.models import Farm
@@ -184,7 +185,11 @@ def timeline(db: Session, farm: Farm, date_from: date | None, date_to: date | No
     blocks = list(
         db.scalars(
             select(Block)
-            .where(Block.farm_id == farm.id, Block.status == BlockStatus.complete)
+            .where(
+                Block.farm_id == farm.id,
+                Block.status == BlockStatus.complete,
+                visible_blocks_clause(Block.id),
+            )
             .order_by(Block.name, Block.id)
         ).all()
     )

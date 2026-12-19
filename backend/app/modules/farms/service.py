@@ -46,6 +46,7 @@ def to_farm_out(db: Session, farm: Farm) -> FarmOut:
         timezone=farm.timezone,
         weather_source=farm.weather_source,
         version=farm.version,
+        has_logo=farm.logo_path is not None,
     )
 
 

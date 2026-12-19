@@ -38,6 +38,7 @@ class CountIn(BaseModel):
     observed_on: date | None = None
     count: int
     notes: str | None = None
+    done_by_worker_id: uuid.UUID | None = None
 
 
 class TrapOut(ApiModel):

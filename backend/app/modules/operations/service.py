@@ -10,6 +10,8 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core import doneby
+from app.core.access import farm_allowed
 from app.core.errors import AppError
 from app.core.events import publish
 from app.modules.alerts.trigger import schedule_evaluation
@@ -199,7 +201,7 @@ def _product_or_404(db: Session, user: AppUser, product_id: uuid.UUID) -> Produc
     if row is None:
         raise AppError("product.not_found", 404)
     farm = db.get(Farm, row.farm_id)
-    if farm is None or farm.owner_user_id != user.id:
+    if farm is None or not farm_allowed(db, user, farm):
         raise AppError("product.not_found", 404)
     return row
 
@@ -373,7 +375,7 @@ def _operation_or_404(db: Session, user: AppUser, operation_id: uuid.UUID) -> Op
     if row is None:
         raise AppError("operation.not_found", 404)
     farm = db.get(Farm, row.farm_id)
-    if farm is None or farm.owner_user_id != user.id:
+    if farm is None or not farm_allowed(db, user, farm):
         raise AppError("operation.not_found", 404)
     return row
 
@@ -607,6 +609,7 @@ def _operation_out(db: Session, row: Operation) -> OperationOut:
         version=row.version,
         created_at=row.created_at,
         updated_at=row.updated_at,
+        done_by=doneby.out(db, row.done_by_worker_id, row.user_id),
     )
 
 
@@ -664,6 +667,7 @@ def create_operation(
         notes=body.notes,
         area_ha=area,
         user_id=user.id,
+        done_by_worker_id=doneby.resolve(db, farm.id, user, body.done_by_worker_id),
         version=1,
         updated_at=now,
     )
@@ -722,6 +726,8 @@ def update_operation(
         row.target = _clean_reason(body.target)
     if "notes" in body.model_fields_set:
         row.notes = body.notes
+    if "done_by_worker_id" in body.model_fields_set:
+        row.done_by_worker_id = doneby.resolve(db, row.farm_id, None, body.done_by_worker_id)
     row.valve_ids = stored_ids
     row.area_ha = area
     products_changed = False

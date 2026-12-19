@@ -30,6 +30,15 @@ class WorkerPatch(BaseModel):
     reason: str | None = None
 
 
+class WorkerAccessOut(ApiModel):
+    parts: list[str] = Field(default_factory=list)
+    all_blocks: bool = True
+    block_ids: list[uuid.UUID] = Field(default_factory=list)
+    can_add: bool = False
+    actions: list[str] = Field(default_factory=list)
+    money: list[str] = Field(default_factory=list)
+
+
 class WorkerOut(ApiModel):
     id: uuid.UUID
     farm_id: uuid.UUID
@@ -41,6 +50,14 @@ class WorkerOut(ApiModel):
     version: int
     created_at: datetime
     updated_at: datetime
+    # Login and access (D-123). status: no_app, invited, active, removed.
+    status: str = "no_app"
+    email: str | None = None
+    first_name: str | None = None
+    last_name: str | None = None
+    has_photo: bool = False
+    invite_expires_at: datetime | None = None
+    access: WorkerAccessOut = Field(default_factory=WorkerAccessOut)
 
 
 class WorkerListOut(ApiModel):

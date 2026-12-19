@@ -19,6 +19,7 @@ from app.modules.auth.schemas import (
     UnitsOut,
 )
 from app.modules.farms.models import Farm
+from app.modules.labour.models import Worker
 
 NAME_MAX = 200
 # E.164: "+", a country code that does not start with 0, at most 15 digits in all.
@@ -40,9 +41,36 @@ def _require_if_match(version: int, if_match: str | None) -> None:
 
 
 def me_out(db: Session, user: AppUser) -> MeOut:
-    farms = db.scalars(
+    owned = db.scalars(
         select(Farm).where(Farm.owner_user_id == user.id).order_by(Farm.name, Farm.id)
     ).all()
+    member = db.scalars(
+        select(Farm)
+        .join(Worker, Worker.farm_id == Farm.id)
+        .where(Worker.user_id == user.id, Worker.status == "active", Worker.active.is_(True))
+        .order_by(Farm.name, Farm.id)
+    ).all()
+    summaries = [
+        FarmSummary(
+            id=farm.id,
+            name=farm.name,
+            access="owner",
+            suspended=farm.suspended_at is not None,
+            has_logo=farm.logo_path is not None,
+        )
+        for farm in owned
+    ] + [
+        FarmSummary(
+            id=farm.id,
+            name=farm.name,
+            access="member",
+            suspended=farm.suspended_at is not None,
+            has_logo=farm.logo_path is not None,
+        )
+        for farm in member
+        if farm.owner_user_id != user.id
+    ]
+    role = "admin" if user.is_admin else ("owner" if owned or not member else "staff")
     return MeOut(
         id=user.id,
         email=user.email,
@@ -54,7 +82,9 @@ def me_out(db: Session, user: AppUser) -> MeOut:
             humidity_deficit=HumidityDeficitUnit(user.humidity_deficit_unit),
         ),
         version=user.version,
-        farms=[FarmSummary(id=farm.id, name=farm.name) for farm in farms],
+        role=role,
+        has_photo=user.photo_path is not None,
+        farms=summaries,
     )
 
 

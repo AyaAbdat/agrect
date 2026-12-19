@@ -12,6 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
+from app.core import doneby
 from app.core.errors import AppError
 from app.modules.alerts.trigger import schedule_evaluation
 from app.modules.auth.models import AppUser
@@ -308,10 +309,15 @@ def add_count(
         count=body.count,
         notes=_clean(body.notes),
         created_by=user.id,
+        done_by_worker_id=doneby.resolve(db, block.farm_id, user, body.done_by_worker_id),
     )
     stmt = stmt.on_conflict_do_update(
         constraint="trap_count_one_per_day",
-        set_={"count": stmt.excluded.count, "notes": stmt.excluded.notes},
+        set_={
+            "count": stmt.excluded.count,
+            "notes": stmt.excluded.notes,
+            "done_by_worker_id": stmt.excluded.done_by_worker_id,
+        },
     )
     db.execute(stmt)
     schedule_evaluation(db, block.farm_id, "trap_count")

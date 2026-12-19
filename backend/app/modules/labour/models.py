@@ -34,6 +34,13 @@ class WorkerRole(enum.StrEnum):
     operator = "operator"
     owner = "owner"
     other = "other"
+    # Job labels from the 12 Dec 2026 design (invite and edit access). Labels only:
+    # what a person sees and does comes from their own switches, never from the job.
+    irrigation_technician = "irrigation_technician"
+    pivot_operator = "pivot_operator"
+    electrical_technician = "electrical_technician"
+    mechanic = "mechanic"
+    worker = "worker"
 
 
 class WorkerKind(enum.StrEnum):
@@ -52,7 +59,13 @@ def _pg_enum(enum_cls: type[enum.StrEnum], name: str) -> Enum:
 
 class Worker(Base):
     __tablename__ = "worker"
-    __table_args__ = (UniqueConstraint("farm_id", "name", name="uq_worker_farm_id_name"),)
+    __table_args__ = (
+        UniqueConstraint("farm_id", "name", name="uq_worker_farm_id_name"),
+        UniqueConstraint("farm_id", "user_id", name="uq_worker_farm_id_user_id"),
+        CheckConstraint(
+            "status IN ('no_app','invited','active','removed')", name="worker_status_known"
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     farm_id: Mapped[uuid.UUID] = mapped_column(
@@ -68,6 +81,42 @@ class Worker(Base):
     active: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=True, server_default=text("true")
     )
+    # Login and access (D-123). status: no_app (staff without a phone), invited, active, removed.
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("app_user.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    first_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    last_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(12), nullable=False, default="no_app", server_default=text("'no_app'")
+    )
+    parts: Mapped[list[str]] = mapped_column(
+        ARRAY(String(32)), nullable=False, default=list, server_default=text("'{}'")
+    )
+    all_blocks: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
+    block_ids: Mapped[list[uuid.UUID]] = mapped_column(
+        ARRAY(UUID(as_uuid=True)), nullable=False, default=list, server_default=text("'{}'")
+    )
+    can_add: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
+    actions: Mapped[list[str]] = mapped_column(
+        ARRAY(String(32)), nullable=False, default=list, server_default=text("'{}'")
+    )
+    money: Mapped[list[str]] = mapped_column(
+        ARRAY(String(32)), nullable=False, default=list, server_default=text("'{}'")
+    )
+    photo_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    photo_mime: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("app_user.id", ondelete="SET NULL"), nullable=True
+    )
     version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -78,6 +127,30 @@ class Worker(Base):
         DateTime(timezone=True),
         nullable=False,
         server_default=func.now(),
+    )
+
+
+class WorkerInvite(Base):
+    """One-time invite link (D-123): only the SHA-256 of the token is stored; valid 7 days."""
+
+    __tablename__ = "worker_invite"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    farm_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("farm.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    worker_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("worker.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("app_user.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
 

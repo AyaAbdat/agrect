@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.core.doneby import DoneByOut
 from app.modules.captures.models import CaptureCategory, CaptureKind, CaptureReviewStatus
 from app.modules.operations.schemas import ApiModel
 
@@ -39,6 +40,7 @@ class CaptureOut(ApiModel):
     reviewed_at: datetime | None
     reviewed_by: uuid.UUID | None
     version: int
+    done_by: DoneByOut | None = None
 
 
 class CaptureListOut(ApiModel):

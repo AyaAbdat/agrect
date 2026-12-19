@@ -11,6 +11,8 @@ from decimal import Decimal, InvalidOperation
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core import doneby
+from app.core.access import block_allowed, visible_blocks_clause
 from app.core.errors import AppError
 from app.modules.auth.models import AppUser
 from app.modules.catalog.models import Crop
@@ -258,6 +260,7 @@ def _entry_out(db: Session, block: Block, row: HarvestEntry) -> HarvestEntryOut:
         version=row.version,
         created_at=row.created_at,
         updated_at=row.updated_at,
+        done_by=doneby.out(db, row.done_by_worker_id, row.user_id),
     )
 
 
@@ -375,6 +378,7 @@ def create_entry(
         area_ha=area,
         inputs_hash=digest,
         user_id=user.id,
+        done_by_worker_id=doneby.resolve(db, block.farm_id, user, body.done_by_worker_id),
         version=1,
         updated_at=now,
     )
@@ -403,6 +407,8 @@ def update_entry(
     unit_weight = row.unit_weight_kg if body.unit_weight_kg is None else body.unit_weight_kg
     basis = row.basis if body.basis is None else body.basis
     basis_count = row.basis_count if body.basis_count is None else body.basis_count
+    if "done_by_worker_id" in body.model_fields_set:
+        row.done_by_worker_id = doneby.resolve(db, row.farm_id, None, body.done_by_worker_id)
     if "valve_id" in body.model_fields_set:
         valve_id = body.valve_id
     elif body.basis is not None and body.basis != HarvestBasis.valve:
@@ -463,7 +469,7 @@ def delete_entry(
 
 def preview_harvest(db: Session, user: AppUser, body: HarvestPreviewIn) -> HarvestPreviewOut:
     block = db.get(Block, body.block_id)
-    if block is None or block.farm.owner_user_id != user.id:
+    if block is None or not block_allowed(db, user, block):
         raise AppError("block.not_found", 404)
     kg, area, density, _digest, _valve = _compute(
         db,
@@ -493,7 +499,9 @@ def farm_summary(db: Session, farm: Farm, season: int) -> HarvestFarmSummaryOut:
     end = datetime(season, 12, 31, tzinfo=UTC).date()
     blocks = list(
         db.scalars(
-            select(Block).where(Block.farm_id == farm.id).order_by(Block.name, Block.id)
+            select(Block)
+            .where(Block.farm_id == farm.id, visible_blocks_clause(Block.id))
+            .order_by(Block.name, Block.id)
         ).all()
     )
     entries = list(

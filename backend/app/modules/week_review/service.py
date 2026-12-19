@@ -21,6 +21,7 @@ from pydantic import BaseModel
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.access import visible_blocks_clause
 from app.core.errors import AppError
 from app.modules.alerts.models import Alert
 from app.modules.catalog.models import StageDef
@@ -342,7 +343,11 @@ def _load(db: Session, farm: Farm, previous: _Week, current: _Week) -> _Data:
     blocks = list(
         db.scalars(
             select(Block)
-            .where(Block.farm_id == farm.id, Block.status == BlockStatus.complete)
+            .where(
+                Block.farm_id == farm.id,
+                Block.status == BlockStatus.complete,
+                visible_blocks_clause(Block.id),
+            )
             .order_by(Block.name, Block.id)
         ).all()
     )

@@ -2,7 +2,7 @@
 
 from app.jobs.models import JobRun
 from app.modules.alerts.models import Alert, AlertRule, AlertSettings
-from app.modules.auth.models import AppUser
+from app.modules.auth.models import AppUser, PasswordReset
 from app.modules.captures.models import Capture
 from app.modules.catalog.models import (
     Crop,
@@ -21,7 +21,7 @@ from app.modules.equipment.models import Machine, MachineUse, Maintenance
 from app.modules.farms.models import Farm
 from app.modules.harvest.models import HarvestEntry, HarvestQuality
 from app.modules.inputs.models import CostLine, Price, StockMove
-from app.modules.labour.models import Attendance, LabourLog, Worker
+from app.modules.labour.models import Attendance, LabourLog, Worker, WorkerInvite
 from app.modules.maps.models import MapPatch
 from app.modules.operations.models import (
     Operation,
@@ -68,6 +68,8 @@ from app.modules.weather.models import (
 )
 
 __all__ = [
+    "PasswordReset",
+    "WorkerInvite",
     "AssetMaintenance",
     "CropPlan",
     "CropPlanWeek",

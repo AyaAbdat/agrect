@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.core.access import farm_allowed, visible_blocks_clause
 from app.core.errors import AppError
 from app.modules.auth.models import AppUser
 from app.modules.farms.models import Farm
@@ -158,7 +159,7 @@ def _owned_pump(db: Session, user: AppUser, pump_id: uuid.UUID) -> Pump:
     if pump is None:
         raise AppError("pump.not_found", 404)
     farm = db.get(Farm, pump.farm_id)
-    if farm is None or farm.owner_user_id != user.id:
+    if farm is None or not farm_allowed(db, user, farm):
         raise AppError("pump.not_found", 404)
     return pump
 
@@ -168,7 +169,7 @@ def _owned_source(db: Session, user: AppUser, source_id: uuid.UUID) -> WaterSour
     if row is None:
         raise AppError("water_source.not_found", 404)
     farm = db.get(Farm, row.farm_id)
-    if farm is None or farm.owner_user_id != user.id:
+    if farm is None or not farm_allowed(db, user, farm):
         raise AppError("water_source.not_found", 404)
     return row
 
@@ -722,7 +723,11 @@ def read_capacity_check(db: Session, farm: Farm, mode: CapacityMode) -> Capacity
     blocks = list(
         db.scalars(
             select(Block)
-            .where(Block.farm_id == farm.id, Block.status == BlockStatus.complete)
+            .where(
+                Block.farm_id == farm.id,
+                Block.status == BlockStatus.complete,
+                visible_blocks_clause(Block.id),
+            )
             .order_by(Block.name, Block.id)
         ).all()
     )

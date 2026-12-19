@@ -7,6 +7,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, BeforeValidator, Field, field_serializer
 
+from app.core.doneby import DoneByOut
 from app.modules.harvest.models import HarvestBasis, HarvestUnit
 
 QualityField = Literal[
@@ -84,6 +85,7 @@ class HarvestEntryIn(BaseModel):
     valve_id: uuid.UUID | None = None
     basis_count: OptionalDecimal = None
     quality: HarvestQualityIn | None = None
+    done_by_worker_id: uuid.UUID | None = None
 
 
 class HarvestEntryPatch(BaseModel):
@@ -96,6 +98,7 @@ class HarvestEntryPatch(BaseModel):
     valve_id: uuid.UUID | None = None
     basis_count: OptionalDecimal = None
     quality: HarvestQualityIn | None = None
+    done_by_worker_id: uuid.UUID | None = None
     reason: str | None = None
 
 
@@ -126,6 +129,7 @@ class HarvestEntryOut(ApiModel):
     version: int
     created_at: datetime
     updated_at: datetime
+    done_by: DoneByOut | None = None
 
 
 class HarvestListOut(ApiModel):

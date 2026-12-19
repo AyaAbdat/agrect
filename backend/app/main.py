@@ -1,14 +1,20 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core.access import capture_request
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.health import router as health_router
+from app.core.money_middleware import MoneyRedactionMiddleware
 from app.jobs.router import farm_router as jobs_farm_router
 from app.jobs.scheduler import start_jobs_if_enabled, stop_scheduler
+from app.modules.access.router import admin_router as access_admin_router
+from app.modules.access.router import farm_router as access_farm_router
+from app.modules.access.router import me_router as access_me_router
+from app.modules.access.router import public_router as access_public_router
 from app.modules.alerts.router import farm_router as alerts_farm_router
 from app.modules.auth.router import router as auth_router
 from app.modules.captures.router import farm_router as captures_farm_router
@@ -84,7 +90,9 @@ def create_app() -> FastAPI:
         openapi_url="/v1/openapi.json",
         redoc_url=None,
         lifespan=lifespan,
+        dependencies=[Depends(capture_request)],
     )
+    app.add_middleware(MoneyRedactionMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -95,6 +103,10 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     app.include_router(health_router, prefix="/v1")
     app.include_router(auth_router, prefix="/v1")
+    app.include_router(access_me_router, prefix="/v1")
+    app.include_router(access_public_router, prefix="/v1")
+    app.include_router(access_admin_router, prefix="/v1")
+    app.include_router(access_farm_router, prefix="/v1")
     app.include_router(farms_router, prefix="/v1")
     app.include_router(catalog_router, prefix="/v1")
     app.include_router(phenology_router, prefix="/v1")

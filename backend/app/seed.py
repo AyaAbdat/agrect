@@ -8,6 +8,24 @@ from app.modules.farms.models import Farm, WeatherSource
 from app.modules.farms.service import location_point
 
 
+def _seed_admin(db) -> None:  # type: ignore[no-untyped-def]
+    """Create or update the shared admin account when ADMIN_EMAIL and ADMIN_PASSWORD are set."""
+    settings = get_settings()
+    if not settings.admin_email or not settings.admin_password:
+        return
+    email = settings.admin_email.lower()
+    admin = db.scalar(select(AppUser).where(AppUser.email == email))
+    if admin is None:
+        admin = AppUser(email=email, password_hash=hash_password(settings.admin_password))
+        db.add(admin)
+    elif not verify_password(settings.admin_password, admin.password_hash):
+        admin.password_hash = hash_password(settings.admin_password)
+    admin.is_admin = True
+    admin.name = admin.name or "Agrect admin"
+    db.commit()
+    print(f"admin ok: {email}")
+
+
 def main() -> None:
     settings = get_settings()
     email = settings.demo_user_email
@@ -58,6 +76,7 @@ def main() -> None:
             farm.weather_source = WeatherSource.service
             farm.location = location_point(lon, lat)
         db.commit()
+        _seed_admin(db)
         print(
             f"seed ok: user {email_key}, farm {settings.demo_farm_name} "
             f"({lat}, {lon}, {settings.demo_farm_tz})"

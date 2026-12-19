@@ -12,6 +12,8 @@ from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.core import doneby
+from app.core.access import block_allowed, visible_blocks_clause
 from app.core.errors import AppError
 from app.core.events import publish, subscribe
 from app.modules.auth.models import AppUser
@@ -932,6 +934,7 @@ def _event_out(row: IrrigationEvent) -> IrrigationEventOut:
         runoff_mm=row.runoff_mm,
         source=row.source,
         version=row.version,
+        done_by=doneby.out_row(row, row.entered_by),
     )
 
 
@@ -986,7 +989,7 @@ def preview_irrigation(
 ) -> IrrigationPreviewOut:
     """Return the same depths and volume as logging an irrigation, without writing."""
     block = db.get(Block, body.block_id)
-    if block is None or block.farm.owner_user_id != user.id:
+    if block is None or not block_allowed(db, user, block):
         raise AppError("block.not_found", 404)
     _valve_ids, depth, volume, soil_mm, runoff_mm = _run_amounts(
         db,
@@ -1029,6 +1032,7 @@ def create_irrigation_event(
         runoff_mm=runoff_mm,
         source=IrrigationSource.calculated,
         entered_by=user.id,
+        done_by_worker_id=doneby.resolve(db, block.farm_id, user, body.done_by_worker_id),
         version=1,
         updated_at=datetime.now(UTC),
     )
@@ -1071,6 +1075,8 @@ def update_irrigation_event(
     row.soil_mm = soil_mm
     row.runoff_mm = runoff_mm
     row.source = IrrigationSource.calculated
+    if "done_by_worker_id" in body.model_fields_set:
+        row.done_by_worker_id = doneby.resolve(db, row.farm_id, None, body.done_by_worker_id)
     row.version += 1
     row.updated_at = datetime.now(UTC)
     db.flush()
@@ -1362,7 +1368,9 @@ def read_irrigation_today(db: Session, block: Block) -> IrrigationTodayOut:
 
 def read_farm_irrigation_today(db: Session, farm: Farm) -> FarmIrrigationTodayOut:
     blocks = db.scalars(
-        select(Block).where(Block.farm_id == farm.id).order_by(Block.name, Block.id)
+        select(Block)
+        .where(Block.farm_id == farm.id, visible_blocks_clause(Block.id))
+        .order_by(Block.name, Block.id)
     ).all()
     items: list[BlockIrrigationTodayOut] = []
     for block in blocks:

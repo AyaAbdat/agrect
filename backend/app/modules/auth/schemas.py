@@ -19,6 +19,10 @@ class TokenOut(BaseModel):
 class FarmSummary(BaseModel):
     id: uuid.UUID
     name: str
+    # owner: the user's own farm; member: a farm they were invited to (D-123).
+    access: Literal["owner", "member"] = "owner"
+    suspended: bool = False
+    has_logo: bool = False
 
 
 class Language(enum.StrEnum):
@@ -53,7 +57,9 @@ class MeOut(BaseModel):
     name: str | None
     phone: str | None
     language: Language
-    role: Literal["owner"] = "owner"
+    # owner: has a farm of their own; staff: only invited farms; admin: the Agrect admin account.
+    role: Literal["owner", "staff", "admin"] = "owner"
+    has_photo: bool = False
     units: UnitsOut
     version: int
     farms: list[FarmSummary]

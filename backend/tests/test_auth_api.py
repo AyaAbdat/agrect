@@ -71,5 +71,14 @@ def test_me_lists_farm(
         "role": "owner",
         "units": {"light": "j_cm2", "humidity_deficit": "g_m3"},
         "version": 1,
-        "farms": [{"id": str(farm.id), "name": "North plot"}],
+        "has_photo": False,
+        "farms": [
+            {
+                "id": str(farm.id),
+                "name": "North plot",
+                "access": "owner",
+                "suspended": False,
+                "has_logo": False,
+            }
+        ],
     }

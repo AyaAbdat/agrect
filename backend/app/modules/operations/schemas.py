@@ -16,6 +16,7 @@ from pydantic import (
     model_serializer,
 )
 
+from app.core.doneby import DoneByOut
 from app.modules.captures.models import CaptureCategory, CaptureKind, CaptureReviewStatus
 from app.modules.operations.models import OperationType, ProductKind, ProductUnit, RateBasis
 
@@ -167,6 +168,7 @@ class OperationIn(BaseModel):
     safety: OperationSafetyIn | None = None
     labour: OperationLabourIn | None = None
     machines: list[OperationMachineIn] = Field(default_factory=list)
+    done_by_worker_id: uuid.UUID | None = None
 
 
 class OperationPatch(BaseModel):
@@ -182,6 +184,7 @@ class OperationPatch(BaseModel):
     safety: OperationSafetyIn | None = None
     labour: OperationLabourIn | None = None
     machines: list[OperationMachineIn] | None = None
+    done_by_worker_id: uuid.UUID | None = None
     reason: str | None = None
 
 
@@ -243,6 +246,7 @@ class OperationOut(ApiModel):
     version: int
     created_at: datetime
     updated_at: datetime
+    done_by: DoneByOut | None = None
 
 
 class OperationListOut(ApiModel):

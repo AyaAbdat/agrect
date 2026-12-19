@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.core.doneby import DoneByOut
 from app.modules.operations.schemas import ApiModel
 
 TaskStatus = Literal["todo", "doing", "done"]
@@ -16,6 +17,7 @@ class TaskIn(BaseModel):
     worker_id: uuid.UUID | None = None
     due_on: date | None = None
     status: TaskStatus = "todo"
+    done_by_worker_id: uuid.UUID | None = None
 
 
 class TaskPatch(BaseModel):
@@ -25,6 +27,7 @@ class TaskPatch(BaseModel):
     worker_id: uuid.UUID | None = None
     due_on: date | None = None
     status: TaskStatus | None = None
+    done_by_worker_id: uuid.UUID | None = None
 
 
 class TaskOut(ApiModel):
@@ -41,6 +44,7 @@ class TaskOut(ApiModel):
     done_at: datetime | None
     version: int
     created_at: datetime
+    done_by: DoneByOut | None = None
 
 
 class TaskListOut(ApiModel):

@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.access import farm_allowed, visible_blocks_clause
 from app.core.errors import AppError
 from app.core.events import publish, subscribe
 from app.modules.auth.models import AppUser
@@ -249,7 +250,11 @@ def read_farm_summary(db: Session, farm: Farm, crop_id: uuid.UUID) -> StageSumma
     blocks = list(
         db.scalars(
             select(Block)
-            .where(Block.farm_id == farm.id, Block.crop_id == crop_id)
+            .where(
+                Block.farm_id == farm.id,
+                Block.crop_id == crop_id,
+                visible_blocks_clause(Block.id),
+            )
             .order_by(Block.name, Block.id)
         ).all()
     )
@@ -291,7 +296,7 @@ def owned_season(db: Session, user: AppUser, season_id: uuid.UUID) -> BlockSeaso
     if season is None:
         raise AppError("phenology.season_not_found", 404)
     farm = db.get(Farm, season.farm_id)
-    if farm is None or farm.owner_user_id != user.id:
+    if farm is None or not farm_allowed(db, user, farm):
         raise AppError("phenology.season_not_found", 404)
     return season
 

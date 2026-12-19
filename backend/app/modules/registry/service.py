@@ -15,6 +15,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.core.access import visible_blocks_clause
 from app.core.errors import AppError
 from app.modules.auth.models import AppUser
 from app.modules.catalog.models import Crop, TrainingSystem, Variety
@@ -1594,7 +1595,7 @@ def _outlines_by_id(
 
 
 def list_blocks(db: Session, farm: Farm, *, include_archived: bool) -> list[BlockListItem]:
-    stmt = select(Block).where(Block.farm_id == farm.id)
+    stmt = select(Block).where(Block.farm_id == farm.id, visible_blocks_clause(Block.id))
     if not include_archived:
         stmt = stmt.where(Block.status != BlockStatus.archived)
     rows = list(db.scalars(stmt.order_by(Block.name)).all())

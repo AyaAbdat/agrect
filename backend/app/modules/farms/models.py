@@ -49,6 +49,10 @@ class Farm(Base):
         server_default=text("'service'"),
     )
     version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))
+    # Set by the admin account: nobody but the admin can open a suspended farm.
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    logo_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    logo_mime: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

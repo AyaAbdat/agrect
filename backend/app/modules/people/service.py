@@ -87,13 +87,19 @@ def list_people(db: Session, farm: Farm) -> PeopleOut:
     by_worker: dict[uuid.UUID, list[Qualification]] = {}
     for row in quals:
         by_worker.setdefault(row.worker_id, []).append(row)
+    from app.modules.access.service import invite_expiry_by_worker
+
+    expiry = invite_expiry_by_worker(db, farm.id)
     rows: list[PersonRowOut] = []
     for worker in workers:
         mine = by_worker.get(worker.id, [])
+        out = _worker_out(worker)
+        if worker.status == "invited":
+            out.invite_expires_at = expiry.get(worker.id)
         rows.append(
             PersonRowOut(
-                worker=_worker_out(worker),
-                login=False,
+                worker=out,
+                login=worker.status == "active",
                 qualifications=len(mine),
                 expiring_60d=sum(
                     1 for q in mine if calc.expiring_within(q.expires_on, today, EXPIRING_DAYS)
@@ -134,7 +140,7 @@ def get_person(db: Session, farm: Farm, worker_id: uuid.UUID) -> PersonOut:
     ).all()
     return PersonOut(
         worker=_worker_out(worker),
-        login=False,
+        login=worker.status == "active",
         qualifications=[_out(row, today) for row in quals],
         records=[
             PersonRecordOut(

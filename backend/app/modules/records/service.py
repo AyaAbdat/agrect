@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.access import visible_blocks_clause
 from app.core.errors import AppError
 from app.modules.equipment.models import Machine, MachineUse
 from app.modules.farms.models import Farm
@@ -70,7 +71,9 @@ def _range(farm: Farm, date_from: date | None, date_to: date | None) -> tuple[da
 
 
 def _blocks(db: Session, farm: Farm, block_ids: list[uuid.UUID] | None) -> dict[uuid.UUID, Block]:
-    rows = db.scalars(select(Block).where(Block.farm_id == farm.id)).all()
+    rows = db.scalars(
+        select(Block).where(Block.farm_id == farm.id, visible_blocks_clause(Block.id))
+    ).all()
     blocks = {row.id: row for row in rows}
     if block_ids:
         unknown = [bid for bid in block_ids if bid not in blocks]

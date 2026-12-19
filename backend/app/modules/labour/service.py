@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import any_, select
 from sqlalchemy.orm import Session
 
+from app.core.access import farm_allowed
 from app.core.errors import AppError
 from app.modules.auth.models import AppUser
 from app.modules.catalog.models import Crop
@@ -28,6 +29,7 @@ from app.modules.labour.schemas import (
     LabourNormListOut,
     LabourNormOut,
     NormCropOut,
+    WorkerAccessOut,
     WorkerIn,
     WorkerListOut,
     WorkerOut,
@@ -104,6 +106,19 @@ def _worker_out(row: Worker) -> WorkerOut:
         version=row.version,
         created_at=row.created_at,
         updated_at=row.updated_at,
+        status=row.status,
+        email=row.email,
+        first_name=row.first_name,
+        last_name=row.last_name,
+        has_photo=row.photo_path is not None,
+        access=WorkerAccessOut(
+            parts=list(row.parts or []),
+            all_blocks=row.all_blocks,
+            block_ids=list(row.block_ids or []),
+            can_add=row.can_add,
+            actions=list(row.actions or []),
+            money=list(row.money or []),
+        ),
     )
 
 
@@ -112,7 +127,7 @@ def _worker_or_404(db: Session, user: AppUser, worker_id: uuid.UUID) -> Worker:
     if row is None:
         raise AppError("worker.not_found", 404)
     farm = db.get(Farm, row.farm_id)
-    if farm is None or farm.owner_user_id != user.id:
+    if farm is None or not farm_allowed(db, user, farm):
         raise AppError("worker.not_found", 404)
     return row
 

@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.access import visible_blocks_clause
 from app.modules.compare.schemas import (
     CompareBlockOut,
     CompareFlagOut,
@@ -235,7 +236,11 @@ def compare(db: Session, farm: Farm, metric: CompareMetric, on: date | None) -> 
     blocks = list(
         db.scalars(
             select(Block)
-            .where(Block.farm_id == farm.id, Block.status == BlockStatus.complete)
+            .where(
+                Block.farm_id == farm.id,
+                Block.status == BlockStatus.complete,
+                visible_blocks_clause(Block.id),
+            )
             .order_by(Block.name, Block.id)
         ).all()
     )

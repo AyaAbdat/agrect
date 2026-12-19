@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, BeforeValidator, Field, field_serializer
 
+from app.core.doneby import DoneByOut
 from app.modules.catalog.schemas import LocalizedName
 from app.modules.soilwater.models import (
     Compaction,
@@ -173,12 +174,14 @@ class IrrigationEventIn(BaseModel):
     valve_ids: list[uuid.UUID] = Field(min_length=1)
     start_at: datetime
     duration_min: int = Field(gt=0)
+    done_by_worker_id: uuid.UUID | None = None
 
 
 class IrrigationEventPatch(BaseModel):
     valve_ids: list[uuid.UUID] | None = Field(default=None, min_length=1)
     start_at: datetime | None = None
     duration_min: int | None = Field(default=None, gt=0)
+    done_by_worker_id: uuid.UUID | None = None
 
 
 class IrrigationEventOut(ApiModel):
@@ -193,6 +196,7 @@ class IrrigationEventOut(ApiModel):
     runoff_mm: Decimal
     source: IrrigationSource
     version: int
+    done_by: DoneByOut | None = None
 
 
 class IrrigationTotalsOut(ApiModel):

@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.access import farm_allowed
 from app.core.errors import AppError
 from app.modules.alerts.trigger import schedule_evaluation
 from app.modules.auth.models import AppUser
@@ -124,7 +125,7 @@ def _machine_out(row: Machine) -> MachineOut:
 
 def _owned_farm(db: Session, user: AppUser, farm_id: uuid.UUID, code: str) -> Farm:
     farm = db.get(Farm, farm_id)
-    if farm is None or farm.owner_user_id != user.id:
+    if farm is None or not farm_allowed(db, user, farm):
         raise AppError(code, 404)
     return farm
 

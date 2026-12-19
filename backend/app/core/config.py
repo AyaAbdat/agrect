@@ -33,6 +33,16 @@ class Settings(BaseSettings):
     media_dir: Path = REPO_ROOT / "media"
     # Largest capture photo or voice note, in bytes (10 MiB).
     capture_max_bytes: int = 10 * 1024 * 1024
+    # Public address of the web app, used in invite and password-reset links (D-123).
+    app_url: str = "http://localhost:5173"
+    # Transactional email through Brevo's HTTP API. Empty key: emails are logged, not sent,
+    # and the owner copies the invite link instead.
+    brevo_api_key: str | None = None
+    mail_from_email: str = "no-reply@agrect.com"
+    mail_from_name: str = "Agrect"
+    # Shared admin account (Mohammed and Aya), created or updated by `python -m app.seed`.
+    admin_email: str | None = None
+    admin_password: str | None = None
 
     @field_validator("jwt_secret")
     @classmethod

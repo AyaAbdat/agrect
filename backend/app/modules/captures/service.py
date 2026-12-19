@@ -14,6 +14,7 @@ from typing import BinaryIO
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import doneby
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.modules.auth.models import AppUser
@@ -102,6 +103,7 @@ def capture_out(row: Capture) -> CaptureOut:
         reviewed_at=row.reviewed_at,
         reviewed_by=row.reviewed_by,
         version=row.version,
+        done_by=doneby.out_row(row, row.created_by),
     )
 
 
@@ -171,6 +173,7 @@ def create_capture(
         bytes=None if stored is None else stored.size_bytes,
         sha256=None if stored is None else stored.sha256,
         created_by=user.id,
+        done_by_worker_id=doneby.resolve(db, farm.id, user, None),
         version=1,
     )
     if is_text:
