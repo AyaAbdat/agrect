@@ -29,7 +29,7 @@ import type { BlockStages, StageRow } from "../stages/types"
 import type { HarvestFarmSummary } from "../harvest/types"
 import type { JournalList, ReentryInfo } from "../journal/types"
 import { itemTypeKey, journalTitleText } from "../journal/display"
-import { money } from "../inventories/money"
+import { money, shownMoney } from "../inventories/money"
 import type { BlockCosts } from "../inventories/types"
 import { densityText } from "../harvest/display"
 import {
@@ -672,7 +672,7 @@ function JournalCard({ blockId, lang }: { blockId: string; lang: string }) {
               <p className="text-mut">{journalTitleText(item, lang, t)}</p>
               {item.cost_dzd !== null ? (
                 <p className="text-mut" dir="ltr">
-                  {money(item.cost_dzd, lang)} {t("common.dzd")}
+                  {shownMoney(item, item.cost_dzd, lang, t)} {t("common.dzd")}
                 </p>
               ) : null}
             </li>

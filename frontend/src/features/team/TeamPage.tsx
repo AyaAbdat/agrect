@@ -6,12 +6,14 @@ import { AttendanceTab } from "./AttendanceTab"
 import { LabourNormsTab } from "./LabourNormsTab"
 import { MachinesTab } from "./MachinesTab"
 import { TasksTab } from "./TasksTab"
-import { WorkersTab } from "./WorkersTab"
+import { PeopleTab } from "./PeopleTab"
+import { useAuth } from "../../app/auth"
 
-type Tab = "tasks" | "workers" | "attendance" | "norms" | "machines"
+type Tab = "tasks" | "people" | "attendance" | "norms" | "machines"
 
 function initialTab(param: string | null): Tab {
-  if (param === "workers" || param === "attendance" || param === "norms" || param === "machines") {
+  if (param === "workers" || param === "people") return "people"
+  if (param === "attendance" || param === "norms" || param === "machines") {
     return param
   }
   return "tasks"
@@ -20,14 +22,17 @@ function initialTab(param: string | null): Tab {
 export function TeamPage() {
   const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [tab, setTab] = useState<Tab>(() => initialTab(searchParams.get("tab")))
+  const { access } = useAuth()
+  const team = access.parts.includes("team_tasks")
   const tabs: { id: Tab; label: string }[] = [
-    { id: "tasks", label: t("team.tabs.tasks") },
-    { id: "workers", label: t("team.tabs.workers") },
-    { id: "attendance", label: t("team.tabs.attendance") },
-    { id: "norms", label: t("team.tabs.norms") },
-    { id: "machines", label: t("team.tabs.machines") },
-  ]
+    { id: "tasks" as Tab, label: t("team.tabs.tasks"), show: team || access.actions.includes("add_missions") },
+    { id: "people" as Tab, label: t("team.tabs.people"), show: team },
+    { id: "attendance" as Tab, label: t("team.tabs.attendance"), show: team || access.actions.includes("set_attendance") },
+    { id: "norms" as Tab, label: t("team.tabs.norms"), show: team },
+    { id: "machines" as Tab, label: t("team.tabs.machines"), show: team || access.parts.includes("pivots_gensets") },
+  ].filter((item) => item.show)
+  const [chosen, setTab] = useState<Tab>(() => initialTab(searchParams.get("tab")))
+  const tab = tabs.some((item) => item.id === chosen) ? chosen : (tabs[0]?.id ?? "tasks")
   function selectTab(next: Tab) {
     setTab(next)
     if (next === "tasks") {
@@ -59,8 +64,8 @@ export function TeamPage() {
       </div>
       {tab === "tasks" ? (
         <TasksTab />
-      ) : tab === "workers" ? (
-        <WorkersTab />
+      ) : tab === "people" ? (
+        <PeopleTab />
       ) : tab === "attendance" ? (
         <AttendanceTab />
       ) : tab === "norms" ? (

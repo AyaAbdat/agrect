@@ -9,7 +9,9 @@ export type UserUnits = {
 export type FarmSummary = {
   id: string
   name: string
-  role?: string | null
+  access?: "owner" | "member"
+  suspended?: boolean
+  has_logo?: boolean
 }
 
 export type MeProfile = {
@@ -18,7 +20,8 @@ export type MeProfile = {
   name?: string | null
   phone?: string | null
   language?: string | null
-  role?: string | null
+  role?: "owner" | "staff" | "admin" | null
+  has_photo?: boolean
   units?: UserUnits | null
   version?: number
   farms: FarmSummary[]

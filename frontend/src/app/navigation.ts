@@ -1,41 +1,47 @@
+import type { Action, Part } from "../lib/access"
+
 export type Phase = "mvp" | "phase2"
 
 export type NavItem = {
   to: string
   labelKey: string
   phase: Phase
+  /** The access part that shows this item (null: every member). */
+  part?: Part | null
+  /** Actions that also show the item without the part. */
+  actions?: Action[]
 }
 
 export const farmNav: NavItem[] = [
-  { to: "/today", labelKey: "nav.today", phase: "mvp" },
-  { to: "/blocks", labelKey: "nav.blocks", phase: "mvp" },
-  { to: "/station", labelKey: "nav.station", phase: "mvp" },
-  { to: "/season-timeline", labelKey: "nav.seasonTimeline", phase: "mvp" },
-  { to: "/scores", labelKey: "nav.scores", phase: "mvp" },
-  { to: "/compare", labelKey: "nav.compare", phase: "mvp" },
-  { to: "/dashboards", labelKey: "nav.dashboards", phase: "mvp" },
-  { to: "/week-review", labelKey: "nav.weekReview", phase: "mvp" },
-  { to: "/harvest", labelKey: "nav.harvest", phase: "mvp" },
-  { to: "/records", labelKey: "nav.records", phase: "mvp" },
-  { to: "/compliance", labelKey: "nav.compliance", phase: "mvp" },
-  { to: "/costs", labelKey: "nav.costs", phase: "mvp" },
-  { to: "/alerts", labelKey: "nav.alerts", phase: "mvp" },
+  { to: "/today", labelKey: "nav.today", phase: "mvp", part: null },
+  { to: "/blocks", labelKey: "nav.blocks", phase: "mvp", part: "blocks_maps" },
+  { to: "/station", labelKey: "nav.station", phase: "mvp", part: "irrigation_fertigation" },
+  { to: "/season-timeline", labelKey: "nav.seasonTimeline", phase: "mvp", part: "growth_harvest" },
+  { to: "/scores", labelKey: "nav.scores", phase: "mvp", part: "growth_harvest" },
+  { to: "/compare", labelKey: "nav.compare", phase: "mvp", part: "growth_harvest" },
+  { to: "/dashboards", labelKey: "nav.dashboards", phase: "mvp", part: "growth_harvest" },
+  { to: "/week-review", labelKey: "nav.weekReview", phase: "mvp", part: "growth_harvest" },
+  { to: "/harvest", labelKey: "nav.harvest", phase: "mvp", part: "growth_harvest" },
+  { to: "/records", labelKey: "nav.records", phase: "mvp", part: "records_compliance" },
+  { to: "/compliance", labelKey: "nav.compliance", phase: "mvp", part: "records_compliance" },
+  { to: "/costs", labelKey: "nav.costs", phase: "mvp", part: null },
+  { to: "/alerts", labelKey: "nav.alerts", phase: "mvp", part: null },
 ]
 
-export const blockNav: { segment: string; labelKey: string; phase: Phase }[] = [
-  { segment: "overview", labelKey: "nav.overview", phase: "mvp" },
-  { segment: "weather", labelKey: "nav.weather", phase: "mvp" },
-  { segment: "soil-water", labelKey: "nav.soilWater", phase: "mvp" },
-  { segment: "stages", labelKey: "nav.stages", phase: "mvp" },
-  { segment: "pests", labelKey: "nav.pests", phase: "mvp" },
-  { segment: "maps", labelKey: "nav.maps", phase: "mvp" },
-  { segment: "journal", labelKey: "nav.journal", phase: "mvp" },
-  { segment: "setup", labelKey: "nav.setup", phase: "mvp" },
+export const blockNav: { segment: string; labelKey: string; phase: Phase; part: Part | null }[] = [
+  { segment: "overview", labelKey: "nav.overview", phase: "mvp", part: "blocks_maps" },
+  { segment: "weather", labelKey: "nav.weather", phase: "mvp", part: null },
+  { segment: "soil-water", labelKey: "nav.soilWater", phase: "mvp", part: "irrigation_fertigation" },
+  { segment: "stages", labelKey: "nav.stages", phase: "mvp", part: "growth_harvest" },
+  { segment: "pests", labelKey: "nav.pests", phase: "mvp", part: "pests_spraying" },
+  { segment: "maps", labelKey: "nav.maps", phase: "mvp", part: "blocks_maps" },
+  { segment: "journal", labelKey: "nav.journal", phase: "mvp", part: null },
+  { segment: "setup", labelKey: "nav.setup", phase: "mvp", part: "blocks_maps" },
 ]
 
 export const plansNav: NavItem[] = [
-  { to: "/plans", labelKey: "nav.plans", phase: "mvp" },
-  { to: "/team", labelKey: "nav.team", phase: "mvp" },
+  { to: "/plans", labelKey: "nav.plans", phase: "mvp", part: "growth_harvest" },
+  { to: "/team", labelKey: "nav.team", phase: "mvp", part: "team_tasks", actions: ["add_missions", "set_attendance"] },
 ]
 
 export const settingsNav = [
@@ -78,4 +84,14 @@ export function settingsTitleKey(section: string | undefined): string {
     }
   }
   return "settings.title"
+}
+
+export function navAllowed(
+  item: { part?: Part | null; actions?: Action[] },
+  parts: readonly Part[],
+  actions: readonly Action[],
+): boolean {
+  if (item.part === null || item.part === undefined) return true
+  if (parts.includes(item.part)) return true
+  return (item.actions ?? []).some((action) => actions.includes(action))
 }

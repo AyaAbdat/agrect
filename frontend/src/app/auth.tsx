@@ -6,6 +6,7 @@ import { Navigate, Outlet, useLocation, useNavigate } from "react-router"
 import { Button } from "@/components/ui/button"
 import { ApiError, apiGet, apiSend, setUnauthorizedHandler } from "../lib/api"
 import { clearToken, getToken, setToken } from "../lib/auth"
+import { FULL_ACCESS, type FarmAccess } from "../lib/access"
 
 import type { MeProfile } from "../features/settings/types"
 
@@ -18,6 +19,12 @@ type TokenResponse = {
 type AuthContextValue = {
   user: Me | null
   currentFarmId: string | null
+  /** The signed-in person's access on the current farm; full for the owner. */
+  access: FarmAccess
+  isAdmin: boolean
+  chooseFarm: (farmId: string | null) => void
+  /** Store a token from an invite or password reset and load the account. */
+  signInWithToken: (token: string) => Promise<void>
   login: (email: string, password: string) => Promise<void>
   logout: () => void
   sessionPending: boolean
@@ -26,11 +33,21 @@ type AuthContextValue = {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
+const FARM_KEY = "agrect.farm"
+
+function storedFarm(): string | null {
+  try {
+    return localStorage.getItem(FARM_KEY)
+  } catch {
+    return null
+  }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [hasToken, setHasToken] = useState(() => getToken() !== null)
+  const [farmChoice, setFarmChoice] = useState<string | null>(storedFarm)
 
   const meQuery = useQuery({
     queryKey: ["me"],
@@ -58,7 +75,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   )
 
+  const signInWithToken = useCallback(
+    async (token: string) => {
+      setToken(token)
+      setHasToken(true)
+      await queryClient.invalidateQueries({ queryKey: ["me"] })
+    },
+    [queryClient],
+  )
+
+  const chooseFarm = useCallback(
+    (farmId: string | null) => {
+      try {
+        if (farmId === null) localStorage.removeItem(FARM_KEY)
+        else localStorage.setItem(FARM_KEY, farmId)
+      } catch {
+        // storage can be unavailable (private mode): the choice lasts for this tab only
+      }
+      setFarmChoice(farmId)
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "me" })
+    },
+    [queryClient],
+  )
+
   const logout = useCallback(() => {
+    try {
+      localStorage.removeItem(FARM_KEY)
+    } catch {
+      // ignore
+    }
+    setFarmChoice(null)
     clearToken()
     setHasToken(false)
     queryClient.clear()
@@ -68,9 +114,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [navigate, queryClient])
 
   const user = meQuery.data ?? null
+  const isAdmin = user?.role === "admin"
+  // Admin: the farm opened from the clients list (any farm). Others: one of their farms.
+  const currentFarmId =
+    user === null
+      ? null
+      : isAdmin
+        ? farmChoice
+        : (user.farms.find((farm) => farm.id === farmChoice)?.id ?? user.farms[0]?.id ?? null)
+  const accessQuery = useQuery({
+    queryKey: ["access", currentFarmId],
+    queryFn: () => apiGet<FarmAccess>(`/v1/farms/${currentFarmId}/access`),
+    enabled: currentFarmId !== null,
+    staleTime: 60 * 1000,
+  })
   const value: AuthContextValue = {
     user,
-    currentFarmId: user?.farms[0]?.id ?? null,
+    currentFarmId,
+    access:
+      accessQuery.data ??
+      (user?.farms.find((farm) => farm.id === currentFarmId)?.access === "owner"
+        ? FULL_ACCESS
+        : { ...FULL_ACCESS, kind: isAdmin ? "admin" : "member", parts: isAdmin ? FULL_ACCESS.parts : [], can_add: false, actions: [], money: isAdmin ? FULL_ACCESS.money : [], read_only: isAdmin }),
+    isAdmin,
+    chooseFarm,
+    signInWithToken,
     login,
     logout,
     sessionPending: hasToken && meQuery.isPending,
@@ -103,7 +171,7 @@ function Spinner() {
 export function RequireAuth() {
   const { t } = useTranslation()
   const location = useLocation()
-  const { user, sessionPending, meError, refetchMe } = useAuth()
+  const { user, sessionPending, meError, refetchMe, isAdmin, currentFarmId } = useAuth()
 
   if (getToken() === null) {
     return <Navigate to="/login" replace state={{ from: location }} />
@@ -129,7 +197,17 @@ export function RequireAuth() {
       </div>
     )
   }
-  if (user === null || user.farms.length === 0) {
+  if (isAdmin && currentFarmId === null) {
+    return <Navigate to="/admin" replace />
+  }
+  if (!isAdmin && user !== null && user.farms.length > 0 && user.farms.every((farm) => farm.suspended)) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-bg px-6 text-center text-text">
+        <p>{t("auth.suspended")}</p>
+      </div>
+    )
+  }
+  if (user === null || (!isAdmin && user.farms.length === 0)) {
     return (
       <div className="flex h-screen items-center justify-center bg-bg px-6 text-center text-text">
         <p>{t("auth.noFarm")}</p>

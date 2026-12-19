@@ -12,6 +12,8 @@ from app.modules.access.files import image_path
 from app.modules.access.schemas import (
     AcceptIn,
     AccessIn,
+    ClientCreatedOut,
+    ClientIn,
     ClientListOut,
     InviteIn,
     InviteOut,
@@ -170,6 +172,11 @@ admin_router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(
 @admin_router.get("/clients", response_model=ClientListOut)
 def read_clients(db: Db) -> ClientListOut:
     return service.list_clients(db)
+
+
+@admin_router.post("/clients", response_model=ClientCreatedOut, status_code=201)
+def post_client(body: ClientIn, db: Db) -> ClientCreatedOut:
+    return service.create_client(db, body)
 
 
 @admin_router.post("/farms/{farm_id}/suspend", status_code=204)

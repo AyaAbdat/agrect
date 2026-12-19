@@ -9,7 +9,7 @@ import { formatMediumDate } from "../weather/format"
 import { LoadError, PageSkeleton, cardClass, outlineBtn, primaryBtn } from "../weather/ui"
 import { PriceDrawer } from "./PriceDrawer"
 import { ReasonDialog } from "./ReasonDialog"
-import { unitPrice } from "./money"
+import { shownMoney } from "./money"
 import type { Price, PriceList, PriceResource } from "./types"
 
 const RESOURCES: PriceResource[] = [
@@ -150,7 +150,7 @@ export function PricesTab() {
                     <div>
                       <p className="font-semibold">{productName(id)}</p>
                       <p className="text-[12px] text-mut" dir="ltr">
-                        {unitPrice(current.dzd_per_unit, lang)} {t("common.dzd")}/
+                        {shownMoney(current, current.dzd_per_unit, lang, t, 2)} {t("common.dzd")}/
                         {t(`journal.units.${current.unit}` as const, { defaultValue: current.unit })}{" "}
                         · {t("inventories.prices.from")} {formatMediumDate(current.valid_from, lang)}
                       </p>
@@ -190,7 +190,7 @@ export function PricesTab() {
                               dir="ltr"
                             >
                               <span>
-                                {unitPrice(price.dzd_per_unit, lang)} {t("common.dzd")} ·{" "}
+                                {shownMoney(price, price.dzd_per_unit, lang, t, 2)} {t("common.dzd")} ·{" "}
                                 {formatMediumDate(price.valid_from, lang)}
                               </span>
                               <button
@@ -236,7 +236,7 @@ export function PricesTab() {
                   <p className="text-[12px] text-mut" dir="ltr">
                     {current === null
                       ? "—"
-                      : `${unitPrice(current.dzd_per_unit, lang)} ${t("common.dzd")}/${current.unit}`}
+                      : `${shownMoney(current, current.dzd_per_unit, lang, t, 2)} ${t("common.dzd")}/${current.unit}`}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">

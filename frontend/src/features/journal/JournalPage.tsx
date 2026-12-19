@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useAuth } from "../../app/auth"
+import { canAdd } from "../../lib/access"
 import { apiGet, apiSend } from "../../lib/api"
 import { activeLang, type BlockDetail, type BlockListItem } from "../blocks/types"
 import { CaptureMedia } from "../captures/CaptureMedia"
@@ -20,7 +21,7 @@ import {
   type CaptureItem,
   type CaptureListOut,
 } from "../captures/types"
-import { money } from "../inventories/money"
+import { shownMoney } from "../inventories/money"
 import { RegisterHarvestDrawer } from "../harvest/RegisterHarvestDrawer"
 import type { HarvestEntry, HarvestList } from "../harvest/types"
 import { ConfirmDialog } from "../station/dialog"
@@ -103,7 +104,8 @@ function journalPath(blockId: string, from: string | null, to: string | null, ty
 export function JournalPage() {
   const { t, i18n } = useTranslation()
   const { blockId } = useParams()
-  const { currentFarmId } = useAuth()
+  const { currentFarmId, access } = useAuth()
+  const mayAdd = canAdd(access, "pests_spraying", "add_logs")
   const queryClient = useQueryClient()
   const lang = activeLang(i18n.resolvedLanguage ?? i18n.language)
   const farmId = currentFarmId
@@ -459,7 +461,7 @@ export function JournalPage() {
                 )}
                 {item.cost_dzd !== null ? (
                   <p className="text-[12px] text-mut" dir="ltr">
-                    {money(item.cost_dzd, lang)} {t("common.dzd")}
+                    {shownMoney(item, item.cost_dzd, lang, t)} {t("common.dzd")}
                   </p>
                 ) : null}
                 {item.warnings.map((warning, index) => (
@@ -590,9 +592,11 @@ export function JournalPage() {
             <button type="button" className={outlineBtn} onClick={() => setExportOpen(true)}>
               {t("journal.exportPdf")}
             </button>
-            <button type="button" className={primaryBtn} onClick={openCreate}>
-              {t("journal.newEntry")}
-            </button>
+            {mayAdd ? (
+              <button type="button" className={primaryBtn} onClick={openCreate}>
+                {t("journal.newEntry")}
+              </button>
+            ) : null}
           </>
         }
       />
@@ -693,9 +697,11 @@ export function JournalPage() {
           <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
             <p className="text-[16px] font-bold">{t("journal.emptyTitle")}</p>
             <p className="max-w-[480px] text-[13px] text-mut">{t("journal.emptyText")}</p>
-            <button type="button" className={primaryBtn} onClick={openCreate}>
-              {t("journal.newEntry")}
-            </button>
+            {mayAdd ? (
+              <button type="button" className={primaryBtn} onClick={openCreate}>
+                {t("journal.newEntry")}
+              </button>
+            ) : null}
           </div>
         ) : tab === "crop" ? (
           <RowList rows={items} />

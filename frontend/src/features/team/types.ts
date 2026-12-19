@@ -8,16 +8,23 @@ export type WorkerRole =
   | "operator"
   | "owner"
   | "other"
+  | "irrigation_technician"
+  | "pivot_operator"
+  | "electrical_technician"
+  | "mechanic"
+  | "worker"
 
 export type WorkerKind = "permanent" | "seasonal"
 
 export const WORKER_ROLES: WorkerRole[] = [
   "farm_manager",
   "agronomist",
-  "irrigation_lead",
+  "irrigation_technician",
+  "pivot_operator",
+  "electrical_technician",
+  "mechanic",
   "scout",
-  "operator",
-  "owner",
+  "worker",
   "other",
 ]
 
@@ -34,6 +41,34 @@ export type Worker = {
   version: number
   created_at: string
   updated_at: string
+  status?: "no_app" | "invited" | "active" | "removed"
+  email?: string | null
+  first_name?: string | null
+  last_name?: string | null
+  has_photo?: boolean
+  invite_expires_at?: string | null
+  access?: {
+    parts: string[]
+    all_blocks: boolean
+    block_ids: string[]
+    can_add: boolean
+    actions: string[]
+    money: string[]
+  }
+}
+
+export type DoneBy = {
+  worker_id: string | null
+  name: string | null
+  entered_by_name: string | null
+  differs: boolean
+}
+
+export type InviteResult = {
+  person: Worker
+  email_sent: boolean
+  invite_url: string
+  expires_at: string
 }
 
 export type WorkerList = {

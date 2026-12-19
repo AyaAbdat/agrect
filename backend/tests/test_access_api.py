@@ -445,3 +445,44 @@ def test_done_by_defaults_and_staff_without_app(
     ).json()["done_by"]
     assert own["name"] == "Ali Benali"
     assert own["differs"] is False
+
+
+def test_admin_creates_client_with_set_password_link(
+    client: TestClient, db: Session, make_user, auth_header: OWN
+) -> None:
+    admin_user = make_user("admin@agrect.app", "admin-password")
+    admin_user.is_admin = True
+    db.commit()
+    admin = auth_header(admin_user)
+    bad = client.post(
+        "/v1/admin/clients",
+        headers=admin,
+        json={"farm_name": "", "owner_name": "Karim", "owner_email": "nope", "owner_phone": "0550"},
+    )
+    assert bad.status_code == 422
+    assert set(bad.json()["fields"]) == {"farm_name", "owner_email", "owner_phone"}
+    made = client.post(
+        "/v1/admin/clients",
+        headers=admin,
+        json={
+            "farm_name": "Sunfield Pivots",
+            "owner_name": "Karim Haddad",
+            "owner_email": "karim@sunfield.example",
+            "owner_phone": "+213550000000",
+            "workspaces": "both",
+        },
+    )
+    assert made.status_code == 201, made.text
+    body = made.json()
+    assert body["client"]["status"] == "setup_not_finished"
+    assert body["client"]["workspaces"] == "both"
+    assert "Sunfield Pivots" in mailer.OUTBOX[-1].subject
+    token = _token(body["set_password_url"])
+    chosen = client.post(f"/v1/auth/password-reset/{token}", json={"password": "karim-pass-1"})
+    assert chosen.status_code == 200
+    login = client.post(
+        "/v1/auth/login", json={"email": "karim@sunfield.example", "password": "karim-pass-1"}
+    )
+    assert login.status_code == 200
+    clients = client.get("/v1/admin/clients", headers=admin).json()["clients"]
+    assert clients[0]["last_sign_in_at"] is not None

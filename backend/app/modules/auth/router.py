@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Header, Response
@@ -26,6 +27,8 @@ def login(body: LoginIn, db: Db) -> TokenOut:
     password_hash = _UNKNOWN_EMAIL_HASH if user is None else user.password_hash
     if not verify_password(body.password, password_hash) or user is None:
         raise AppError("auth.invalid_credentials", 401)
+    user.last_login_at = datetime.now(UTC)
+    db.commit()
     settings = get_settings()
     return TokenOut(
         access_token=create_access_token(user.id),

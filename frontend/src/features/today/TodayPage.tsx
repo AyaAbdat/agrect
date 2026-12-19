@@ -701,7 +701,7 @@ function DueCard() {
 
 export function TodayPage() {
   const { i18n } = useTranslation()
-  const { currentFarmId, user } = useAuth()
+  const { currentFarmId, user, access } = useAuth()
   const lang = activeLang(i18n.resolvedLanguage ?? i18n.language)
   const [thresholdsOpen, setThresholdsOpen] = useState(false)
   const farmId = currentFarmId
@@ -729,11 +729,13 @@ export function TodayPage() {
         failed={farmQuery.isError}
         onRetry={() => void farmQuery.refetch()}
       />
-      <GettingStartedCard
-        farmId={farmId}
-        lang={lang}
-        onOpenThresholds={() => setThresholdsOpen(true)}
-      />
+      {access.kind === "owner" ? (
+        <GettingStartedCard
+          farmId={farmId}
+          lang={lang}
+          onOpenThresholds={() => setThresholdsOpen(true)}
+        />
+      ) : null}
       <div className="flex min-w-0 items-start gap-4">
         <WeatherCard
           farmId={farmId}

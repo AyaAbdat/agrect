@@ -2,7 +2,8 @@
   "app": {
     "name": "AGRECT",
     "mark": "A",
-    "workspace": "الحقل المكشوف والبساتين"
+    "workspace": "الحقل المكشوف والبساتين",
+    "poweredBy": "بدعم من Agrect"
   },
   "nav": {
     "farm": "المزرعة",
@@ -53,7 +54,8 @@
     "en": "English",
     "showChecklist": "إظهار قائمة البدء",
     "install": "تثبيت التطبيق",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "switchFarm": "فتح {{name}}"
   },
   "langShort": {
     "fr": "FR",
@@ -76,7 +78,8 @@
     "serverUnreachable": "تعذر الوصول إلى الخادم. تحقق من اتصالك."
   },
   "auth": {
-    "noFarm": "لا توجد مزرعة مرتبطة بهذا الحساب."
+    "noFarm": "لا توجد مزرعة مرتبطة بهذا الحساب.",
+    "suspended": "هذا الحساب موقوف. اتصل بـ Agrect."
   },
   "placeholder": {
     "mvpTitle": "قريباً",
@@ -111,7 +114,12 @@
     "greenhouse": "البيت المحمي",
     "greenhouseText": "البيوت، والمناخ، والري، والنباتات، والخطط، والفريق.",
     "phase2": "المرحلة 2",
-    "footnote": "لا تُعرض إلا مساحات العمل التي تستخدمها مزرعتك. المزرعة التي لها مساحة عمل واحدة لا ترى هذا الاختيار."
+    "footnote": "لا تُعرض إلا مساحات العمل التي تستخدمها مزرعتك. المزرعة التي لها مساحة عمل واحدة لا ترى هذا الاختيار.",
+    "roles": {
+      "owner": "المالك",
+      "staff": "موظف",
+      "admin": "مسؤول Agrect"
+    }
   },
   "blocks": {
     "sub": "كل قطعة في المزرعة",
@@ -1524,7 +1532,8 @@
       "attendance": "الحضور",
       "norms": "معايير اليد العاملة",
       "machines": "الآلات",
-      "tasks": "المهام"
+      "tasks": "المهام",
+      "people": "الأشخاص"
     },
     "roles": {
       "farm_manager": "مسير المزرعة",
@@ -1533,7 +1542,12 @@
       "scout": "مراقب حقلي",
       "operator": "عامل",
       "owner": "المالك",
-      "other": "أخرى"
+      "other": "أخرى",
+      "irrigation_technician": "تقني الري",
+      "pivot_operator": "مشغل المحور",
+      "electrical_technician": "تقني كهرباء",
+      "mechanic": "ميكانيكي",
+      "worker": "عامل"
     },
     "kinds": {
       "permanent": "دائم",
@@ -3228,5 +3242,253 @@
     "retry": "إعادة المحاولة",
     "discard": "تجاهل",
     "refused": "رفضه الخادم"
+  },
+  "access": {
+    "job": "الوظيفة",
+    "jobHint": "الوظيفة تملأ مسبقا ما يرونه. يمكنك تغيير أي شيء.",
+    "blocks": "القطع المرئية",
+    "allBlocks": "كل القطع",
+    "chooseBlocks": "اختيار القطع",
+    "noBlocks": "لا توجد قطع بعد.",
+    "mode": "فيما يرونه، يمكنهم",
+    "viewOnly": "الاطلاع فقط",
+    "viewAdd": "الاطلاع والإضافة",
+    "whatTheySee": "ما يرونه",
+    "actionsTitle": "الإجراءات المسموحة",
+    "money": "المال",
+    "hiddenByDefault": "مخفي افتراضيا",
+    "allOfFarm": "كل المزرعة",
+    "nothing": "لا شيء بعد",
+    "noLogin": "بدون تطبيق",
+    "parts": {
+      "blocks_maps": {
+        "title": "القطع والخرائط",
+        "hint": "قائمة القطع، الخرائط، حدود المزرعة"
+      },
+      "irrigation_fertigation": {
+        "title": "الري والتسميد بالري",
+        "hint": "سجل الري، خزان التسميد"
+      },
+      "pivots_gensets": {
+        "title": "المحاور والمولدات",
+        "hint": "السرعة، الاتجاه، عداد الساعات، المولد"
+      },
+      "pests_spraying": {
+        "title": "الآفات والرش",
+        "hint": "المراقبة، المصائد، سجلات الرش"
+      },
+      "growth_harvest": {
+        "title": "النمو والحصاد",
+        "hint": "مراحل النمو، المردود، الحصاد"
+      },
+      "records_compliance": {
+        "title": "السجلات والمطابقة",
+        "hint": "التحاليل، التراخيص، التدقيقات"
+      },
+      "team_tasks": {
+        "title": "الفريق والمهام",
+        "hint": "الأشخاص الآخرون ومهامهم"
+      },
+      "farm_settings": {
+        "title": "إعدادات المزرعة",
+        "hint": "المساحة، الحدود، الاشتراك"
+      }
+    },
+    "actions": {
+      "add_missions": {
+        "title": "إضافة مهام",
+        "hint": "إنشاء مهام للفريق"
+      },
+      "add_logs": {
+        "title": "إضافة سجلات",
+        "hint": "الري، الرش، المصائد، المعدات"
+      },
+      "set_attendance": {
+        "title": "تسجيل الحضور",
+        "hint": "ملء ورقة اليوم"
+      },
+      "self_clock_in": {
+        "title": "تسجيل حضوره بنفسه",
+        "hint": "تسجيل وصوله بنفسه"
+      }
+    },
+    "moneyKinds": {
+      "inputs": {
+        "title": "أسعار وتكاليف المدخلات",
+        "hint": "الأسمدة، البذور، المواد"
+      },
+      "fuel_genset": {
+        "title": "الوقود والمولدات",
+        "hint": "سعر المازوت، تكلفة الدورة"
+      },
+      "wages": {
+        "title": "الأجور واليد العاملة",
+        "hint": "الأجر، الساعات، المقاولون"
+      },
+      "sales": {
+        "title": "المبيعات وقيمة المحصول",
+        "hint": "أسعار البيع، المداخيل، القيمة للهكتار"
+      }
+    },
+    "inviteTitle": "دعوة موظف",
+    "inviteSub": "يصلهم بريد برابط للانضمام إلى {{farm}}.",
+    "firstName": "الاسم",
+    "lastName": "اللقب",
+    "email": "البريد الإلكتروني",
+    "sendInvite": "إرسال الدعوة",
+    "editTitle": "تعديل الصلاحيات",
+    "saveChanges": "حفظ التغييرات",
+    "remove": "إزالة من المزرعة",
+    "removeConfirm": "لن يتمكن {{name}} من فتح هذه المزرعة. تبقى سجلاته.",
+    "addWithoutApp": "إضافة بدون تطبيق",
+    "inviteStaff": "+ دعوة موظف",
+    "inviteSent": "أُرسلت الدعوة إلى {{email}}.",
+    "inviteNotEmailed": "إرسال البريد غير مفعّل بعد. أرسل هذا الرابط إلى {{name}} (واتساب، رسالة):",
+    "copyLink": "نسخ الرابط",
+    "copied": "تم النسخ",
+    "resend": "إعادة الإرسال",
+    "editAccess": "تعديل الصلاحيات",
+    "emptyTitle": "لا أحد بعد",
+    "emptyText": "ادعُ فريقك أو أضف الأشخاص الذين لا يملكون هاتفا.",
+    "colPerson": "الشخص",
+    "colJob": "الوظيفة",
+    "colCanSee": "يرى",
+    "colStatus": "الحالة",
+    "footnote": "يرى كل شخص ما تفعّله فقط. يبقى المال مخفيا إلا بإذن.",
+    "removedPeople": "أشخاص تمت إزالتهم ({{total}})",
+    "status": {
+      "active": "نشط",
+      "invited": "أُرسلت الدعوة · تنتهي خلال {{days}} يوم",
+      "removed": "أزيل",
+      "noApp": "بدون تطبيق"
+    },
+    "errors": {
+      "jobRequired": "اختر وظيفة.",
+      "blocksRequired": "اختر قطعة واحدة على الأقل.",
+      "firstRequired": "الاسم مطلوب.",
+      "lastRequired": "اللقب مطلوب.",
+      "emailInvalid": "أدخل بريدا صحيحا.",
+      "invite_email_invalid": "أدخل بريدا صحيحا.",
+      "invite_already_member": "هذا الشخص مدعو أو نشط في المزرعة.",
+      "invite_email_is_owner": "هذا بريد المالك.",
+      "invite_first_name_required": "الاسم مطلوب.",
+      "access_blocks_required": "اختر قطعة واحدة على الأقل.",
+      "access_block_unknown": "قطعة مختارة لم تعد موجودة.",
+      "access_part_unknown": "قسم غير معروف.",
+      "access_action_unknown": "إجراء غير معروف.",
+      "access_money_unknown": "نوع مبلغ غير معروف.",
+      "fix": "صحّح الحقول باللون الأحمر.",
+      "conflict": "عدّل شخص آخر هذا الملف. أعد التحميل.",
+      "denied": "ليست لديك هذه الصلاحية.",
+      "save": "تعذّر الحفظ. أعد المحاولة."
+    },
+    "hidden": "مخفي",
+    "hiddenHint": "المبلغ مخفي: اطلب الإذن من المالك.",
+    "doneBy": "قام به",
+    "doneByMe": "أنا",
+    "enteredBy": "{{name}} · أدخله {{by}}"
+  },
+  "invite": {
+    "title": "الانضمام إلى {{farm}}",
+    "sub": "أنت مدعو بصفة {{job}}.",
+    "addPhoto": "إضافة صورة",
+    "changePhoto": "تغيير الصورة",
+    "removePhoto": "إزالة",
+    "photoOptional": "اختياري",
+    "newPassword": "اختر كلمة مرور",
+    "existingPassword": "كلمة مرور حسابك على Agrect",
+    "passwordHint": "8 أحرف على الأقل.",
+    "passwordShort": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+    "firstRequired": "الاسم مطلوب.",
+    "wrongPassword": "كلمة المرور غير صحيحة.",
+    "failed": "تعذّر الانضمام. أعد المحاولة.",
+    "join": "الانضمام إلى المزرعة",
+    "joining": "جارٍ الانضمام…",
+    "unavailableTitle": "الرابط غير متاح",
+    "expired": "انتهت صلاحية الرابط. اطلب دعوة جديدة.",
+    "used": "قُبلت هذه الدعوة مسبقا. سجّل الدخول.",
+    "notFound": "رابط غير معروف أو استُبدل بدعوة جديدة."
+  },
+  "reset": {
+    "title": "كلمة مرور جديدة",
+    "submit": "حفظ والدخول",
+    "expired": "انتهت صلاحية هذا الرابط.",
+    "notFound": "رابط غير معروف."
+  },
+  "admin": {
+    "badge": "مسؤول",
+    "clients": "العملاء",
+    "console": "لوحة الإدارة",
+    "sub": "{{total}} مزرعة · حساب إدارة مشترك",
+    "newClientButton": "+ عميل جديد",
+    "newClient": "عميل جديد",
+    "newClientSub": "ينشئ المزرعة ويرسل للمالك رابطا لاختيار كلمة المرور.",
+    "farmName": "اسم المزرعة",
+    "ownerName": "اسم المالك",
+    "ownerPhone": "هاتف المالك",
+    "ownerEmail": "بريد المالك",
+    "workspaces": "المساحات",
+    "ws": {
+      "farm": "مزرعة",
+      "greenhouse": "بيت بلاستيكي",
+      "both": "مزرعة + بيت بلاستيكي"
+    },
+    "createAndInvite": "إنشاء وإرسال",
+    "created": "تاريخ الإنشاء",
+    "resetSent": "أُرسل الرابط إلى {{email}}.",
+    "logoSaved": "حُفظ الشعار.",
+    "dismiss": "إغلاق",
+    "stats": {
+      "clients": "المزارع",
+      "attention": "تحتاج متابعة",
+      "suspended": "موقوفة"
+    },
+    "search": "ابحث عن مزرعة أو بريد",
+    "filter": {
+      "all": "الكل",
+      "active": "نشطة",
+      "attention": "تحتاج متابعة",
+      "suspended": "موقوفة"
+    },
+    "none": "لا يوجد عملاء.",
+    "colFarm": "المزرعة",
+    "colWorkspace": "المساحة",
+    "colLastActive": "آخر نشاط",
+    "colStatus": "الحالة",
+    "status": {
+      "active": "نشطة",
+      "setup_not_finished": "الإعداد غير مكتمل",
+      "no_sign_in": "لا دخول منذ 14 يوما",
+      "suspended": "موقوفة"
+    },
+    "never": "أبدا",
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "daysAgo": "منذ {{days}} يوما",
+    "detailLine": "{{ws}} · {{blocks}} قطع · {{users}} أشخاص",
+    "owner": "المالك",
+    "lastSignIn": "آخر دخول",
+    "users": "المستخدمون",
+    "openReadOnly": "فتح للقراءة فقط",
+    "sendReset": "إرسال رابط كلمة المرور",
+    "uploadLogo": "إضافة الشعار",
+    "replaceLogo": "استبدال الشعار",
+    "suspend": "إيقاف الحساب",
+    "reactivate": "إعادة التفعيل",
+    "readOnlyNote": "القراءة فقط تعرض المزرعة كما يراها المالك دون تعديل.",
+    "suspendTitle": "إيقاف {{farm}}؟",
+    "suspendSub": "لن يتمكن مستخدموها ({{users}}) من الدخول حتى إعادة التفعيل.",
+    "backToClients": "العودة إلى العملاء",
+    "readOnlyBanner": "قراءة فقط (مسؤول): لا يمكن تعديل أي شيء هنا.",
+    "notAdmin": "مخصص لحساب الإدارة.",
+    "errors": {
+      "save": "تعذّر الإجراء. أعد المحاولة.",
+      "logo": "رُفض الشعار: JPEG أو PNG أو WEBP، 5 ميغابايت كحد أقصى.",
+      "client_farm_name_required": "اسم المزرعة مطلوب.",
+      "client_owner_name_required": "اسم المالك مطلوب.",
+      "client_email_invalid": "أدخل بريدا صحيحا.",
+      "client_phone_invalid": "صيغة دولية، مثلا +213550000000.",
+      "client_email_is_admin": "هذا بريد حساب الإدارة."
+    }
   }
 }

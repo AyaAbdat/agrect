@@ -85,6 +85,7 @@ export type IrrigationEvent = {
   runoff_mm: string
   source: "calculated" | "measured"
   version: number
+  done_by?: import("../team/types").DoneBy | null
 }
 
 export type IrrigationTotals = {

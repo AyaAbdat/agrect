@@ -36,7 +36,7 @@ export function WorkerDrawer({
 }) {
   const { t } = useTranslation()
   const [name, setName] = useState("")
-  const [role, setRole] = useState<WorkerRole>("operator")
+  const [role, setRole] = useState<WorkerRole>("worker")
   const [kind, setKind] = useState<WorkerKind>("permanent")
   const [phone, setPhone] = useState("")
   const [active, setActive] = useState(true)
@@ -48,7 +48,7 @@ export function WorkerDrawer({
     if (!open) return
     if (worker === null) {
       setName("")
-      setRole("operator")
+      setRole("worker")
       setKind("permanent")
       setPhone("")
       setActive(true)
@@ -144,7 +144,7 @@ export function WorkerDrawer({
             value={role}
             onChange={(change) => setRole(change.target.value as WorkerRole)}
           >
-            {WORKER_ROLES.map((item) => (
+            {(WORKER_ROLES.includes(role) ? WORKER_ROLES : [role, ...WORKER_ROLES]).map((item) => (
               <option key={item} value={item}>
                 {t(`team.roles.${item}`)}
               </option>

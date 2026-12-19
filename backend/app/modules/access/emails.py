@@ -198,3 +198,45 @@ def reset_email(*, language: str, url: str) -> tuple[str, str, str]:
         + f'<p style="color:#6B7280">{escape(t["expires"])}</p>',
     )
     return t["subject"], text, html
+
+
+_WELCOME = {
+    "fr": {
+        "subject": "Votre ferme {farm} est prête sur Agrect",
+        "hi": "Bonjour {name},",
+        "body": (
+            "Votre espace Agrect pour {farm} est prêt. Choisissez votre mot de passe pour entrer."
+        ),
+        "button": "Choisir mon mot de passe",
+        "expires": "Ce lien est valable 7 jours.",
+    },
+    "ar": {
+        "subject": "مزرعتك {farm} جاهزة على Agrect",
+        "hi": "مرحبا {name}،",
+        "body": "مساحتك على Agrect لمزرعة {farm} جاهزة. اختر كلمة مرورك للدخول.",
+        "button": "اختيار كلمة المرور",
+        "expires": "هذا الرابط صالح لمدة 7 أيام.",
+    },
+    "en": {
+        "subject": "Your farm {farm} is ready on Agrect",
+        "hi": "Hi {name},",
+        "body": "Your Agrect space for {farm} is ready. Choose your password to sign in.",
+        "button": "Choose my password",
+        "expires": "This link works for 7 days.",
+    },
+}
+
+
+def welcome_email(*, language: str, farm: str, name: str, url: str) -> tuple[str, str, str]:
+    lang = _lang(language)
+    t = _WELCOME[lang]
+    hi = t["hi"].format(name=name)
+    body = t["body"].format(farm=farm)
+    text = f"{hi}\n\n{body}\n\n{t['button']}: {url}\n{t['expires']}"
+    html = _wrap(
+        lang,
+        f"<p>{escape(hi)}</p><p>{escape(body)}</p>"
+        + _button(url, t["button"])
+        + f'<p style="color:#6B7280">{escape(t["expires"])}</p>',
+    )
+    return t["subject"].format(farm=farm), text, html

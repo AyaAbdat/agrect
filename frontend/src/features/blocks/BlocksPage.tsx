@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { canAdd } from "../../lib/access"
 import { Plus } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -30,6 +31,17 @@ function SideCards() {
   )
 }
 
+function AddBlockLink() {
+  const { t } = useTranslation()
+  const { access } = useAuth()
+  if (!canAdd(access, "blocks_maps")) return null
+  return (
+    <Link to="/blocks/new" className={addClass}>
+      {t("blocks.add")}
+    </Link>
+  )
+}
+
 function BlockList({ blocks }: { blocks: BlockListItem[] }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
@@ -38,9 +50,7 @@ function BlockList({ blocks }: { blocks: BlockListItem[] }) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
         <p className="text-[16px] font-bold">{t("nav.noBlocks")}</p>
-        <Link to="/blocks/new" className={addClass}>
-          {t("blocks.add")}
-        </Link>
+        <AddBlockLink />
       </div>
     )
   }
@@ -140,9 +150,7 @@ export function BlocksPage() {
               </div>
               <p className="text-[16px] font-bold">{t("blocks.emptyTitle")}</p>
               <p className="text-mut">{t("blocks.emptyText")}</p>
-              <Link to="/blocks/new" className={addClass}>
-                {t("blocks.add")}
-              </Link>
+              <AddBlockLink />
             </div>
           </div>
         ) : null}
@@ -158,9 +166,7 @@ export function BlocksPage() {
           <h1 className="text-[24px] font-bold leading-tight">{t("nav.blocks")}</h1>
           <p className="mt-1 text-mut">{t("blocks.sub")}</p>
         </div>
-        <Link to="/blocks/new" className={addClass}>
-          {t("blocks.add")}
-        </Link>
+        <AddBlockLink />
       </header>
       <div className="flex items-start gap-5">
         <div className="flex min-w-0 flex-1 flex-col gap-3">

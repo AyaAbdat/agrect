@@ -39,6 +39,7 @@ class AppUser(Base):
     )
     photo_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
     photo_mime: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     @validates("email")
     def _lowercase_email(self, _key: str, value: str) -> str:

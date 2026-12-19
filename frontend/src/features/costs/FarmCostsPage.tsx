@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { useAuth } from "../../app/auth";
 import { apiGet } from "../../lib/api";
 import { activeLang } from "../blocks/types";
-import { money } from "../inventories/money";
+import { money, shownMoney } from "../inventories/money";
 import type { FarmCosts } from "../inventories/types";
 import { LoadError, PageSkeleton, cardClass, outlineBtn } from "../weather/ui";
 import { MissingPricesPanel, UnitMismatchesPanel } from "./panels";
@@ -79,13 +79,13 @@ export function FarmCostsPage() {
             <div className={cardClass}>
               <p className="text-[12px] text-mut">{t("costs.farmTotal")}</p>
               <p className="mt-2 text-[22px] font-bold" dir="ltr">
-                {money(costsQuery.data.total_dzd, lang)} {t("common.dzd")}
+                {shownMoney(costsQuery.data, costsQuery.data.total_dzd, lang, t)} {t("common.dzd")}
               </p>
             </div>
             <div className={cardClass}>
               <p className="text-[12px] text-mut">{t("costs.perHa")}</p>
               <p className="mt-2 text-[22px] font-bold" dir="ltr">
-                {money(costsQuery.data.per_ha_dzd, lang)} {t("common.dzd")}
+                {shownMoney(costsQuery.data, costsQuery.data.per_ha_dzd, lang, t)} {t("common.dzd")}
               </p>
             </div>
           </div>
@@ -132,10 +132,10 @@ export function FarmCostsPage() {
                           </Link>
                         </td>
                         <td className="py-3 text-end" dir="ltr">
-                          {money(block.total_dzd, lang)}
+                          {shownMoney(block, block.total_dzd, lang, t)}
                         </td>
                         <td className="py-3 text-end" dir="ltr">
-                          {money(block.per_ha_dzd, lang)}
+                          {shownMoney(block, block.per_ha_dzd, lang, t)}
                         </td>
                         <td className="py-3 text-end" dir="ltr">
                           {money(block.by_source.product ?? "0", lang)}

@@ -2,7 +2,8 @@
   "app": {
     "name": "AGRECT",
     "mark": "A",
-    "workspace": "Plein champ et vergers"
+    "workspace": "Plein champ et vergers",
+    "poweredBy": "Propulsé par Agrect"
   },
   "nav": {
     "farm": "Exploitation",
@@ -53,7 +54,8 @@
     "en": "English",
     "showChecklist": "Afficher la liste de démarrage",
     "install": "Installer l'application",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "switchFarm": "Ouvrir {{name}}"
   },
   "langShort": {
     "fr": "FR",
@@ -76,7 +78,8 @@
     "serverUnreachable": "Impossible de joindre le serveur. Vérifiez votre connexion."
   },
   "auth": {
-    "noFarm": "Aucune exploitation n'est liée à ce compte."
+    "noFarm": "Aucune exploitation n'est liée à ce compte.",
+    "suspended": "Ce compte est suspendu. Contactez Agrect."
   },
   "placeholder": {
     "mvpTitle": "Bientôt disponible",
@@ -111,7 +114,12 @@
     "greenhouse": "Serre",
     "greenhouseText": "Chapelles, climat, irrigation, plantes, plans et équipe.",
     "phase2": "Phase 2",
-    "footnote": "Seuls les espaces de travail utilisés par votre exploitation sont affichés. Une exploitation à un seul espace ne voit jamais ce choix."
+    "footnote": "Seuls les espaces de travail utilisés par votre exploitation sont affichés. Une exploitation à un seul espace ne voit jamais ce choix.",
+    "roles": {
+      "owner": "Propriétaire",
+      "staff": "Personnel",
+      "admin": "Admin Agrect"
+    }
   },
   "blocks": {
     "sub": "Chaque bloc de l'exploitation",
@@ -1524,7 +1532,8 @@
       "attendance": "Présence",
       "norms": "Normes de main-d'œuvre",
       "machines": "Machines",
-      "tasks": "Tâches"
+      "tasks": "Tâches",
+      "people": "Personnes"
     },
     "roles": {
       "farm_manager": "Chef d'exploitation",
@@ -1533,7 +1542,12 @@
       "scout": "Observateur",
       "operator": "Ouvrier / Opérateur",
       "owner": "Propriétaire",
-      "other": "Autre"
+      "other": "Autre",
+      "irrigation_technician": "Technicien irrigation",
+      "pivot_operator": "Opérateur pivot",
+      "electrical_technician": "Électrotechnicien",
+      "mechanic": "Mécanicien",
+      "worker": "Ouvrier"
     },
     "kinds": {
       "permanent": "Permanent",
@@ -3228,5 +3242,253 @@
     "retry": "Réessayer",
     "discard": "Abandonner",
     "refused": "refusée par le serveur"
+  },
+  "access": {
+    "job": "Poste",
+    "jobHint": "Le poste préremplit ce qu'ils voient. Vous pouvez tout changer.",
+    "blocks": "Blocs visibles",
+    "allBlocks": "Tous les blocs",
+    "chooseBlocks": "Choisir les blocs",
+    "noBlocks": "Aucun bloc pour l'instant.",
+    "mode": "Dans ce qu'ils voient, ils peuvent",
+    "viewOnly": "Consulter seulement",
+    "viewAdd": "Consulter et ajouter",
+    "whatTheySee": "Ce qu'ils voient",
+    "actionsTitle": "Actions autorisées",
+    "money": "Argent",
+    "hiddenByDefault": "Masqué par défaut",
+    "allOfFarm": "Toute la ferme",
+    "nothing": "Rien pour l'instant",
+    "noLogin": "Sans application",
+    "parts": {
+      "blocks_maps": {
+        "title": "Blocs et cartes",
+        "hint": "Liste des blocs, cartes, limite de la ferme"
+      },
+      "irrigation_fertigation": {
+        "title": "Irrigation et fertigation",
+        "hint": "Journal d'irrigation, cuve de fertigation"
+      },
+      "pivots_gensets": {
+        "title": "Pivots et groupes",
+        "hint": "Vitesse, sens, compteur horaire, groupe"
+      },
+      "pests_spraying": {
+        "title": "Ravageurs et traitements",
+        "hint": "Observations, pièges, registres de traitement"
+      },
+      "growth_harvest": {
+        "title": "Croissance et récolte",
+        "hint": "Stades, rendement, récolte"
+      },
+      "records_compliance": {
+        "title": "Registres et conformité",
+        "hint": "Analyses, permis, audits"
+      },
+      "team_tasks": {
+        "title": "Équipe et tâches",
+        "hint": "Les autres personnes et leurs tâches"
+      },
+      "farm_settings": {
+        "title": "Paramètres de la ferme",
+        "hint": "Espace, limite, abonnement"
+      }
+    },
+    "actions": {
+      "add_missions": {
+        "title": "Ajouter des missions",
+        "hint": "Créer des tâches pour l'équipe"
+      },
+      "add_logs": {
+        "title": "Ajouter des journaux",
+        "hint": "Irrigation, traitements, pièges, matériel"
+      },
+      "set_attendance": {
+        "title": "Faire le pointage",
+        "hint": "Remplir la feuille du jour"
+      },
+      "self_clock_in": {
+        "title": "Pointer soi-même",
+        "hint": "Marquer sa propre arrivée"
+      }
+    },
+    "moneyKinds": {
+      "inputs": {
+        "title": "Prix et coûts des intrants",
+        "hint": "Engrais, semences, produits"
+      },
+      "fuel_genset": {
+        "title": "Carburant et groupes",
+        "hint": "Prix du gasoil, coût par tour"
+      },
+      "wages": {
+        "title": "Salaires et main-d'œuvre",
+        "hint": "Paie, heures, sous-traitants"
+      },
+      "sales": {
+        "title": "Ventes et valeur récoltée",
+        "hint": "Prix de vente, recettes, valeur par hectare"
+      }
+    },
+    "inviteTitle": "Inviter du personnel",
+    "inviteSub": "Ils reçoivent un e-mail avec un lien pour rejoindre {{farm}}.",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "email": "E-mail",
+    "sendInvite": "Envoyer l'invitation",
+    "editTitle": "Modifier l'accès",
+    "saveChanges": "Enregistrer",
+    "remove": "Retirer de la ferme",
+    "removeConfirm": "{{name}} ne pourra plus ouvrir cette ferme. Ses enregistrements restent.",
+    "addWithoutApp": "Ajouter sans application",
+    "inviteStaff": "+ Inviter du personnel",
+    "inviteSent": "Invitation envoyée à {{email}}.",
+    "inviteNotEmailed": "L'envoi d'e-mails n'est pas encore configuré. Envoyez ce lien à {{name}} (WhatsApp, SMS) :",
+    "copyLink": "Copier le lien",
+    "copied": "Copié",
+    "resend": "Renvoyer",
+    "editAccess": "Modifier l'accès",
+    "emptyTitle": "Personne pour l'instant",
+    "emptyText": "Invitez votre équipe ou ajoutez les personnes sans téléphone.",
+    "colPerson": "Personne",
+    "colJob": "Poste",
+    "colCanSee": "Voit",
+    "colStatus": "Statut",
+    "footnote": "Chaque personne ne voit que ce que vous activez. L'argent reste masqué sauf autorisation.",
+    "removedPeople": "Personnes retirées ({{total}})",
+    "status": {
+      "active": "Actif",
+      "invited": "Invitation envoyée · expire dans {{days}} j",
+      "removed": "Retiré",
+      "noApp": "Sans application"
+    },
+    "errors": {
+      "jobRequired": "Choisissez un poste.",
+      "blocksRequired": "Choisissez au moins un bloc.",
+      "firstRequired": "Le prénom est requis.",
+      "lastRequired": "Le nom est requis.",
+      "emailInvalid": "Saisissez un e-mail valide.",
+      "invite_email_invalid": "Saisissez un e-mail valide.",
+      "invite_already_member": "Cette personne est déjà invitée ou active sur la ferme.",
+      "invite_email_is_owner": "C'est l'e-mail du propriétaire.",
+      "invite_first_name_required": "Le prénom est requis.",
+      "access_blocks_required": "Choisissez au moins un bloc.",
+      "access_block_unknown": "Un bloc choisi n'existe plus.",
+      "access_part_unknown": "Partie inconnue.",
+      "access_action_unknown": "Action inconnue.",
+      "access_money_unknown": "Type de montant inconnu.",
+      "fix": "Corrigez les champs en rouge.",
+      "conflict": "Quelqu'un a modifié cette personne. Rechargez.",
+      "denied": "Vous n'avez pas cet accès.",
+      "save": "Enregistrement impossible. Réessayez."
+    },
+    "hidden": "Masqué",
+    "hiddenHint": "Montant masqué : demandez l'accès au propriétaire.",
+    "doneBy": "Fait par",
+    "doneByMe": "Moi",
+    "enteredBy": "{{name}} · saisi par {{by}}"
+  },
+  "invite": {
+    "title": "Rejoindre {{farm}}",
+    "sub": "Vous êtes invité comme {{job}}.",
+    "addPhoto": "Ajouter une photo",
+    "changePhoto": "Changer la photo",
+    "removePhoto": "Retirer",
+    "photoOptional": "Facultatif",
+    "newPassword": "Choisissez un mot de passe",
+    "existingPassword": "Mot de passe de votre compte Agrect",
+    "passwordHint": "Au moins 8 caractères.",
+    "passwordShort": "Le mot de passe doit contenir au moins 8 caractères.",
+    "firstRequired": "Le prénom est requis.",
+    "wrongPassword": "Mot de passe incorrect.",
+    "failed": "Impossible de rejoindre. Réessayez.",
+    "join": "Rejoindre la ferme",
+    "joining": "Connexion…",
+    "unavailableTitle": "Lien indisponible",
+    "expired": "Ce lien a expiré. Demandez une nouvelle invitation.",
+    "used": "Cette invitation a déjà été acceptée. Connectez-vous.",
+    "notFound": "Lien inconnu ou remplacé par une nouvelle invitation."
+  },
+  "reset": {
+    "title": "Nouveau mot de passe",
+    "submit": "Enregistrer et entrer",
+    "expired": "Ce lien a expiré.",
+    "notFound": "Lien inconnu."
+  },
+  "admin": {
+    "badge": "ADMIN",
+    "clients": "Clients",
+    "console": "Console admin",
+    "sub": "{{total}} fermes clientes · un compte admin partagé",
+    "newClientButton": "+ Nouveau client",
+    "newClient": "Nouveau client",
+    "newClientSub": "Crée la ferme et envoie au propriétaire un lien pour choisir son mot de passe.",
+    "farmName": "Nom de la ferme",
+    "ownerName": "Nom du propriétaire",
+    "ownerPhone": "Téléphone du propriétaire",
+    "ownerEmail": "E-mail du propriétaire",
+    "workspaces": "Espaces",
+    "ws": {
+      "farm": "Ferme",
+      "greenhouse": "Serre",
+      "both": "Ferme + serre"
+    },
+    "createAndInvite": "Créer et envoyer",
+    "created": "Créé",
+    "resetSent": "Lien envoyé à {{email}}.",
+    "logoSaved": "Logo enregistré.",
+    "dismiss": "Fermer",
+    "stats": {
+      "clients": "Fermes clientes",
+      "attention": "À surveiller",
+      "suspended": "Suspendues"
+    },
+    "search": "Chercher une ferme ou un e-mail",
+    "filter": {
+      "all": "Toutes",
+      "active": "Actives",
+      "attention": "À surveiller",
+      "suspended": "Suspendues"
+    },
+    "none": "Aucun client.",
+    "colFarm": "Ferme",
+    "colWorkspace": "Espace",
+    "colLastActive": "Dernière activité",
+    "colStatus": "Statut",
+    "status": {
+      "active": "Active",
+      "setup_not_finished": "Configuration à finir",
+      "no_sign_in": "Pas de connexion depuis 14 jours",
+      "suspended": "Suspendue"
+    },
+    "never": "Jamais",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "daysAgo": "Il y a {{days}} jours",
+    "detailLine": "{{ws}} · {{blocks}} blocs · {{users}} personnes",
+    "owner": "Propriétaire",
+    "lastSignIn": "Dernière connexion",
+    "users": "Utilisateurs",
+    "openReadOnly": "Ouvrir en lecture seule",
+    "sendReset": "Envoyer un lien de mot de passe",
+    "uploadLogo": "Ajouter le logo",
+    "replaceLogo": "Remplacer le logo",
+    "suspend": "Suspendre le compte",
+    "reactivate": "Réactiver",
+    "readOnlyNote": "La lecture seule montre la ferme comme le propriétaire, sans rien modifier.",
+    "suspendTitle": "Suspendre {{farm}} ?",
+    "suspendSub": "Ses {{users}} utilisateurs ne pourront plus entrer jusqu'à la réactivation.",
+    "backToClients": "Retour aux clients",
+    "readOnlyBanner": "Lecture seule (admin) : rien ne peut être modifié ici.",
+    "notAdmin": "Réservé au compte admin.",
+    "errors": {
+      "save": "Action impossible. Réessayez.",
+      "logo": "Logo refusé : JPEG, PNG ou WEBP, 5 Mo au plus.",
+      "client_farm_name_required": "Le nom de la ferme est requis.",
+      "client_owner_name_required": "Le nom du propriétaire est requis.",
+      "client_email_invalid": "Saisissez un e-mail valide.",
+      "client_phone_invalid": "Format international, ex. +213550000000.",
+      "client_email_is_admin": "C'est l'e-mail du compte admin."
+    }
   }
 }

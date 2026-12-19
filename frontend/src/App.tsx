@@ -5,7 +5,11 @@ import { AppShell } from "./app/AppShell"
 import { RequireAuth } from "./app/auth"
 import { blockNav, farmNav, plansNav } from "./app/navigation"
 import { LoginPage } from "./pages/LoginPage"
+import { InvitePage, ResetPasswordPage } from "./pages/InvitePage"
 
+const AdminPage = lazy(() =>
+  import("./features/admin/AdminPage").then((m) => ({ default: m.AdminPage })),
+)
 const TodayPage = lazy(() =>
   import("./features/today/TodayPage").then((m) => ({ default: m.TodayPage })),
 )
@@ -208,6 +212,9 @@ export function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/invite/:token" element={<InvitePage />} />
+      <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+      <Route path="/admin" element={suspended(<AdminPage />)} />
       <Route element={<RequireAuth />}>
         <Route
           path="/blocks/:blockId/journal/print"

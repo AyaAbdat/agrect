@@ -53,6 +53,10 @@ class Farm(Base):
     suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     logo_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
     logo_mime: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # Workspaces the client bought (admin, New client): farm, greenhouse or both.
+    workspaces: Mapped[str] = mapped_column(
+        String(12), nullable=False, default="farm", server_default=text("'farm'")
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

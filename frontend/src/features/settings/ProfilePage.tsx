@@ -174,7 +174,7 @@ export function ProfilePage() {
   }
 
   const me = meQuery.data
-  const roleDisplay = me?.role ?? me?.farms[0]?.role ?? t("common.missing")
+  const roleDisplay = me?.role ? t(`settings.roles.${me.role}`, { defaultValue: me.role }) : t("common.missing")
 
   return (
     <div className="flex flex-col gap-5">

@@ -155,6 +155,8 @@ export type Operation = {
   version: number
   created_at: string
   updated_at: string
+  done_by?: import("../team/types").DoneBy | null
+  money_hidden?: boolean
 }
 export type OperationList = { operations: Operation[] }
 export type OperationProductPreview = {

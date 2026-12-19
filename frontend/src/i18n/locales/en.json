@@ -2,7 +2,8 @@
   "app": {
     "name": "AGRECT",
     "mark": "A",
-    "workspace": "Open field & orchards"
+    "workspace": "Open field & orchards",
+    "poweredBy": "Powered by Agrect"
   },
   "nav": {
     "farm": "Farm",
@@ -53,7 +54,8 @@
     "en": "English",
     "showChecklist": "Show setup checklist",
     "install": "Install app",
-    "logout": "Log out"
+    "logout": "Log out",
+    "switchFarm": "Open {{name}}"
   },
   "langShort": {
     "fr": "FR",
@@ -76,7 +78,8 @@
     "serverUnreachable": "Cannot reach the server. Check your connection."
   },
   "auth": {
-    "noFarm": "No farm is linked to this account."
+    "noFarm": "No farm is linked to this account.",
+    "suspended": "This account is suspended. Please contact Agrect."
   },
   "placeholder": {
     "mvpTitle": "Coming soon",
@@ -111,7 +114,12 @@
     "greenhouse": "Greenhouse",
     "greenhouseText": "Houses, climate, irrigation, plants, plans and team.",
     "phase2": "Phase 2",
-    "footnote": "Only workspaces your farm uses are shown. A farm with one workspace never sees this choice."
+    "footnote": "Only workspaces your farm uses are shown. A farm with one workspace never sees this choice.",
+    "roles": {
+      "owner": "Owner",
+      "staff": "Staff",
+      "admin": "Agrect admin"
+    }
   },
   "blocks": {
     "sub": "Every block on the farm",
@@ -1524,7 +1532,8 @@
       "attendance": "Attendance",
       "norms": "Labour norms",
       "machines": "Machines",
-      "tasks": "Tasks"
+      "tasks": "Tasks",
+      "people": "People"
     },
     "roles": {
       "farm_manager": "Farm manager",
@@ -1533,7 +1542,12 @@
       "scout": "Scout",
       "operator": "Operator",
       "owner": "Owner",
-      "other": "Other"
+      "other": "Other",
+      "irrigation_technician": "Irrigation technician",
+      "pivot_operator": "Pivot operator",
+      "electrical_technician": "Electrical technician",
+      "mechanic": "Mechanic",
+      "worker": "Worker"
     },
     "kinds": {
       "permanent": "Permanent",
@@ -3228,5 +3242,253 @@
     "retry": "Retry",
     "discard": "Discard",
     "refused": "refused by the server"
+  },
+  "access": {
+    "job": "Job",
+    "jobHint": "The job fills in what they can see. You can change any of it.",
+    "blocks": "Blocks they see",
+    "allBlocks": "All blocks",
+    "chooseBlocks": "Choose blocks",
+    "noBlocks": "No blocks yet.",
+    "mode": "In what they see, they can",
+    "viewOnly": "View only",
+    "viewAdd": "View and add records",
+    "whatTheySee": "What they can see",
+    "actionsTitle": "Actions allowed",
+    "money": "Money",
+    "hiddenByDefault": "Hidden by default",
+    "allOfFarm": "All of the farm",
+    "nothing": "Nothing yet",
+    "noLogin": "No app",
+    "parts": {
+      "blocks_maps": {
+        "title": "Blocks and maps",
+        "hint": "Block list, maps, farm border"
+      },
+      "irrigation_fertigation": {
+        "title": "Irrigation and fertigation",
+        "hint": "Irrigation log, fertigation tank"
+      },
+      "pivots_gensets": {
+        "title": "Pivots and gensets",
+        "hint": "Speed, direction, hour meter, genset"
+      },
+      "pests_spraying": {
+        "title": "Pests and spraying",
+        "hint": "Scouting, traps, spray records"
+      },
+      "growth_harvest": {
+        "title": "Growth and harvest",
+        "hint": "Growth stages, yield, harvest"
+      },
+      "records_compliance": {
+        "title": "Records and compliance",
+        "hint": "Lab results, permits, audits"
+      },
+      "team_tasks": {
+        "title": "Team and tasks",
+        "hint": "Other people and their tasks"
+      },
+      "farm_settings": {
+        "title": "Farm settings",
+        "hint": "Workspace, border, subscription"
+      }
+    },
+    "actions": {
+      "add_missions": {
+        "title": "Add missions",
+        "hint": "Create tasks for the team"
+      },
+      "add_logs": {
+        "title": "Add logs",
+        "hint": "Irrigation, sprays, traps, equipment"
+      },
+      "set_attendance": {
+        "title": "Set attendance",
+        "hint": "Fill in the daily sheet"
+      },
+      "self_clock_in": {
+        "title": "Self clock-in",
+        "hint": "Mark their own arrival"
+      }
+    },
+    "moneyKinds": {
+      "inputs": {
+        "title": "Input prices and costs",
+        "hint": "Fertiliser, seed, chemicals"
+      },
+      "fuel_genset": {
+        "title": "Fuel and genset costs",
+        "hint": "Diesel price, fuel cost per circle"
+      },
+      "wages": {
+        "title": "Wages and labour costs",
+        "hint": "Pay, hours, contractor costs"
+      },
+      "sales": {
+        "title": "Sales, revenue and yield value",
+        "hint": "Prices sold, revenue, value per hectare"
+      }
+    },
+    "inviteTitle": "Invite staff",
+    "inviteSub": "They get an email with a link to join {{farm}}.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "sendInvite": "Send invite",
+    "editTitle": "Edit access",
+    "saveChanges": "Save changes",
+    "remove": "Remove from farm",
+    "removeConfirm": "{{name}} will no longer open this farm. Their records stay.",
+    "addWithoutApp": "Add person without app",
+    "inviteStaff": "+ Invite staff",
+    "inviteSent": "Invite sent to {{email}}.",
+    "inviteNotEmailed": "Email sending is not set up yet. Send this link to {{name}} (WhatsApp, SMS):",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "resend": "Resend",
+    "editAccess": "Edit access",
+    "emptyTitle": "Nobody yet",
+    "emptyText": "Invite your team, or add people who don't have a phone.",
+    "colPerson": "Person",
+    "colJob": "Job",
+    "colCanSee": "Can see",
+    "colStatus": "Status",
+    "footnote": "Each person sees only what you turn on. Money stays hidden unless allowed.",
+    "removedPeople": "Removed people ({{total}})",
+    "status": {
+      "active": "Active",
+      "invited": "Invite sent · expires in {{days}} days",
+      "removed": "Removed",
+      "noApp": "No app"
+    },
+    "errors": {
+      "jobRequired": "Choose a job.",
+      "blocksRequired": "Choose at least one block.",
+      "firstRequired": "First name is required.",
+      "lastRequired": "Last name is required.",
+      "emailInvalid": "Enter a valid email.",
+      "invite_email_invalid": "Enter a valid email.",
+      "invite_already_member": "This person is already invited or active on the farm.",
+      "invite_email_is_owner": "That is the owner's email.",
+      "invite_first_name_required": "First name is required.",
+      "access_blocks_required": "Choose at least one block.",
+      "access_block_unknown": "A chosen block no longer exists.",
+      "access_part_unknown": "Unknown part.",
+      "access_action_unknown": "Unknown action.",
+      "access_money_unknown": "Unknown money kind.",
+      "fix": "Fix the fields in red.",
+      "conflict": "Someone else changed this person. Reload.",
+      "denied": "You don't have this access.",
+      "save": "Could not save. Try again."
+    },
+    "hidden": "Hidden",
+    "hiddenHint": "Amount hidden: ask the owner for access.",
+    "doneBy": "Done by",
+    "doneByMe": "Me",
+    "enteredBy": "{{name}} · entered by {{by}}"
+  },
+  "invite": {
+    "title": "Join {{farm}}",
+    "sub": "You are invited as {{job}}.",
+    "addPhoto": "Add a photo",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove",
+    "photoOptional": "Optional",
+    "newPassword": "Choose a password",
+    "existingPassword": "Your Agrect account password",
+    "passwordHint": "At least 8 characters.",
+    "passwordShort": "The password needs at least 8 characters.",
+    "firstRequired": "First name is required.",
+    "wrongPassword": "Wrong password.",
+    "failed": "Could not join. Try again.",
+    "join": "Join the farm",
+    "joining": "Joining…",
+    "unavailableTitle": "Link not available",
+    "expired": "This link has expired. Ask for a new invite.",
+    "used": "This invite was already accepted. Sign in.",
+    "notFound": "Unknown link, or replaced by a newer invite."
+  },
+  "reset": {
+    "title": "New password",
+    "submit": "Save and sign in",
+    "expired": "This link has expired.",
+    "notFound": "Unknown link."
+  },
+  "admin": {
+    "badge": "ADMIN",
+    "clients": "Clients",
+    "console": "Admin console",
+    "sub": "{{total}} client farms · one shared admin account",
+    "newClientButton": "+ New client",
+    "newClient": "New client",
+    "newClientSub": "Creates the farm and emails its owner a link to choose a password.",
+    "farmName": "Farm name",
+    "ownerName": "Owner name",
+    "ownerPhone": "Owner phone",
+    "ownerEmail": "Owner email",
+    "workspaces": "Workspaces",
+    "ws": {
+      "farm": "Farm",
+      "greenhouse": "Greenhouse",
+      "both": "Farm + Greenhouse"
+    },
+    "createAndInvite": "Create and send invite",
+    "created": "Created",
+    "resetSent": "Reset link sent to {{email}}.",
+    "logoSaved": "Logo saved.",
+    "dismiss": "Dismiss",
+    "stats": {
+      "clients": "Client farms",
+      "attention": "Need attention",
+      "suspended": "Suspended"
+    },
+    "search": "Search farm or email",
+    "filter": {
+      "all": "All",
+      "active": "Active",
+      "attention": "Need attention",
+      "suspended": "Suspended"
+    },
+    "none": "No clients.",
+    "colFarm": "Farm",
+    "colWorkspace": "Workspace",
+    "colLastActive": "Last active",
+    "colStatus": "Status",
+    "status": {
+      "active": "Active",
+      "setup_not_finished": "Setup not finished",
+      "no_sign_in": "No sign-in for 14 days",
+      "suspended": "Suspended"
+    },
+    "never": "Never",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "daysAgo": "{{days}} days ago",
+    "detailLine": "{{ws}} · {{blocks}} blocks · {{users}} people",
+    "owner": "Owner",
+    "lastSignIn": "Last sign-in",
+    "users": "Users",
+    "openReadOnly": "Open read-only view",
+    "sendReset": "Send password reset",
+    "uploadLogo": "Upload logo",
+    "replaceLogo": "Replace logo",
+    "suspend": "Suspend account",
+    "reactivate": "Reactivate",
+    "readOnlyNote": "The read-only view shows the farm as the owner sees it, without changing anything.",
+    "suspendTitle": "Suspend {{farm}}?",
+    "suspendSub": "Its {{users}} users can't sign in until you reactivate it.",
+    "backToClients": "Back to clients",
+    "readOnlyBanner": "Read-only (admin): nothing can be changed here.",
+    "notAdmin": "Admin account only.",
+    "errors": {
+      "save": "Could not do that. Try again.",
+      "logo": "Logo refused: JPEG, PNG or WEBP, at most 5 MB.",
+      "client_farm_name_required": "Farm name is required.",
+      "client_owner_name_required": "Owner name is required.",
+      "client_email_invalid": "Enter a valid email.",
+      "client_phone_invalid": "International format, e.g. +213550000000.",
+      "client_email_is_admin": "That is the admin account's email."
+    }
   }
 }

@@ -48,6 +48,7 @@ class MyAccessOut(ApiModel):
 
 
 class InvitePublicOut(ApiModel):
+    farm_id: uuid.UUID
     farm_name: str
     first_name: str | None
     last_name: str | None
@@ -78,6 +79,10 @@ class ClientOwnerOut(ApiModel):
 class ClientOut(ApiModel):
     farm_id: uuid.UUID
     farm_name: str
+    workspaces: Literal["farm", "greenhouse", "both"]
+    # suspended, setup_not_finished (no location or no block), no_sign_in (14 days), active
+    status: Literal["suspended", "setup_not_finished", "no_sign_in", "active"]
+    last_sign_in_at: datetime | None
     owner: ClientOwnerOut
     blocks: int
     people: int
@@ -89,6 +94,21 @@ class ClientOut(ApiModel):
 
 class ClientListOut(ApiModel):
     clients: list[ClientOut]
+
+
+class ClientIn(BaseModel):
+    farm_name: str = Field(max_length=255)
+    owner_name: str = Field(max_length=200)
+    owner_email: str = Field(max_length=320)
+    owner_phone: str | None = Field(default=None, max_length=16)
+    workspaces: Literal["farm", "greenhouse", "both"] = "farm"
+    language: Literal["fr", "ar", "en"] = "fr"
+
+
+class ClientCreatedOut(ApiModel):
+    client: ClientOut
+    email_sent: bool
+    set_password_url: str
 
 
 class ResetOut(ApiModel):

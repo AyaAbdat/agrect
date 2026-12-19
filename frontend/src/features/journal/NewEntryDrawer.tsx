@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { DoneByField } from "../team/DoneByField"
 import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { Drawer } from "../../components/Drawer"
@@ -174,6 +175,7 @@ export function NewEntryDrawer({
   const [savedLabour, setSavedLabour] = useState<OperationLabour | null>(null)
   const [labourDirty, setLabourDirty] = useState(false)
   const [notes, setNotes] = useState("")
+  const [doneBy, setDoneBy] = useState<string | null>(null)
   const [productRows, setProductRows] = useState<ProductRow[]>([emptyRow()])
   const [machineRows, setMachineRows] = useState<MachineRow[]>([emptyMachineRow()])
   const [savedMachines, setSavedMachines] = useState<OperationMachine[]>([])
@@ -253,6 +255,7 @@ export function NewEntryDrawer({
       setMachineRows([emptyMachineRow()])
       setSavedMachines([])
       setSavedOp(null)
+      setDoneBy(null)
       setAreaHa(block.net_area_ha)
     } else {
       setType(operation.type)
@@ -280,6 +283,7 @@ export function NewEntryDrawer({
       }
       setLabourDirty(false)
       setNotes(operation.notes ?? "")
+      setDoneBy(operation.done_by?.worker_id ?? null)
       setProductRows(rowsFromOperation(operation))
       setMachineRows(machineRowsFromOperation(operation))
       setSavedMachines(operation.machines)
@@ -501,6 +505,7 @@ export function NewEntryDrawer({
       products: lines,
       labour: labourPayload,
       machines: machineLines,
+      done_by_worker_id: doneBy,
     }
     const targetOp = savedOp ?? operation
     let saved: Operation
@@ -1054,6 +1059,8 @@ export function NewEntryDrawer({
               </p>
             ) : null}
           </div>
+
+          <DoneByField value={doneBy} onChange={setDoneBy} />
 
           <label className="block">
             <FieldLabel label={t("journal.notes")} />

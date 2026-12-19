@@ -5,7 +5,7 @@ import { Link, useParams } from "react-router"
 import { apiGet } from "../../lib/api"
 import { activeLang, type BlockDetail } from "../blocks/types"
 import { operationTypeKey } from "../journal/display"
-import { money } from "../inventories/money"
+import { shownMoney } from "../inventories/money"
 import type { BlockCosts } from "../inventories/types"
 import { formatMediumDate } from "../weather/format"
 import { LoadError, PageSkeleton, cardClass } from "../weather/ui"
@@ -77,13 +77,13 @@ export function BlockCostsPage() {
             <div className={cardClass}>
               <p className="text-[12px] text-mut">{t("costs.total")}</p>
               <p className="mt-2 text-[22px] font-bold" dir="ltr">
-                {money(costsQuery.data.total_dzd, lang)} {t("common.dzd")}
+                {shownMoney(costsQuery.data, costsQuery.data.total_dzd, lang, t)} {t("common.dzd")}
               </p>
             </div>
             <div className={cardClass}>
               <p className="text-[12px] text-mut">{t("costs.perHa")}</p>
               <p className="mt-2 text-[22px] font-bold" dir="ltr">
-                {money(costsQuery.data.per_ha_dzd, lang)} {t("common.dzd")}
+                {shownMoney(costsQuery.data, costsQuery.data.per_ha_dzd, lang, t)} {t("common.dzd")}
               </p>
             </div>
           </div>
@@ -96,7 +96,7 @@ export function BlockCostsPage() {
                   <li key={source} className="flex items-center justify-between">
                     <span>{t(`costs.sources.${source}`)}</span>
                     <span dir="ltr">
-                      {money(costsQuery.data.by_source[source], lang)} {t("common.dzd")}
+                      {shownMoney(costsQuery.data, costsQuery.data.by_source[source], lang, t)} {t("common.dzd")}
                     </span>
                   </li>
                 ),
@@ -134,7 +134,7 @@ export function BlockCostsPage() {
                         </td>
                         <td className="py-2">{t(operationTypeKey(row.type))}</td>
                         <td className="py-2 text-end" dir="ltr">
-                          {money(row.dzd, lang)} {t("common.dzd")}
+                          {shownMoney(row, row.dzd, lang, t)} {t("common.dzd")}
                         </td>
                       </tr>
                     ))}

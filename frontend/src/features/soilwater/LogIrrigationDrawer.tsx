@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { useAuth } from "../../app/auth"
+import { DoneByField } from "../team/DoneByField"
 import { Drawer } from "../../components/Drawer"
 import { ApiError, apiSend } from "../../lib/api"
 import { UNIT_MM } from "../../lib/units"
@@ -63,6 +64,7 @@ export function LogIrrigationDrawer({
   const [formError, setFormError] = useState<string | null>(null)
   const [preview, setPreview] = useState<IrrigationPreview | null>(null)
   const [saving, setSaving] = useState(false)
+  const [doneBy, setDoneBy] = useState<string | null>(null)
   const duration = runMinutes(hours, minutes)
   const valveKey = [...selected].sort().join(",")
   const knownIds = ordered.map((valve) => valve.id).join(",")
@@ -76,6 +78,7 @@ export function LogIrrigationDrawer({
       setHours("0")
       setMinutes("0")
       setSelected(ids)
+      setDoneBy(null)
     } else {
       const parts = farmDateAndTime(event.start_at, timeZone)
       setDate(parts.date)
@@ -84,6 +87,7 @@ export function LogIrrigationDrawer({
       setMinutes(String(event.duration_min % 60))
       const known = new Set(ids)
       setSelected(event.valve_ids.filter((id) => known.has(id)))
+      setDoneBy(event.done_by?.worker_id ?? null)
     }
     setErrors({})
     setNotReady(false)
@@ -148,6 +152,7 @@ export function LogIrrigationDrawer({
       valve_ids: selected,
       start_at: farmWallIso(date, time, timeZone),
       duration_min: duration,
+      done_by_worker_id: doneBy,
     }
     try {
       if (event === null) {
@@ -269,6 +274,7 @@ export function LogIrrigationDrawer({
             <FieldError message={errors.time} />
           </label>
         </div>
+        <DoneByField value={doneBy} onChange={setDoneBy} />
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
             <FieldLabel label={t("soil.runHours")} tag="required" />

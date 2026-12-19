@@ -22,6 +22,8 @@ from app.modules.access.files import remove_image, store_image
 from app.modules.access.schemas import (
     AcceptIn,
     AccessIn,
+    ClientCreatedOut,
+    ClientIn,
     ClientListOut,
     ClientOut,
     ClientOwnerOut,
@@ -348,6 +350,7 @@ def read_invite(db: Session, token: str) -> InvitePublicOut:
     email = row.email or ""
     exists = db.scalar(select(AppUser.id).where(AppUser.email == email)) is not None
     return InvitePublicOut(
+        farm_id=farm.id,
         farm_name=farm.name,
         first_name=row.first_name,
         last_name=row.last_name,
@@ -491,36 +494,65 @@ def clear_logo(db: Session, farm: Farm) -> None:
 # --- admin -----------------------------------------------------------------
 
 
-def list_clients(db: Session) -> ClientListOut:
-    farms = db.scalars(select(Farm).order_by(Farm.name, Farm.id)).all()
+NO_SIGN_IN_DAYS = 14
+
+
+def _clients(db: Session, farms: list[Farm]) -> list[ClientOut]:
+    ids = [farm.id for farm in farms]
     blocks = dict(
-        db.execute(select(Block.farm_id, func.count()).group_by(Block.farm_id)).all()  # type: ignore[arg-type]
+        db.execute(  # type: ignore[arg-type]
+            select(Block.farm_id, func.count())
+            .where(Block.farm_id.in_(ids))
+            .group_by(Block.farm_id)
+        ).all()
     )
     people = dict(
-        db.execute(
+        db.execute(  # type: ignore[arg-type]
             select(Worker.farm_id, func.count())
-            .where(Worker.status != "removed")
+            .where(Worker.farm_id.in_(ids), Worker.status != "removed")
             .group_by(Worker.farm_id)
-        ).all()  # type: ignore[arg-type]
+        ).all()
     )
     logins = dict(
-        db.execute(
+        db.execute(  # type: ignore[arg-type]
             select(Worker.farm_id, func.count())
-            .where(Worker.status == "active")
+            .where(Worker.farm_id.in_(ids), Worker.status == "active")
             .group_by(Worker.farm_id)
-        ).all()  # type: ignore[arg-type]
+        ).all()
+    )
+    member_last = dict(
+        db.execute(  # type: ignore[arg-type]
+            select(Worker.farm_id, func.max(AppUser.last_login_at))
+            .join(AppUser, AppUser.id == Worker.user_id)
+            .where(Worker.farm_id.in_(ids), Worker.status == "active")
+            .group_by(Worker.farm_id)
+        ).all()
     )
     owners = {
         u.id: u
         for u in db.scalars(select(AppUser).where(AppUser.id.in_({f.owner_user_id for f in farms})))
     }
-    clients = []
+    out: list[ClientOut] = []
+    cutoff = _now() - timedelta(days=NO_SIGN_IN_DAYS)
     for farm in farms:
         owner = owners[farm.owner_user_id]
-        clients.append(
+        times = [t for t in (owner.last_login_at, member_last.get(farm.id)) if t is not None]
+        last = max(times) if times else None
+        if farm.suspended_at is not None:
+            status = "suspended"
+        elif farm.location is None or blocks.get(farm.id, 0) == 0:
+            status = "setup_not_finished"
+        elif last is None or last < cutoff:
+            status = "no_sign_in"
+        else:
+            status = "active"
+        out.append(
             ClientOut(
                 farm_id=farm.id,
                 farm_name=farm.name,
+                workspaces=farm.workspaces,  # type: ignore[arg-type]
+                status=status,  # type: ignore[arg-type]
+                last_sign_in_at=last,
                 owner=ClientOwnerOut(id=owner.id, email=owner.email, name=owner.name),
                 blocks=blocks.get(farm.id, 0),
                 people=people.get(farm.id, 0),
@@ -530,7 +562,65 @@ def list_clients(db: Session) -> ClientListOut:
                 created_at=farm.created_at,
             )
         )
-    return ClientListOut(clients=clients)
+    return out
+
+
+def list_clients(db: Session) -> ClientListOut:
+    farms = list(db.scalars(select(Farm).order_by(Farm.name, Farm.id)).all())
+    return ClientListOut(clients=_clients(db, farms))
+
+
+def create_client(db: Session, body: ClientIn) -> ClientCreatedOut:
+    """Admin › New client: the farm and its owner; the owner gets a link to choose a password."""
+    farm_name = _clean(body.farm_name)
+    owner_name = _clean(body.owner_name)
+    email = (_clean(body.owner_email) or "").lower()
+    errors: dict[str, str] = {}
+    if farm_name is None:
+        errors["farm_name"] = "client.farm_name_required"
+    if owner_name is None:
+        errors["owner_name"] = "client.owner_name_required"
+    if not _EMAIL.match(email):
+        errors["owner_email"] = "client.email_invalid"
+    phone = _clean(body.owner_phone)
+    if phone is not None and not re.match(r"^\+[1-9]\d{1,14}$", phone):
+        errors["owner_phone"] = "client.phone_invalid"
+    if errors:
+        raise AppError("validation_error", 422, errors)
+    owner = db.scalar(select(AppUser).where(AppUser.email == email))
+    if owner is None:
+        owner = AppUser(
+            email=email,
+            # Nobody knows this password: the owner sets their own from the emailed link.
+            password_hash=hash_password(secrets.token_urlsafe(32)),
+            name=owner_name,
+            phone=phone,
+            language=body.language,
+        )
+        db.add(owner)
+        db.flush()
+    elif owner.is_admin:
+        raise AppError("validation_error", 422, {"owner_email": "client.email_is_admin"})
+    farm = Farm(owner_user_id=owner.id, name=farm_name or "", workspaces=body.workspaces)
+    db.add(farm)
+    token = secrets.token_urlsafe(32)
+    db.add(
+        PasswordReset(
+            user_id=owner.id,
+            token_hash=_hash(token),
+            expires_at=_now() + timedelta(days=INVITE_DAYS),
+        )
+    )
+    db.commit()
+    db.refresh(farm)
+    url = f"{get_settings().app_url.rstrip('/')}/reset-password/{token}"
+    subject, text, html = emails.welcome_email(
+        language=body.language, farm=farm.name, name=owner_name or "", url=url
+    )
+    sent = send(
+        Mail(to_email=owner.email, to_name=owner.name, subject=subject, text=text, html=html)
+    )
+    return ClientCreatedOut(client=_clients(db, [farm])[0], email_sent=sent, set_password_url=url)
 
 
 def admin_farm(db: Session, farm_id: uuid.UUID) -> Farm:

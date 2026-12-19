@@ -20,6 +20,8 @@ def test_seed_twice(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DEMO_FARM_LAT", "36.500000")
     monkeypatch.setenv("DEMO_FARM_LON", "3.250000")
     monkeypatch.setenv("DEMO_FARM_TZ", "Africa/Algiers")
+    # The admin account is seeded separately (test below); a local .env may set it.
+    monkeypatch.setattr("app.seed._seed_admin", lambda _db: None)
     get_settings.cache_clear()
     try:
         main()
@@ -47,3 +49,20 @@ def _assert_one_seed(session: Session, first_hash: object) -> None:
     lat, lon = read_lat_lon(session, farms[0])
     assert lat == Decimal("36.5")
     assert lon == Decimal("3.25")
+
+
+def test_seed_creates_admin_account(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.seed import _seed_admin
+
+    monkeypatch.setenv("ADMIN_EMAIL", "Admin@Agrect.app")
+    monkeypatch.setenv("ADMIN_PASSWORD", "admin-password-1")
+    get_settings.cache_clear()
+    try:
+        with SessionLocal() as session:
+            _seed_admin(session)
+            _seed_admin(session)
+            admins = session.scalars(select(AppUser).where(AppUser.is_admin.is_(True))).all()
+            assert [a.email for a in admins] == ["admin@agrect.app"]
+            assert verify_password("admin-password-1", admins[0].password_hash)
+    finally:
+        get_settings.cache_clear()

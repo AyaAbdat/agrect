@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { doneByText } from "../team/DoneByField"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link, useParams } from "react-router"
@@ -244,6 +245,7 @@ export function IrrigationLogPage() {
                   <th className="py-2 text-start font-semibold">{t("soil.colRun")}</th>
                   <th className="py-2 text-start font-semibold">{t("soil.colDepth")}</th>
                   <th className="py-2 text-start font-semibold">{t("soil.colVolume")}</th>
+                  <th className="py-2 text-start font-semibold">{t("access.doneBy")}</th>
                   <th className="py-2 text-start font-semibold">
                     <span className="sr-only">{t("soil.rowMenu")}</span>
                   </th>
@@ -268,6 +270,7 @@ export function IrrigationLogPage() {
                       <td className="py-3">
                         {mm2(row.volume_m3, lang)} {t("soil.unitM3")}
                       </td>
+                      <td className="py-3 text-mut">{doneByText(row.done_by, t) ?? "—"}</td>
                       <td className="py-3 text-end">
                         <DropdownMenu>
                           <DropdownMenuTrigger
