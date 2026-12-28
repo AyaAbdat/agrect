@@ -72,7 +72,10 @@ def _pg_enum(enum_cls: type[enum.StrEnum], name: str) -> Enum:
 
 class Product(Base):
     __tablename__ = "product"
-    __table_args__ = (UniqueConstraint("farm_id", "name", name="uq_product_farm_id_name"),)
+    __table_args__ = (
+        UniqueConstraint("farm_id", "name", name="uq_product_farm_id_name"),
+        UniqueConstraint("farm_id", "catalog_product_id", name="uq_product_farm_catalog"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     farm_id: Mapped[uuid.UUID] = mapped_column(
@@ -92,6 +95,10 @@ class Product(Base):
     density_kg_l: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
     preharvest_interval_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
     reentry_h: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # The global catalogue row it was added from (D-137); null = the farm's own product.
+    catalog_product_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("catalog_product.id", ondelete="SET NULL"), nullable=True
+    )
     # Low-stock alert level in the product's unit; null = off.
     min_stock: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
     version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))

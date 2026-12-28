@@ -28,6 +28,7 @@ from app.modules.catalog.models import (
     Variety,
     VarietyChill,
 )
+from app.modules.catalog.product_sources import load_products, summary
 from app.modules.weather.models import GddMethod
 
 CATALOG_DIR = REPO_ROOT / "data" / "catalog"
@@ -860,8 +861,17 @@ def load_catalog(catalog_dir: Path | None = None) -> None:
     print(_summary(catalog))
 
 
+def load_product_catalog() -> None:
+    """The global product catalogue, from data/catalog/sources (D-137)."""
+    with SessionLocal() as db:
+        result = load_products(db)
+        db.commit()
+    print(summary(result))
+
+
 def main() -> None:
     load_catalog()
+    load_product_catalog()
 
 
 if __name__ == "__main__":

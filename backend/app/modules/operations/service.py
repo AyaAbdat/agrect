@@ -189,6 +189,8 @@ def _product_out(row: Product) -> ProductOut:
         preharvest_interval_days=row.preharvest_interval_days,
         reentry_h=row.reentry_h,
         min_stock=row.min_stock,
+        catalog_product_id=row.catalog_product_id,
+        custom=row.catalog_product_id is None,
         version=row.version,
         created_at=row.created_at,
         updated_at=row.updated_at,
@@ -235,7 +237,16 @@ def list_products(db: Session, farm: Farm) -> ProductListOut:
     return ProductListOut(products=[_product_out(row) for row in rows])
 
 
-def create_product(db: Session, farm: Farm, user: AppUser, body: ProductIn) -> ProductOut:
+def create_product(
+    db: Session,
+    farm: Farm,
+    user: AppUser,
+    body: ProductIn,
+    *,
+    catalog_product_id: uuid.UUID | None = None,
+    commit: bool = True,
+) -> ProductOut:
+    """``commit=False`` leaves the save to a caller that writes more in one transaction."""
     name = _clean_name(body.name)
     if not name:
         raise AppError("validation_error", 422, {"name": "operations.product_name_required"})
@@ -257,6 +268,7 @@ def create_product(db: Session, farm: Farm, user: AppUser, body: ProductIn) -> P
         preharvest_interval_days=body.preharvest_interval_days,
         reentry_h=body.reentry_h,
         min_stock=body.min_stock,
+        catalog_product_id=catalog_product_id,
         version=1,
         updated_at=now,
     )
@@ -274,7 +286,8 @@ def create_product(db: Session, farm: Farm, user: AppUser, body: ProductIn) -> P
     )
     if row.min_stock is not None:
         schedule_evaluation(db, farm.id, "product.min_stock")
-    db.commit()
+    if commit:
+        db.commit()
     db.refresh(row)
     return _product_out(row)
 

@@ -15,6 +15,11 @@ const CODES: Record<string, string> = {
   "conflict.version": "inventories.errors.conflict",
   "conflict.version_required": "inventories.errors.conflict",
   "price.not_found": "inventories.errors.missing",
+  "stock.quantity_positive": "inventories.errors.quantity",
+  "stock.pack_size_positive": "inventories.errors.quantity",
+  "stock.unit_mismatch": "inventories.errors.unitMismatch",
+  "operations.product_name_taken": "inventories.errors.nameTaken",
+  "catalog.product_not_found": "inventories.errors.missing",
   "stock_move.not_found": "inventories.errors.missing",
 }
 

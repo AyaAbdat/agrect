@@ -174,6 +174,9 @@ const PersonPage = lazy(() =>
 const MapsPage = lazy(() =>
   import("./features/maps/MapsPage").then((m) => ({ default: m.MapsPage })),
 )
+const CatalogPage = lazy(() =>
+  import("./features/catalog/CatalogPage").then((m) => ({ default: m.CatalogPage })),
+)
 const CompliancePage = lazy(() =>
   import("./features/compliance/CompliancePage").then((m) => ({ default: m.CompliancePage })),
 )
@@ -315,6 +318,7 @@ export function App() {
             element={suspended(<ParameterDetailPage />)}
           />
           <Route path="/blocks/:blockId/costs" element={suspended(<BlockCostsPage />)} />
+          <Route path="/catalog" element={suspended(<CatalogPage />)} />
           <Route path="/costs" element={suspended(<FarmCostsPage />)} />
           <Route path="/team/machines/:machineId" element={suspended(<MachineDetailPage />)} />
           <Route path="/team/people/:workerId" element={suspended(<PersonPage />)} />

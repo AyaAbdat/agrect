@@ -18,6 +18,8 @@ from app.modules.access.router import public_router as access_public_router
 from app.modules.alerts.router import farm_router as alerts_farm_router
 from app.modules.auth.router import router as auth_router
 from app.modules.captures.router import farm_router as captures_farm_router
+from app.modules.catalog.product_router import farm_router as catalog_stock_router
+from app.modules.catalog.product_router import router as catalog_product_router
 from app.modules.catalog.router import farm_router as phenology_router
 from app.modules.catalog.router import router as catalog_router
 from app.modules.compare.router import farm_router as compare_farm_router
@@ -115,6 +117,8 @@ def create_app() -> FastAPI:
     app.include_router(access_farm_router, prefix="/v1")
     app.include_router(farms_router, prefix="/v1")
     app.include_router(catalog_router, prefix="/v1")
+    app.include_router(catalog_product_router, prefix="/v1")
+    app.include_router(catalog_stock_router, prefix="/v1")
     app.include_router(phenology_router, prefix="/v1")
     app.include_router(phenology_blocks_router, prefix="/v1")
     app.include_router(phenology_seasons_router, prefix="/v1")

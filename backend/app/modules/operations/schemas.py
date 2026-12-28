@@ -59,9 +59,10 @@ class ApiModel(BaseModel):
 
 
 class ProductIn(BaseModel):
+    # Only the name is needed (D-137); kind and unit can be set later on the label form.
     name: str
-    kind: ProductKind
-    unit: ProductUnit
+    kind: ProductKind = ProductKind.other
+    unit: ProductUnit = ProductUnit.unit
     active_ingredient: str | None = None
     nutrient_n_pct: OptionalDecimal = None
     nutrient_p2o5_pct: OptionalDecimal = None
@@ -101,6 +102,9 @@ class ProductOut(ApiModel):
     preharvest_interval_days: int | None
     reentry_h: int | None
     min_stock: Decimal | None
+    catalog_product_id: uuid.UUID | None
+    # The farm's own product, not from the catalogue.
+    custom: bool
     version: int
     created_at: datetime
     updated_at: datetime

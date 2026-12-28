@@ -37,7 +37,8 @@
     "alerts": "Alertes et tâches",
     "pivotLogs": "Journal du pivot",
     "pivotCosts": "Coûts du pivot",
-    "pivotSettings": "Réglages du pivot"
+    "pivotSettings": "Réglages du pivot",
+    "catalog": "Catalogue produits"
   },
   "top": {
     "allBlocks": "Tous les blocs",
@@ -1598,7 +1599,9 @@
       "dateTaken": "Un tarif commence déjà à cette date.",
       "personOrJob": "Choisissez une personne ou un poste.",
       "machine": "Choisissez une machine.",
-      "moneyForbidden": "Vous n'avez pas accès à ces montants."
+      "moneyForbidden": "Vous n'avez pas accès à ces montants.",
+      "unitMismatch": "Ce produit est compté dans un autre type d'unité",
+      "nameTaken": "Vous avez déjà votre propre produit à ce nom. Renommez-le d'abord, ou ajoutez-lui du stock."
     }
   },
   "team": {
@@ -4198,6 +4201,101 @@
     "errors": {
       "end": "La fin de journée doit être après le début.",
       "late": "Choisissez une heure pendant la journée de travail."
+    }
+  },
+  "catalog": {
+    "title": "Catalogue",
+    "sub": "Trouvez un produit et ajoutez-le à votre stock.",
+    "search": "Chercher un produit, une marque ou une matière active",
+    "type": "Type de produit",
+    "allTypes": "Tous les types",
+    "filters": {
+      "all": "Tous",
+      "preferred": "Préférés",
+      "timac": "Timac",
+      "mixed": "Mixte",
+      "mine": "Mes produits"
+    },
+    "types": {
+      "fertiliser": "Engrais",
+      "biostimulant": "Biostimulant",
+      "soil_amendment": "Amendement du sol",
+      "crop_protection": "Protection des cultures",
+      "biocontrol": "Biocontrôle",
+      "seed": "Semence"
+    },
+    "count": "Produits trouvés : {{count}}",
+    "showMore": "Afficher plus",
+    "noneTitle": "Aucun produit trouvé",
+    "noneText": "Essayez un autre mot ou filtre, ou ajoutez le produit vous-même.",
+    "inMyStock": "Dans mes produits",
+    "pick": "Choisir dans le catalogue",
+    "checkLabel": "À vérifier sur l'étiquette",
+    "less": "Moins",
+    "more": "Plus",
+    "formulation": "Formulation",
+    "sourceCategory": "Catégorie dans la source",
+    "composition": "Composition",
+    "notEnoughData": "Données insuffisantes",
+    "notStated": "Non indiqué",
+    "doses": "Doses",
+    "dosesMissing": "Données insuffisantes. Suivez l'étiquette du produit acheté.",
+    "dosesNote": "Doses publiées en Algérie par le fournisseur ou l'index national. L'étiquette du produit acheté passe toujours en premier.",
+    "cropNotStated": "Culture non indiquée",
+    "crops": "Cultures",
+    "foreignLabel": "D'après l'étiquette vendue dans ce pays : {{country}}. Elle peut différer en Algérie.",
+    "claims": "Ce que dit le fabricant",
+    "claimsNote": "Les mots du fabricant, pas un conseil d'AGRECT.",
+    "sources": "Sources",
+    "sourceNames": {
+      "timac": "Timac Agro Algérie",
+      "profert": "Profert Algérie",
+      "preferred": "Liste des préférés"
+    },
+    "countries": {
+      "algeria": "Algérie",
+      "jordan": "Jordanie",
+      "france": "France",
+      "chile": "Chili",
+      "peru": "Pérou"
+    },
+    "add": {
+      "title": "Ajouter à mon stock",
+      "pack": "Conditionnement",
+      "loose": "Autre quantité",
+      "packs": "Nombre d'emballages",
+      "quantity": "Quantité",
+      "unit": "Unité",
+      "total": "Total ajouté : {{amount}}",
+      "price": "Prix en DZD par {{unit}}",
+      "save": "Ajouter",
+      "back": "Retour au produit",
+      "done": "Ajouté à mon stock : {{amount}}",
+      "chooseUnit": "Choisir l'unité",
+      "unitError": "Choisissez l'unité"
+    },
+    "own": {
+      "title": "Ajouter votre produit",
+      "sub": "Pour un produit absent du catalogue. Seule votre ferme le voit.",
+      "label": "Enregistrer et remplir l'étiquette complète",
+      "emptyTitle": "Aucun produit à vous pour le moment"
+    },
+    "stock": {
+      "title": "Mon stock",
+      "emptyTitle": "Votre stock est vide",
+      "emptyText": "Choisissez un produit dans le catalogue pour commencer.",
+      "change": "Modifier la quantité de {{product}}",
+      "countSub": "Saisissez ce que vous avez maintenant. L'écart est gardé dans l'historique du stock.",
+      "countLabel": "Quantité actuelle ({{unit}})",
+      "countNote": "Comptage du stock",
+      "countError": "Saisissez zéro ou plus",
+      "history": "Historique et achats du stock"
+    },
+    "methods": {
+      "foliar": "Sur le feuillage",
+      "soil": "Au sol",
+      "fertigation": "Fertigation",
+      "seed treatment": "Traitement de semences"
     }
   }
 }

@@ -168,7 +168,7 @@ ROUTE_PARTS: _R = [
     (r"/v1/(operations|products)/\*", "pests_spraying", "add_logs"),
     (r"/v1/calc/operation-product", "pests_spraying", None),
     # Stock and costs: amounts are hidden by the money switches; price writes need money access.
-    (r"/v1/farms/\*/(stock|stock-moves)", "pests_spraying", "add_logs"),
+    (r"/v1/farms/\*/(stock|stock-moves|stock/from-catalog)", "pests_spraying", "add_logs"),
     (r"/v1/stock-moves/\*", "pests_spraying", "add_logs"),
     (r"/v1/farms/\*/prices", ANY_MEMBER, ANY_MEMBER),
     (r"/v1/prices/\*", ANY_MEMBER, ANY_MEMBER),
@@ -426,6 +426,7 @@ _KEY_HINTS = (
     ("revenue", "sales"),
     ("sales", "sales"),
     ("product", "inputs"),
+    ("unit_price", "inputs"),  # a product added to stock from the catalogue (D-137)
     ("input", "inputs"),
 )
 

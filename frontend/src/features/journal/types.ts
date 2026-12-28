@@ -76,6 +76,9 @@ export type Product = {
   preharvest_interval_days: number | null
   reentry_h: number | null
   min_stock: string | null
+  /** The catalogue product it was added from; null = the farm's own (D-137). */
+  catalog_product_id: string | null
+  custom: boolean
   version: number
   created_at: string
   updated_at: string

@@ -37,7 +37,8 @@
     "alerts": "Alerts and tasks",
     "pivotLogs": "Pivot logs",
     "pivotCosts": "Pivot costs",
-    "pivotSettings": "Pivot settings"
+    "pivotSettings": "Pivot settings",
+    "catalog": "Product catalog"
   },
   "top": {
     "allBlocks": "All blocks",
@@ -1598,7 +1599,9 @@
       "dateTaken": "A rate already starts on this date.",
       "personOrJob": "Choose a person or a job.",
       "machine": "Choose a machine.",
-      "moneyForbidden": "You do not have access to these amounts."
+      "moneyForbidden": "You do not have access to these amounts.",
+      "unitMismatch": "This product is counted in another kind of unit",
+      "nameTaken": "You already have your own product with this name. Rename it first, or add stock to it."
     }
   },
   "team": {
@@ -4198,6 +4201,101 @@
     "errors": {
       "end": "The workday must end after it starts.",
       "late": "Choose a time within the workday."
+    }
+  },
+  "catalog": {
+    "title": "Catalog",
+    "sub": "Find a product and add it to your stock.",
+    "search": "Search a product, brand or active ingredient",
+    "type": "Product type",
+    "allTypes": "All types",
+    "filters": {
+      "all": "All",
+      "preferred": "Preferred",
+      "timac": "Timac",
+      "mixed": "Mixed",
+      "mine": "My products"
+    },
+    "types": {
+      "fertiliser": "Fertiliser",
+      "biostimulant": "Biostimulant",
+      "soil_amendment": "Soil amendment",
+      "crop_protection": "Crop protection",
+      "biocontrol": "Biocontrol",
+      "seed": "Seed"
+    },
+    "count": "Products found: {{count}}",
+    "showMore": "Show more",
+    "noneTitle": "No product found",
+    "noneText": "Try another word or filter, or add the product yourself.",
+    "inMyStock": "In my products",
+    "pick": "Pick from catalog",
+    "checkLabel": "Check on the label",
+    "less": "Less",
+    "more": "More",
+    "formulation": "Formulation",
+    "sourceCategory": "Category in the source",
+    "composition": "Composition",
+    "notEnoughData": "Not enough data",
+    "notStated": "Not stated",
+    "doses": "Doses",
+    "dosesMissing": "Not enough data. Follow the label of the product you bought.",
+    "dosesNote": "Doses published in Algeria by the supplier or the national index. The label of the product you bought always comes first.",
+    "cropNotStated": "Crop not stated",
+    "crops": "Crops",
+    "foreignLabel": "From the label sold in this country: {{country}}. It may differ in Algeria.",
+    "claims": "What the maker says",
+    "claimsNote": "The maker's own words, not AGRECT advice.",
+    "sources": "Sources",
+    "sourceNames": {
+      "timac": "Timac Agro Algeria",
+      "profert": "Profert Algeria",
+      "preferred": "Preferred list"
+    },
+    "countries": {
+      "algeria": "Algeria",
+      "jordan": "Jordan",
+      "france": "France",
+      "chile": "Chile",
+      "peru": "Peru"
+    },
+    "add": {
+      "title": "Add to my stock",
+      "pack": "Pack size",
+      "loose": "Other amount",
+      "packs": "Number of packs",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "total": "Total added: {{amount}}",
+      "price": "Price in DZD per {{unit}}",
+      "save": "Add",
+      "back": "Back to the product",
+      "done": "Added to my stock: {{amount}}",
+      "chooseUnit": "Choose the unit",
+      "unitError": "Choose the unit"
+    },
+    "own": {
+      "title": "Add your own product",
+      "sub": "For a product that is not in the catalog. Only your farm sees it.",
+      "label": "Save and fill in the full label",
+      "emptyTitle": "No product of your own yet"
+    },
+    "stock": {
+      "title": "My stock",
+      "emptyTitle": "Your stock is empty",
+      "emptyText": "Pick a product from the catalog to start.",
+      "change": "Change the quantity of {{product}}",
+      "countSub": "Enter what you have now. The difference is kept in the stock history.",
+      "countLabel": "Quantity now ({{unit}})",
+      "countNote": "Stock count",
+      "countError": "Enter zero or more",
+      "history": "Stock history and purchases"
+    },
+    "methods": {
+      "foliar": "On the leaves",
+      "soil": "On the soil",
+      "fertigation": "Fertigation",
+      "seed treatment": "Seed treatment"
     }
   }
 }

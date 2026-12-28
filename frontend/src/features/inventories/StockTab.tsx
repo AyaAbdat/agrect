@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { Link } from "react-router"
 import { useAuth } from "../../app/auth"
 import { apiGet, apiSend } from "../../lib/api"
 import { formatMediumDate } from "../weather/format"
@@ -133,11 +134,11 @@ export function StockTab() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         <IfCanAdd part="pests_spraying" action="add_logs">
           <button
             type="button"
-            className={outlineBtn}
+            className={`${outlineBtn} min-h-11`}
             onClick={() => setAdjustOpen(true)}
             disabled={products.length === 0}
           >
@@ -145,12 +146,15 @@ export function StockTab() {
           </button>
           <button
             type="button"
-            className={primaryBtn}
+            className={`${outlineBtn} min-h-11`}
             onClick={() => setPurchaseOpen(true)}
             disabled={products.length === 0}
           >
             {t("inventories.stock.recordPurchase")}
           </button>
+          <Link to="/catalog" className={`${primaryBtn} inline-flex min-h-11 items-center`}>
+            {t("catalog.pick")}
+          </Link>
         </IfCanAdd>
       </div>
       <section className={cardClass}>

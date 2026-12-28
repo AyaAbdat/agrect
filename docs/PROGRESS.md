@@ -2,7 +2,7 @@
 
 ## Current state
 
-Daily attendance sheet done (P5a, D-136)
+Product catalogue done (P7, D-137)
 
 ## Done
 
@@ -76,6 +76,7 @@ Daily attendance sheet done (P5a, D-136)
 - P6b farm logo: Settings › Farm logo (preview, upload, replace, remove; farm settings + add), logo or initials with the farm name on the phone Today screen and in the farm menu
 - P5b location on captures: "Add my location" with accuracy (or placed on the map on a computer), block found from the point, pin and Directions in the journal, kept by the offline queue (migration 0051, D-135)
 - P5a daily attendance: one row per person with status, times and note, "Mark everyone present", workday hours and Late after in Settings, reminder on Today, filled/edited by, monthly totals per person (migration 0052, D-136)
+- P7 product catalogue: 299 products from the three source files, search and filters, Add to my stock, own products, My stock with tap-to-change quantity, Pick from catalog on the stock screens (migration 0053, D-137)
 
 ## Next
 

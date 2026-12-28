@@ -2,6 +2,7 @@ import enum
 import uuid
 from datetime import datetime
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import (
     Boolean,
@@ -17,7 +18,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -322,3 +323,46 @@ class FarmStagePref(Base):
     )
     hidden: Mapped[bool] = mapped_column(Boolean, nullable=False)
     local_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
+
+class CatalogProduct(Base):
+    """One product of the global catalogue (D-137), the same for every farm.
+
+    Filled by the loader from data/catalog/sources; a farm's own products are `product` rows.
+    """
+
+    __tablename__ = "catalog_product"
+    __table_args__ = (
+        UniqueConstraint("source", "source_id", name="uq_catalog_product_source"),
+        CheckConstraint(
+            "source IN ('timac','profert','preferred')", name="catalog_product_source_known"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    source: Mapped[str] = mapped_column(String(16), nullable=False)
+    source_id: Mapped[str] = mapped_column(String(120), nullable=False)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    brand: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    product_type: Mapped[str] = mapped_column(String(24), nullable=False)
+    category: Mapped[str | None] = mapped_column(Text, nullable=True)
+    subcategory: Mapped[str | None] = mapped_column(Text, nullable=True)
+    formulation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    physical_form: Mapped[str | None] = mapped_column(Text, nullable=True)
+    composition: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
+    packaging: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
+    target_crops: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    technology_claims: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
+    # Relative to data/catalog/images; null when no picture is on disk.
+    image_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    country_source: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    low_confidence_fields: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    # Every dose, foreign ones too (dose_hidden_reason): read them only through products.py.
+    doses: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
+    # What each source says, whole; more than one after a merge.
+    sources: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
+    search_key: Mapped[str] = mapped_column(Text, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )

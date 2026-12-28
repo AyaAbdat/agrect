@@ -607,7 +607,9 @@ def list_prices(db: Session, farm: Farm) -> PriceListOut:
     return PriceListOut(prices=[_price_out(row) for row in rows])
 
 
-def create_price(db: Session, farm: Farm, user: AppUser, body: PriceIn) -> PriceOut:
+def create_price(
+    db: Session, farm: Farm, user: AppUser, body: PriceIn, *, commit: bool = True
+) -> PriceOut:
     if body.dzd_per_unit <= 0:
         raise AppError("validation_error", 422, {"dzd_per_unit": "inputs.price_must_be_positive"})
     if body.resource == PriceResource.product:
@@ -645,7 +647,8 @@ def create_price(db: Session, farm: Farm, user: AppUser, body: PriceIn) -> Price
         reason=None,
     )
     _recompute_after_price(db, farm, body.resource, product_id)
-    db.commit()
+    if commit:
+        db.commit()
     db.refresh(row)
     return _price_out(row)
 
@@ -755,7 +758,9 @@ def list_stock_moves(db: Session, farm: Farm) -> StockMoveListOut:
     return StockMoveListOut(moves=[_move_out(row) for row in rows])
 
 
-def create_stock_move(db: Session, farm: Farm, user: AppUser, body: StockMoveIn) -> StockMoveOut:
+def create_stock_move(
+    db: Session, farm: Farm, user: AppUser, body: StockMoveIn, *, commit: bool = True
+) -> StockMoveOut:
     if body.kind not in (StockMoveKind.purchase, StockMoveKind.adjustment):
         raise AppError("validation_error", 422, {"kind": "inputs.move_kind_not_allowed"})
     _product_for_farm(db, farm, body.product_id)
@@ -772,7 +777,8 @@ def create_stock_move(db: Session, farm: Farm, user: AppUser, body: StockMoveIn)
     db.add(row)
     db.flush()
     publish("stock.moved", {"db": db, "farm_id": farm.id})
-    db.commit()
+    if commit:
+        db.commit()
     db.refresh(row)
     return _move_out(row)
 

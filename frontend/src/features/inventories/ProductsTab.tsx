@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { Link } from "react-router"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -69,11 +70,14 @@ export function ProductsTab() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
         <IfCanAdd part="pests_spraying">
-          <button type="button" className={primaryBtn} onClick={openCreate}>
+          <button type="button" className={`${outlineBtn} min-h-11`} onClick={openCreate}>
             {t("journal.newProduct")}
           </button>
+          <Link to="/catalog" className={`${primaryBtn} inline-flex min-h-11 items-center`}>
+            {t("catalog.pick")}
+          </Link>
         </IfCanAdd>
       </div>
       <section className={cardClass}>
@@ -88,7 +92,7 @@ export function ProductsTab() {
             </IfCanAdd>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[720px] text-start text-[13px]">
               <thead className="text-[11px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">

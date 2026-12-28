@@ -5,6 +5,7 @@ from app.modules.alerts.models import Alert, AlertRule, AlertSettings
 from app.modules.auth.models import AppUser, PasswordReset
 from app.modules.captures.models import Capture
 from app.modules.catalog.models import (
+    CatalogProduct,
     Crop,
     CropScale,
     FarmStagePref,
@@ -108,6 +109,7 @@ __all__ = [
     "WaterPermit",
     "Capture",
     "CostLine",
+    "CatalogProduct",
     "Crop",
     "DashboardChart",
     "CropScale",

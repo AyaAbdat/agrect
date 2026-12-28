@@ -24,6 +24,7 @@ export const farmNav: NavItem[] = [
   { to: "/harvest", labelKey: "nav.harvest", phase: "mvp", part: "growth_harvest" },
   { to: "/records", labelKey: "nav.records", phase: "mvp", part: "records_compliance" },
   { to: "/compliance", labelKey: "nav.compliance", phase: "mvp", part: "records_compliance" },
+  { to: "/catalog", labelKey: "nav.catalog", phase: "mvp", part: "pests_spraying" },
   { to: "/costs", labelKey: "nav.costs", phase: "mvp", part: null },
   { to: "/alerts", labelKey: "nav.alerts", phase: "mvp", part: null },
 ]
