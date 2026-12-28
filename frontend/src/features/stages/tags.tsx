@@ -15,7 +15,7 @@ export function StatusTag({ label }: { label: StageLabel }) {
   const { t } = useTranslation()
   const status = STATUS[label]
   return (
-    <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${status.className}`}>
+    <span className={`inline-flex rounded-full px-2 py-0.5 text-[12px] font-semibold ${status.className}`}>
       {t(status.key)}
     </span>
   )
@@ -31,7 +31,7 @@ export function SourcePill({
   const { t } = useTranslation()
   const entered = source === "entered"
   const label = t(entered ? "stages.entered" : "stages.literature")
-  const className = `inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+  const className = `inline-flex rounded-full px-2 py-0.5 text-[12px] font-semibold ${
     entered ? "bg-mint text-pri" : "bg-[#E5E7EB] text-mut"
   }`
   if (entered || citation === null || citation === undefined || citation === "") {

@@ -104,14 +104,14 @@ function MaintenanceStatusBadge({ item }: { item: MaintenanceItem }) {
   const { t } = useTranslation()
   if (item.due.overdue) {
     return (
-      <span className="inline-flex rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[11px] font-semibold text-red">
+      <span className="inline-flex rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[12px] font-semibold text-red">
         {t("team.machines.maintenance.statusOverdue")}
       </span>
     )
   }
   if (item.due.due_by_hours || item.due.due_by_date) {
     return (
-      <span className="inline-flex rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-amb">
+      <span className="inline-flex rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
         {t("team.machines.maintenance.statusDue")}
       </span>
     )
@@ -123,13 +123,13 @@ function MaintenanceStatusBadge({ item }: { item: MaintenanceItem }) {
     item.due.next_due_h === null
   ) {
     return (
-      <span className="inline-flex rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[11px] font-semibold text-mut">
+      <span className="inline-flex rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
         {t("team.machines.maintenance.statusNeverDone")}
       </span>
     )
   }
   return (
-    <span className="inline-flex rounded-full bg-mint px-2 py-0.5 text-[11px] font-semibold text-pri">
+    <span className="inline-flex rounded-full bg-mint px-2 py-0.5 text-[12px] font-semibold text-pri">
       {t("team.machines.maintenance.statusOk")}
     </span>
   )
@@ -262,14 +262,14 @@ export function MachineDetailPage() {
           </Link>
           <div className="mt-1 flex flex-wrap items-center gap-2.5">
             <h1 className="text-[24px] font-bold leading-tight">{machine.name}</h1>
-            <span className="inline-flex rounded-full border border-line px-2.5 py-0.5 text-[11px] font-semibold text-mut">
+            <span className="inline-flex rounded-full border border-line px-2.5 py-0.5 text-[12px] font-semibold text-mut">
               {t(`team.machines.types.${machine.type}`)}
             </span>
             <span className="inline-flex rounded-full border border-line px-2.5 py-0.5 text-[12px] font-semibold text-mut">
               {t(`team.machines.categories.${machine.category}`)}
             </span>
             <span
-              className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+              className={`inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
                 machine.status === "ok" ? "bg-mint text-pri" : "bg-[#FEF3C7] text-amb"
               }`}
             >
@@ -352,7 +352,7 @@ export function MachineDetailPage() {
           </div>
           <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
-              <p className="text-[11px] text-mut">{t("team.machines.hours")}</p>
+              <p className="text-[12px] text-mut">{t("team.machines.hours")}</p>
               <p className="text-[16px] font-bold" dir="ltr">
                 {t("team.machines.hoursValue", {
                   hours: formatNumber(asNumber(uses.hours), 1, lang),
@@ -360,7 +360,7 @@ export function MachineDetailPage() {
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-mut">{t("team.machines.fuel")}</p>
+              <p className="text-[12px] text-mut">{t("team.machines.fuel")}</p>
               <p className="text-[16px] font-bold" dir="ltr">
                 {t("team.machines.litersValue", {
                   liters: formatNumber(asNumber(uses.fuel_l), 1, lang),
@@ -368,7 +368,7 @@ export function MachineDetailPage() {
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-mut">{t("team.machines.area")}</p>
+              <p className="text-[12px] text-mut">{t("team.machines.area")}</p>
               <p className="text-[16px] font-bold" dir="ltr">
                 {t("team.machines.areaValue", {
                   area: formatNumber(asNumber(uses.area_ha), 2, lang),
@@ -376,7 +376,7 @@ export function MachineDetailPage() {
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-mut">{t("team.machines.avgWorkRate")}</p>
+              <p className="text-[12px] text-mut">{t("team.machines.avgWorkRate")}</p>
               <p className="text-[16px] font-bold" dir="ltr">
                 {uses.avg_work_rate_ha_h !== null
                   ? t("team.machines.workRateValue", {
@@ -438,7 +438,7 @@ export function MachineDetailPage() {
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[760px] text-start text-[13px]">
-              <thead className="text-[11px] uppercase tracking-wide text-mut">
+              <thead className="text-[12px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
                   <th className="py-2 text-start font-semibold">
                     {t("team.machines.maintenance.task")}

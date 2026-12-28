@@ -99,7 +99,7 @@ export function SeasonTimelinePage() {
           >
             <Plus className="size-4" aria-hidden="true" />
             <span>{t("timeline.addCrop")}</span>
-            <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+            <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
               {t("timeline.phase2")}
             </span>
           </button>
@@ -120,14 +120,14 @@ export function SeasonTimelinePage() {
           <div className="overflow-x-auto" dir="ltr">
             <div className="flex min-w-[760px] items-center border-b border-line bg-white px-5 py-3">
               <div
-                className="w-[180px] shrink-0 text-[11px] font-semibold uppercase tracking-wider text-mut"
+                className="w-[180px] shrink-0 text-[12px] font-semibold uppercase tracking-wider text-mut"
                 dir={lang === "ar" ? "rtl" : "ltr"}
               >
                 {t("timeline.colBlock")}
               </div>
               <div className="grid flex-1 grid-cols-12">
                 {monthLabels(lang).map((label, idx) => (
-                  <span key={idx} className="text-center text-[11px] font-medium text-mut">
+                  <span key={idx} className="text-center text-[12px] font-medium text-mut">
                     {label}
                   </span>
                 ))}

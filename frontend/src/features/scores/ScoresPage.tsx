@@ -84,7 +84,7 @@ export function ScoresPage() {
             <p className={`mt-1 text-[28px] font-bold ${BAND_TEXT[bandOf(data.farm[tile.key])]}`} dir="ltr">
               {fmt(data.farm[tile.key])}
             </p>
-            {tile.key === "score" ? <p className="text-[11px] text-mut">0–100</p> : null}
+            {tile.key === "score" ? <p className="text-[12px] text-mut">0–100</p> : null}
           </div>
         ))}
       </div>
@@ -117,7 +117,7 @@ export function ScoresPage() {
         <section className={cardClass}>
           <h2 className="mb-2 text-[15px] font-bold">{t("scores.perBlock")}</h2>
           <table className="w-full text-[13px]">
-            <thead className="text-[11px] uppercase tracking-wide text-mut">
+            <thead className="text-[12px] uppercase tracking-wide text-mut">
               <tr className="border-b border-line">
                 <th className="py-2 text-start">{t("scores.block")}</th>
                 <th className="py-2 text-start">{t("scores.water")}</th>
@@ -138,7 +138,7 @@ export function ScoresPage() {
                       <Link to={`/plans?block_id=${row.block_id}`} className="font-semibold text-pri">
                         {row.name}
                       </Link>
-                      {!row.has_plan ? <p className="text-[11px] text-mut">{t("scores.noPlan")}</p> : null}
+                      {!row.has_plan ? <p className="text-[12px] text-mut">{t("scores.noPlan")}</p> : null}
                     </td>
                     {(["water", "soil", "crop", "score"] as const).map((key) => (
                       <td key={key} className={`py-2.5 ${key === "score" ? "font-bold" : ""} ${BAND_TEXT[bandOf(row[key])]}`} dir="ltr">

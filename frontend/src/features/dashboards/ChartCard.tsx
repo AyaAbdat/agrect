@@ -72,14 +72,14 @@ function TooltipSourceTag({ source }: { source: SeriesSource | null }) {
   if (source === null) return null
   if (source === "calculated_unverified") {
     return (
-      <span className="shrink-0 rounded-full bg-[#FEF3C7] px-1.5 py-0.5 text-[10px] font-semibold text-amb">
+      <span className="shrink-0 rounded-full bg-[#FEF3C7] px-1.5 py-0.5 text-[12px] font-semibold text-amb">
         {t("dashboards.sourceUnverified")}
       </span>
     )
   }
   return (
     <span
-      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${sourceBadgeClass(source)}`}
+      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[12px] font-semibold ${sourceBadgeClass(source)}`}
     >
       {t(sourceKey(source))}
     </span>
@@ -235,7 +235,7 @@ export function ChartCard({
       </div>
 
       {spec0 !== null ? (
-        <div className="flex flex-wrap gap-3 text-[11px] text-mut">
+        <div className="flex flex-wrap gap-3 text-[12px] text-mut">
           <span className="inline-flex items-center gap-1.5">
             <span
               className={bar0 ? "inline-block size-2.5 rounded-[2px]" : "inline-block h-0.5 w-4"}

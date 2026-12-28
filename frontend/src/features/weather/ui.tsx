@@ -15,7 +15,7 @@ export const primaryBtn = "h-9 rounded-full bg-pri px-4 text-[13px] font-semibol
 export function BlockOverrideTag() {
   const { t } = useTranslation()
   return (
-    <span className="shrink-0 rounded-full bg-mint px-2 py-0.5 text-[10px] font-semibold text-pri">
+    <span className="shrink-0 rounded-full bg-mint px-2 py-0.5 text-[12px] font-semibold text-pri">
       {t("weather.blockOverride")}
     </span>
   )
@@ -26,7 +26,7 @@ export function SourceTag({ kind }: { kind: "estimated" | "calculated" }) {
   const estimated = kind === "estimated"
   return (
     <span
-      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+      className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
         estimated ? "bg-[#E5E7EB] text-mut" : "bg-mint text-pri"
       }`}
     >
@@ -86,12 +86,12 @@ export function FieldLabel({
     <span className="mb-1.5 flex items-start justify-between gap-2">
       <span className="text-[13px] font-semibold">{label}</span>
       {tag === "required" ? (
-        <span className="shrink-0 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb">
+        <span className="shrink-0 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
           {t("weather.required")}
         </span>
       ) : null}
       {tag === "optional" ? (
-        <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+        <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
           {t("weather.optional")}
         </span>
       ) : null}
@@ -130,7 +130,7 @@ export function ChoiceChip({
       <span className={className}>
         {children}
         {badge !== undefined ? (
-          <span className="rounded-full bg-[#E5E7EB] px-1.5 py-0.5 text-[10px] text-mut">{badge}</span>
+          <span className="rounded-full bg-[#E5E7EB] px-1.5 py-0.5 text-[12px] text-mut">{badge}</span>
         ) : null}
       </span>
     )
@@ -217,7 +217,7 @@ export function ChartLegend({
   items: { label: string; color: string; dashed?: boolean }[]
 }) {
   return (
-    <div className="mb-2 flex flex-wrap gap-3 text-[11px] text-mut">
+    <div className="mb-2 flex flex-wrap gap-3 text-[12px] text-mut">
       {items.map((item) => (
         <span key={item.label} className="inline-flex items-center gap-1.5">
           <span

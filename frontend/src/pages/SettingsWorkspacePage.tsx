@@ -51,7 +51,7 @@ export function SettingsWorkspacePage() {
                 </span>
                 <Badge className="bg-pri text-white">{t("settings.current")}</Badge>
               </div>
-              <p className="text-mut">{t("settings.openFieldText")}</p>
+              <p>{t("settings.openFieldText")}</p>
             </div>
             <div
               className="flex flex-col gap-2 rounded-[14px] border border-line bg-[#F9FAFB] p-4"

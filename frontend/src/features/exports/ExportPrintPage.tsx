@@ -69,7 +69,7 @@ export function ExportPrintPage() {
     <div
       dir={language === "ar" ? "rtl" : "ltr"}
       lang={language}
-      className="min-h-screen bg-bg px-4 py-6 text-text print:bg-white print:p-0"
+      className="min-h-screen bg-bg px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] text-text print:bg-white print:p-0"
     >
       <style>{"@page { size: A4 landscape; margin: 12mm }"}</style>
       <div className="mx-auto mb-4 flex max-w-[297mm] justify-between gap-2 print:hidden">

@@ -202,7 +202,7 @@ export function CapacityPage() {
             {t("station.ofPumps", { flow: flowText(summary.pumps_flow_m3h, lang) })}
           </p>
           {short ? (
-            <span className="mt-2 inline-flex rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[11px] font-semibold text-red">
+            <span className="mt-2 inline-flex rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[12px] font-semibold text-red">
               {t("station.shortBy", { flow: flowText(summary.short_by_m3h, lang) })}
             </span>
           ) : null}
@@ -211,7 +211,7 @@ export function CapacityPage() {
           <div className="flex items-start justify-between gap-2">
             <p className="text-[12px] text-mut">{t("station.hoursTile")}</p>
             <div className="flex items-center gap-2">
-              <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+              <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
                 {t("weather.optional")}
               </span>
               <SourceTag kind="calculated" />
@@ -230,7 +230,7 @@ export function CapacityPage() {
                 })}
               </p>
               {summary.fits_in_hours === false ? (
-                <span className="mt-2 inline-flex rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[11px] font-semibold text-red">
+                <span className="mt-2 inline-flex rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[12px] font-semibold text-red">
                   {t("station.hoursShort")}
                 </span>
               ) : null}
@@ -250,7 +250,7 @@ export function CapacityPage() {
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[640px] text-start text-[13px]">
-              <thead className="text-[11px] uppercase tracking-wide text-mut">
+              <thead className="text-[12px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
                   <th className="py-2 text-start font-semibold">{t("station.colShift")}</th>
                   <th className="py-2 text-start font-semibold">{t("station.colValves")}</th>

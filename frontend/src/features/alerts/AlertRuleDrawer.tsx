@@ -60,12 +60,12 @@ function InlineLabel({
     <span className="mb-1.5 flex items-center gap-2">
       <span className="text-[13px] font-semibold">{label}</span>
       {tag === "required" ? (
-        <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb">
+        <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
           {t("weather.required")}
         </span>
       ) : null}
       {tag === "optional" ? (
-        <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+        <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
           {t("weather.optional")}
         </span>
       ) : null}

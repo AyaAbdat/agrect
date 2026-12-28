@@ -203,7 +203,7 @@ export function MapsPage() {
               </button>
               <span className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-[#F3F5F3] px-4 text-[13px] font-semibold text-mut">
                 {t("maps.importDrone")}
-                <span className="rounded-full bg-[#E5E7EB] px-1.5 py-0.5 text-[10px]">{t("common.phase2")}</span>
+                <span className="rounded-full bg-[#E5E7EB] px-1.5 py-0.5 text-[12px]">{t("common.phase2")}</span>
               </span>
             </div>
           ) : null}
@@ -237,13 +237,13 @@ export function MapsPage() {
               <div className="grid grid-cols-2 gap-2">
                 {STATUSES.map((key) => (
                   <div key={key} className="rounded-xl bg-[#F9FAFB] p-2.5">
-                    <p className="flex items-center gap-1.5 text-[11px] text-mut">
+                    <p className="flex items-center gap-1.5 text-[12px] text-mut">
                       <span className="size-2 rounded-full" style={{ backgroundColor: STATUS_COLORS[key] }} />
                       {t(`maps.status.${key}`)}
                     </p>
                     <p className="text-[15px] font-bold" dir="ltr">
                       {ha(patchesQuery.data?.summary[`${key}_ha` as keyof PatchList["summary"]])}{" "}
-                      <span className="text-[11px] font-normal text-mut">ha</span>
+                      <span className="text-[12px] font-normal text-mut">ha</span>
                     </p>
                   </div>
                 ))}
@@ -271,7 +271,7 @@ export function MapsPage() {
                       </select>
                       <button
                         type="button"
-                        className="mt-1 text-[11px] font-semibold text-red hover:underline"
+                        className="mt-1 text-[12px] font-semibold text-red hover:underline"
                         onClick={() => void removePatch(patch)}
                       >
                         {t("people.delete")}

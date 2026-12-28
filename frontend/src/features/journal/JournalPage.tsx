@@ -87,7 +87,7 @@ function JournalSourceTag({ kind }: { kind: JournalItem["source"] }) {
   if (kind === null) return null
   return (
     <span
-      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${sourceBadgeClass(kind)}`}
+      className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold ${sourceBadgeClass(kind)}`}
     >
       {t(sourceKey(kind))}
     </span>
@@ -415,11 +415,11 @@ export function JournalPage() {
             <li key={`${item.kind}-${item.link_id}`} className="flex flex-wrap items-start gap-3 py-3">
               <div className="min-w-[120px]">
                 <p className="text-[13px] font-semibold">{formatMediumDate(item.date, lang)}</p>
-                <p className="text-[11px] text-mut" dir="ltr">
+                <p className="text-[12px] text-mut" dir="ltr">
                   {t("journal.isoWeek", { week: isoWeekText(item.date, lang) })}
                 </p>
               </div>
-              <span className="inline-flex rounded-full border border-line px-2 py-0.5 text-[11px] font-semibold">
+              <span className="inline-flex rounded-full border border-line px-2 py-0.5 text-[12px] font-semibold">
                 {t(itemTypeKey(item))}
               </span>
               <div className="min-w-0 flex-1">
@@ -474,12 +474,12 @@ export function JournalPage() {
                 ))}
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   {isCapture && captureCategory !== null ? (
-                    <span className="shrink-0 rounded-full border border-line bg-[#F9FAFB] px-2 py-0.5 text-[10px] font-semibold text-text">
+                    <span className="shrink-0 rounded-full border border-line bg-[#F9FAFB] px-2 py-0.5 text-[12px] font-semibold text-text">
                       {t(captureCategoryKey(captureCategory))}
                     </span>
                   ) : null}
                   {captureWaiting ? (
-                    <span className="shrink-0 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb">
+                    <span className="shrink-0 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
                       {t("captures.waitingForReview")}
                     </span>
                   ) : null}

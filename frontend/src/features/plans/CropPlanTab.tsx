@@ -198,7 +198,7 @@ export function CropPlanTab({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[780px] text-start text-[13px]">
-              <thead className="text-[11px] uppercase tracking-wide text-mut">
+              <thead className="text-[12px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
                   <th className="py-2 pe-3 text-start font-semibold">
                     {t("plans.cropPlan.colWeek")}
@@ -255,7 +255,7 @@ export function CropPlanTab({
                         <p className="font-semibold" dir="ltr">
                           {t("journal.isoWeek", { week: isoWeekText(week.week_start, lang) })}
                         </p>
-                        <p className="text-[11px] text-mut">
+                        <p className="text-[12px] text-mut">
                           {formatMediumDate(week.week_start, lang)}
                         </p>
                       </td>
@@ -269,7 +269,7 @@ export function CropPlanTab({
                             {planStage ?? "—"}
                           </span>
                           {actualStage !== null ? (
-                            <span className="block text-[11px] text-mut">
+                            <span className="block text-[12px] text-mut">
                               {t("plans.cropPlan.actualValue", { value: actualStage })}
                             </span>
                           ) : null}
@@ -285,7 +285,7 @@ export function CropPlanTab({
                             {planIrr ?? "—"}
                           </span>
                           {actualIrr !== null ? (
-                            <span className="block text-[11px] text-mut">
+                            <span className="block text-[12px] text-mut">
                               {t("plans.cropPlan.actualValue", { value: actualIrr })}
                             </span>
                           ) : null}
@@ -301,7 +301,7 @@ export function CropPlanTab({
                             {planNpk ?? "—"}
                           </span>
                           {actualNpk !== null ? (
-                            <span className="block text-[11px] text-mut">
+                            <span className="block text-[12px] text-mut">
                               {t("plans.cropPlan.actualValue", { value: actualNpk })}
                             </span>
                           ) : null}
@@ -319,7 +319,7 @@ export function CropPlanTab({
                               : "—"}
                           </span>
                           {actualTreatments !== null ? (
-                            <span className="block text-[11px] text-mut">
+                            <span className="block text-[12px] text-mut">
                               {t("plans.cropPlan.actualValue", { value: actualTreatments })}
                             </span>
                           ) : null}

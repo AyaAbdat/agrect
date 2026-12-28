@@ -197,7 +197,7 @@ export function MaintenanceTab({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-start text-[13px]">
-              <thead className="text-[11px] uppercase tracking-wide text-mut">
+              <thead className="text-[12px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
                   <th className="py-2 pe-3 text-start font-semibold">
                     {t("plans.maintenance.colEquipment")}
@@ -233,14 +233,14 @@ export function MaintenanceTab({
                     >
                       <td className="py-3 pe-3 align-top">
                         <p className="font-semibold text-text">{item.equipment}</p>
-                        <p className="text-[11px] text-mut">
+                        <p className="text-[12px] text-mut">
                           {kindLabel(item.kind, t)}
                           {item.task !== undefined && item.task !== "" ? ` · ${item.task}` : ""}
                         </p>
                         {item.editable === true ? (
                           <button
                             type="button"
-                            className="mt-1 text-[11px] font-semibold text-pri hover:underline"
+                            className="mt-1 text-[12px] font-semibold text-pri hover:underline"
                             onClick={() => openEditor(item)}
                           >
                             {t("plans.maintenance.item.edit")}
@@ -276,7 +276,7 @@ export function MaintenanceTab({
                             {formatDateCell(item.next_due, lang)}
                           </span>
                           {overdue ? (
-                            <span className="shrink-0 rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[10px] font-semibold text-red">
+                            <span className="shrink-0 rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[12px] font-semibold text-red">
                               {t("plans.maintenance.overdue")}
                             </span>
                           ) : null}
@@ -288,13 +288,13 @@ export function MaintenanceTab({
                       <td className="py-3 align-top">
                         {item.work_order !== null ? (
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex rounded-full border border-line bg-[#F9FAFB] px-2 py-0.5 text-[11px] font-semibold text-text">
+                            <span className="inline-flex rounded-full border border-line bg-[#F9FAFB] px-2 py-0.5 text-[12px] font-semibold text-text">
                               {workOrderStatusLabel(item.work_order.status, t)}
                             </span>
                             {item.editable === true ? (
                               <button
                                 type="button"
-                                className="text-[11px] font-semibold text-pri hover:underline"
+                                className="text-[12px] font-semibold text-pri hover:underline"
                                 onClick={() => void markDone(item)}
                               >
                                 {t("plans.maintenance.item.markDone")}

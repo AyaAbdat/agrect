@@ -397,14 +397,14 @@ function StatusTag({ status }: { status: BlockStatus }) {
   const { t } = useTranslation()
   if (status === "draft") {
     return (
-      <span className="shrink-0 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-amb">
+      <span className="shrink-0 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
         {t("blocks.draft")}
       </span>
     )
   }
   if (status === "complete") {
     return (
-      <span className="shrink-0 rounded-full bg-mint px-2 py-0.5 text-[11px] font-semibold text-pri">
+      <span className="shrink-0 rounded-full bg-mint px-2 py-0.5 text-[12px] font-semibold text-pri">
         {t("today.complete")}
       </span>
     )
@@ -418,7 +418,7 @@ function IrrigateMark({ status }: { status: IrrigationToday["status"] | undefine
   const ok = status === "ok"
   return (
     <span
-      className={`inline-flex w-fit rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+      className={`inline-flex w-fit rounded-full px-2 py-0.5 text-[12px] font-semibold ${
         soon ? "bg-[#FEF3C7] text-amb" : ok ? "bg-mint text-pri" : "bg-[#E5E7EB] text-mut"
       }`}
     >
@@ -479,7 +479,7 @@ function BlockRows({
   const missing = t("common.missing")
   return (
     <div className="mt-2 overflow-x-auto">
-      <div className={`${rowClass} min-w-[1040px] py-1 text-[11px] font-semibold uppercase tracking-wide text-mut`}>
+      <div className={`${rowClass} min-w-[1040px] py-1 text-[12px] font-semibold uppercase tracking-wide text-mut`}>
         <span />
         <span />
         <span />
@@ -691,7 +691,7 @@ function DueCard() {
     <section className={`${cardClass} w-[340px] shrink-0`}>
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[16px] font-bold">{t("today.dueTitle")}</h2>
-        <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+        <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
           {t("settings.phase2")}
         </span>
       </div>

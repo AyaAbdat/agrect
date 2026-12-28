@@ -241,7 +241,7 @@ export function PricesTab() {
                   <p className="flex items-center gap-2 font-semibold">
                     {t(`inventories.resources.${resource}`)}
                     {usedLater ? (
-                      <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+                      <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
                         {t("inventories.prices.usedLater")}
                       </span>
                     ) : null}

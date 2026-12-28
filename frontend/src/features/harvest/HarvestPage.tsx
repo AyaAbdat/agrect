@@ -46,7 +46,7 @@ type Tab = "registration" | "forecast"
 
 function PhaseTag({ label }: { label: string }) {
   return (
-    <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+    <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
       {label}
     </span>
   )
@@ -338,7 +338,7 @@ export function HarvestPage() {
             ) : (
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full min-w-[960px] text-start text-[13px]">
-                  <thead className="text-[11px] uppercase tracking-wide text-mut">
+                  <thead className="text-[12px] uppercase tracking-wide text-mut">
                     <tr className="border-b border-line">
                       <th className="py-2 text-start font-semibold">{t("harvest.colDate")}</th>
                       <th className="py-2 text-start font-semibold">{t("harvest.colBlock")}</th>
@@ -426,7 +426,7 @@ export function HarvestPage() {
               <h2 className="text-[16px] font-bold">{t("harvest.byBlock")}</h2>
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full min-w-[480px] text-start text-[13px]">
-                  <thead className="text-[11px] uppercase tracking-wide text-mut">
+                  <thead className="text-[12px] uppercase tracking-wide text-mut">
                     <tr className="border-b border-line">
                       <th className="py-2 text-start font-semibold">{t("harvest.colBlock")}</th>
                       <th className="py-2 text-start font-semibold">{t("harvest.colKg")}</th>

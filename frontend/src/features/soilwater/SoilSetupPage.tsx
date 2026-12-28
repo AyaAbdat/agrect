@@ -339,7 +339,7 @@ export function SoilSetupPage() {
           <div className="mt-4 rounded-xl border border-line bg-[#F7F8F7] p-4">
             <div className="flex items-start justify-between gap-2">
               <h2 className="text-[14px] font-bold">{t("soil.moreTitle")}</h2>
-              <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+              <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
                 {t("weather.optional")}
               </span>
             </div>
@@ -510,7 +510,7 @@ function TextureChip({
       </button>
       <span
         role="tooltip"
-        className="absolute start-0 top-full z-20 mt-1 hidden w-72 rounded-lg border border-line bg-white p-2 text-[11px] leading-snug text-text shadow group-hover:block group-focus-within:block"
+        className="absolute start-0 top-full z-20 mt-1 hidden w-72 rounded-lg border border-line bg-white p-2 text-[12px] leading-snug text-text shadow group-hover:block group-focus-within:block"
       >
         {tip}
       </span>

@@ -255,16 +255,16 @@ export function TasksTab() {
       >
         {task.title}
       </button>
-      <p className="mt-1 text-[11px] text-mut">
+      <p className="mt-1 text-[12px] text-mut">
         {[task.block_name, task.worker_name].filter((v) => v !== null).join(" · ") || t("tasks.everyone")}
       </p>
       {task.due_on !== null ? (
-        <p className={`mt-1 text-[11px] ${task.overdue ? "font-semibold text-red" : "text-mut"}`}>
+        <p className={`mt-1 text-[12px] ${task.overdue ? "font-semibold text-red" : "text-mut"}`}>
           {t("tasks.due", { date: formatMediumDate(task.due_on, lang) })}
         </p>
       ) : null}
       {task.status === "done" && doneByText(task.done_by, t) !== null ? (
-        <p className="mt-1 text-[11px] text-mut">
+        <p className="mt-1 text-[12px] text-mut">
           {t("access.doneByText", { name: doneByText(task.done_by, t) })}
         </p>
       ) : null}
@@ -361,7 +361,7 @@ export function TasksTab() {
             <p className="py-6 text-center text-[13px] text-mut">{t("tasks.none")}</p>
           ) : (
             <table className="w-full text-[13px]">
-              <thead className="text-[11px] uppercase tracking-wide text-mut">
+              <thead className="text-[12px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
                   <th className="py-2 pe-3 text-start">{t("tasks.fields.title")}</th>
                   <th className="py-2 pe-3 text-start">{t("tasks.fields.block")}</th>

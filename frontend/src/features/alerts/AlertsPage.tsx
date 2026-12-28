@@ -189,7 +189,7 @@ export function AlertsPage() {
           <p className="py-6 text-center text-[13px] font-semibold">{t("alertsPage.noTasks")}</p>
         ) : (
           <table className="w-full text-[13px]">
-            <thead className="text-[11px] uppercase tracking-wide text-mut">
+            <thead className="text-[12px] uppercase tracking-wide text-mut">
               <tr className="border-b border-line">
                 <th className="py-2 pe-3 text-start">{t("tasks.fields.title")}</th>
                 <th className="py-2 pe-3 text-start">{t("tasks.fields.block")}</th>

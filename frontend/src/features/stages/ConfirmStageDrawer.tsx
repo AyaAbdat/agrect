@@ -232,7 +232,7 @@ export function ConfirmStageDrawer({
         <div>
           <span className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-[13px] font-semibold">{t("stages.photo")}</span>
-            <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+            <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
               {t("settings.phase2")}
             </span>
           </span>

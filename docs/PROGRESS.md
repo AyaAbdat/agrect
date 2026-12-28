@@ -2,7 +2,7 @@
 
 ## Current state
 
-Exports done (P6a, D-138)
+Design polish done (P8, D-139)
 
 ## Done
 
@@ -78,6 +78,7 @@ Exports done (P6a, D-138)
 - P5a daily attendance: one row per person with status, times and note, "Mark everyone present", workday hours and Late after in Settings, reminder on Today, filled/edited by, monthly totals per person (migration 0052, D-136)
 - P7 product catalogue: 299 products from the three source files, search and filters, Add to my stock, own products, My stock with tap-to-change quantity, Pick from catalog on the stock screens (migration 0053, D-137)
 - P6a exports: costs per pivot, irrigation and fertigation log, attendance and input stock in Excel, Word or PDF (print page); period, block and staff filters; fr/ar/en; share, download, email, 7-day link (migration 0054, D-138)
+- P8 design polish: 12 px minimum text, one secondary text colour, 44 px tap areas, 16 px fields on phones, notch paddings, screen and sheet motion with reduced-motion support (D-139)
 
 ## Next
 

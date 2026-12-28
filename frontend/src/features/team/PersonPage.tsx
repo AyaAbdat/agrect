@@ -340,7 +340,7 @@ export function PersonPage() {
           </p>
         ) : (
           <table className="w-full text-[13px]">
-            <thead className="text-[11px] uppercase tracking-wide text-mut">
+            <thead className="text-[12px] uppercase tracking-wide text-mut">
               <tr className="border-b border-line">
                 <th className="py-2 pe-3 text-start">
                   {t("people.qual.kind")}
@@ -374,11 +374,11 @@ export function PersonPage() {
                   <td className="py-2.5 pe-3">
                     {date(item.expires_on)}
                     {!item.valid_today ? (
-                      <span className="ms-2 rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[10px] font-semibold text-red">
+                      <span className="ms-2 rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[12px] font-semibold text-red">
                         {t("people.expired")}
                       </span>
                     ) : item.expiring_60d ? (
-                      <span className="ms-2 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb">
+                      <span className="ms-2 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
                         {t("people.expiringSoon")}
                       </span>
                     ) : null}
@@ -446,7 +446,7 @@ export function PersonPage() {
           </table>
         )}
         <FieldError message={fileError} />
-        <p className="mt-2 text-[11px] text-mut">
+        <p className="mt-2 text-[12px] text-mut">
           {t("people.certificateHint")}
         </p>
       </section>
@@ -460,7 +460,7 @@ export function PersonPage() {
           </p>
         ) : (
           <table className="w-full text-[13px]">
-            <thead className="text-[11px] uppercase tracking-wide text-mut">
+            <thead className="text-[12px] uppercase tracking-wide text-mut">
               <tr className="border-b border-line">
                 <th className="py-2 pe-3 text-start">{t("records.colDate")}</th>
                 <th className="py-2 pe-3 text-start">{t("people.record")}</th>

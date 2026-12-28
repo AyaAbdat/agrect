@@ -171,7 +171,7 @@ function stageSoon(stages: BlockStages, today: string, lang: string): { stage: s
 function PhaseTag() {
   const { t } = useTranslation()
   return (
-    <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+    <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
       {t("settings.phase2")}
     </span>
   )
@@ -198,7 +198,7 @@ function IrrigateStatus({ status }: { status: IrrigateLine["status"] }) {
   const soon = status === "irrigate_soon"
   return (
     <span
-      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+      className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
         soon ? "bg-[#FEF3C7] text-amb" : "bg-mint text-pri"
       }`}
     >
@@ -706,7 +706,7 @@ function PlanCard({ blockId, lang }: { blockId: string; lang: string }) {
           <p className="mt-2 text-[18px] font-bold" dir="ltr">
             {costsQuery.isSuccess ? `${shownMoney(costsQuery.data, perHa, lang, t)} ${t("common.dzd")}` : t("common.missing")}
           </p>
-          <p className="text-[11px] text-mut">{t("costs.perHa")}</p>
+          <p className="text-[12px] text-mut">{t("costs.perHa")}</p>
           {costsQuery.data?.labour_counted === false ? (
             <p className="mt-1 text-[12px] text-mut">{t("costs.labourFixed")}</p>
           ) : null}

@@ -184,7 +184,7 @@ export function IrrigationSettingsPage() {
             <div>
               <span className="mb-1.5 flex items-start justify-between gap-2">
                 <span className="text-[13px] font-semibold">{t("soil.stage")}</span>
-                <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+                <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
                   {t("soil.phase2")}
                 </span>
               </span>
@@ -198,7 +198,7 @@ export function IrrigationSettingsPage() {
                 <span className="text-[13px] font-semibold">{t("soil.kc")}</span>
                 <span className="flex items-center gap-1">
                   <EnteredTag />
-                  <span className="shrink-0 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb">
+                  <span className="shrink-0 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
                     {t("weather.required")}
                   </span>
                 </span>

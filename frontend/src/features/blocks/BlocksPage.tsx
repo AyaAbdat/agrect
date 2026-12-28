@@ -125,7 +125,7 @@ function BlockList({ blocks }: { blocks: BlockListItem[] }) {
                 {flow}
               </span>
               {block.status === "draft" ? (
-                <span className="shrink-0 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-amb">
+                <span className="shrink-0 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
                   {t("blocks.draft")}
                 </span>
               ) : null}

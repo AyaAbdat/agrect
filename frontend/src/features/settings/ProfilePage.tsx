@@ -239,7 +239,7 @@ export function ProfilePage() {
                 <label className="block min-w-0">
                   <span className="mb-1.5 flex items-center gap-2">
                     <span className="text-[13px] font-semibold">{t("profile.roleLabel")}</span>
-                    <span className="rounded-full bg-[#F3F5F3] px-2 py-0.5 text-[10px] font-semibold text-mut">
+                    <span className="rounded-full bg-[#F3F5F3] px-2 py-0.5 text-[12px] font-semibold text-mut">
                       {t("profile.roleTag")}
                     </span>
                   </span>

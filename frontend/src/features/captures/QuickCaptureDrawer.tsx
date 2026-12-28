@@ -573,7 +573,7 @@ export function QuickCaptureDrawer({
                 <p className="text-[13px] font-semibold text-text">
                   {t("captures.photo.dropTitle")}
                 </p>
-                <p className="mt-1 text-[11px] text-mut">{t("captures.photo.dropSub")}</p>
+                <p className="mt-1 text-[12px] text-mut">{t("captures.photo.dropSub")}</p>
               </div>
             )}
             <FieldError message={fieldErrors.file} />
@@ -647,7 +647,7 @@ export function QuickCaptureDrawer({
                       <Mic className="size-4" aria-hidden="true" />
                       {t("captures.voice.record")}
                     </button>
-                    <p className="text-[11px] text-mut" dir="ltr">
+                    <p className="text-[12px] text-mut" dir="ltr">
                       {t("captures.voice.maxDuration", { max: formatTimer(MAX_VOICE_SECONDS) })}
                     </p>
                   </div>
@@ -662,7 +662,7 @@ export function QuickCaptureDrawer({
           <label className="block">
             <span className="mb-1.5 flex items-center gap-2">
               <span className="text-[13px] font-semibold">{t("captures.text.label")}</span>
-              <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb">
+              <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
                 {t("weather.required")}
               </span>
             </span>
@@ -687,7 +687,7 @@ export function QuickCaptureDrawer({
           <label className="block">
             <span className="mb-1.5 flex items-center gap-2">
               <span className="text-[13px] font-semibold">{t("captures.captionLabel")}</span>
-              <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+              <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
                 {t("weather.optional")}
               </span>
             </span>
@@ -793,12 +793,12 @@ export function QuickCaptureDrawer({
         </div>
 
         {!isEdit ? (
-          <p className="text-[11px] text-mut">{t("captures.reviewNote")}</p>
+          <p className="text-[12px] text-mut">{t("captures.reviewNote")}</p>
         ) : null}
 
         {submitting && uploadPct !== null ? (
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between text-[11px] text-mut">
+            <div className="flex items-center justify-between text-[12px] text-mut">
               <span>{t("captures.uploading")}</span>
               <span dir="ltr">{uploadPct}%</span>
             </div>

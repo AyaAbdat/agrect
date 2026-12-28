@@ -167,7 +167,7 @@ export function DegreeDaysPage() {
                 </p>
                 {degree?.chill.portions_status === "calculated_unverified" ? (
                   <span
-                    className="mt-1 inline-flex rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb"
+                    className="mt-1 inline-flex rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb"
                     title={t("weather.referenceCheckTooltip")}
                   >
                     {t("weather.referenceCheckPending")}

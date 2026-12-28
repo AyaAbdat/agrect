@@ -132,7 +132,7 @@ export function ProtocolsTab({
           <p className="py-8 text-center text-[13px] font-semibold">{t("plans.protocols.empty")}</p>
         ) : (
           <table className="w-full text-[13px]">
-            <thead className="text-[11px] uppercase tracking-wide text-mut">
+            <thead className="text-[12px] uppercase tracking-wide text-mut">
               <tr className="border-b border-line">
                 <th className="py-2 pe-3 text-start">{t("plans.protocols.job")}</th>
                 <th className="py-2 pe-3 text-start">{t("plans.protocols.rules")}</th>
@@ -197,7 +197,7 @@ export function ProtocolsTab({
           <label className="block">
             <FieldLabel label={t("plans.protocols.rules")} tag="required" />
             <textarea className={`${fieldClass} min-h-[120px] py-2`} value={rules} onChange={(e) => setRules(e.target.value)} />
-            {editing !== null ? <p className="mt-1 text-[11px] text-mut">{t("plans.protocols.rulesNote")}</p> : null}
+            {editing !== null ? <p className="mt-1 text-[12px] text-mut">{t("plans.protocols.rulesNote")}</p> : null}
           </label>
           {editing !== null ? (
             <label className="block">

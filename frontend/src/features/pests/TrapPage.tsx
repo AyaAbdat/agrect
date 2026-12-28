@@ -29,7 +29,7 @@ function Tile({ label, value, foot }: { label: string; value: string; foot?: str
     <div className="rounded-xl bg-[#F7F8F7] p-3">
       <p className="text-[12px] text-mut">{label}</p>
       <p className="mt-1 text-[20px] font-bold" dir="ltr">{value}</p>
-      {foot !== undefined ? <p className="text-[11px] text-mut">{foot}</p> : null}
+      {foot !== undefined ? <p className="text-[12px] text-mut">{foot}</p> : null}
     </div>
   )
 }
@@ -266,7 +266,7 @@ export function TrapPage() {
       <section className={cardClass}>
         <h2 className="mb-2 text-[15px] font-bold">{t("pests.history")}</h2>
         <table className="w-full text-[13px]">
-          <thead className="text-[11px] uppercase tracking-wide text-mut">
+          <thead className="text-[12px] uppercase tracking-wide text-mut">
             <tr className="border-b border-line">
               <th className="py-2 text-start">{t("pests.fields.date")}</th>
               <th className="py-2 text-start">{t("pests.fields.count")}</th>

@@ -534,7 +534,7 @@ export function RegisterHarvestDrawer({
           <section className="flex flex-col gap-3">
             <div className="flex items-start justify-between gap-2">
               <h2 className="text-[15px] font-bold">{t("harvest.qualityTitle")}</h2>
-              <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+              <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
                 {t("weather.optional")}
               </span>
             </div>

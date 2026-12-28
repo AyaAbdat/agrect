@@ -415,7 +415,7 @@ export function TimelineGrid({
                       <div
                         role="tooltip"
                         dir={isRtl ? "rtl" : "ltr"}
-                        className={`pointer-events-none absolute z-30 w-max max-w-[260px] rounded-lg border border-line bg-white px-2.5 py-1.5 text-[11px] leading-snug shadow-md ${
+                        className={`pointer-events-none absolute z-30 w-max max-w-[260px] rounded-lg border border-line bg-white px-2.5 py-1.5 text-[12px] leading-snug shadow-md ${
                           tipBelow ? "top-[calc(100%-4px)]" : "bottom-[calc(100%-6px)]"
                         } ${tipAlignClass(rowTip.xPct)}`}
                         style={tipAnchorStyle(rowTip.xPct)}

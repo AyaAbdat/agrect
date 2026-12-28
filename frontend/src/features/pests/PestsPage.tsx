@@ -107,7 +107,7 @@ export function PestsPage() {
                   </div>
                   <div className="text-end">
                     <p className="font-bold" dir="ltr">{row.latest_total}</p>
-                    <p className="text-[11px] text-mut">{t("pests.latestTotal")}</p>
+                    <p className="text-[12px] text-mut">{t("pests.latestTotal")}</p>
                   </div>
                 </li>
               ))}
@@ -118,7 +118,7 @@ export function PestsPage() {
       <section className={cardClass}>
         <h2 className="mb-2 text-[15px] font-bold">{t("pests.traps")}</h2>
         <table className="w-full text-[13px]">
-          <thead className="text-[11px] uppercase tracking-wide text-mut">
+          <thead className="text-[12px] uppercase tracking-wide text-mut">
             <tr className="border-b border-line">
               <th className="py-2 text-start">{t("pests.cols.trap")}</th>
               <th className="py-2 text-start">{t("pests.cols.pest")}</th>

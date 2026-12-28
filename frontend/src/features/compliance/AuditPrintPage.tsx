@@ -116,7 +116,7 @@ function Table({
   if (rows.length === 0)
     return <p className="py-2 text-[12px] italic">{empty}</p>;
   return (
-    <table className="w-full border-collapse text-[11px]">
+    <table className="w-full border-collapse text-[12px]">
       <thead>
         <tr>
           {head.map((h) => (
@@ -262,7 +262,7 @@ export function AuditPrintPage() {
     <div
       dir={lang === "ar" ? "rtl" : "ltr"}
       lang={lang}
-      className="min-h-screen bg-bg px-4 py-6 text-text print:bg-white print:p-0"
+      className="min-h-screen bg-bg px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] text-text print:bg-white print:p-0"
     >
       <div className="mx-auto mb-4 flex max-w-[210mm] justify-end print:hidden">
         <button
@@ -301,7 +301,7 @@ export function AuditPrintPage() {
               )
               .join(" · ") || "—"}
           </p>
-          <p className="text-[11px]">
+          <p className="text-[12px]">
             {t("compliance.audit.print.generated", {
               date: date(p.generated_on),
             })}
@@ -381,7 +381,7 @@ export function AuditPrintPage() {
               : t("compliance.audit.print.incomplete"),
           ])}
         />
-        <p className="mt-1 text-[10px]">{t("compliance.audit.print.kgHa")}</p>
+        <p className="mt-1 text-[12px]">{t("compliance.audit.print.kgHa")}</p>
 
         <H k="irrigation" />
         <Table
@@ -586,7 +586,7 @@ export function AuditPrintPage() {
               .join(", ") || "—",
           ])}
         />
-        <p className="mt-6 text-[10px]">{t("compliance.audit.print.footer")}</p>
+        <p className="mt-6 text-[12px]">{t("compliance.audit.print.footer")}</p>
       </article>
     </div>
   );

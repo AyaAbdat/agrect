@@ -284,7 +284,7 @@ export function PumpDrawer({
           <Help>{t("station.blocksHelp")}</Help>
           <FieldError message={errors.block_ids} />
         </fieldset>
-        <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#9CA3AF]">
+        <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-mut">
           {t("station.optionalSkip")}
         </p>
         <label className="block">
@@ -380,7 +380,7 @@ export function PumpDrawer({
         <label className="block">
           <span className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-[13px] font-semibold">{t("station.injector")}</span>
-            <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+            <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
               {t("settings.phase2")}
             </span>
           </span>
@@ -391,7 +391,7 @@ export function PumpDrawer({
         <label className="block">
           <span className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-[13px] font-semibold">{t("station.flowMeter")}</span>
-            <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+            <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
               {t("settings.phase2")}
             </span>
           </span>

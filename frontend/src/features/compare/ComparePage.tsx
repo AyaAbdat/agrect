@@ -31,7 +31,7 @@ function CompareSourceTag({ kind }: { kind: CompareSource | null }) {
   if (kind === null) return null
   return (
     <span
-      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${sourceBadgeClass(kind)}`}
+      className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold ${sourceBadgeClass(kind)}`}
     >
       {t(sourceKey(kind))}
     </span>
@@ -154,7 +154,7 @@ export function ComparePage() {
             <div className="mt-3 overflow-x-auto">
               <table className="w-full border-collapse text-[13px]">
                 <thead>
-                  <tr className="border-b border-line text-start text-[11px] font-semibold uppercase tracking-wider text-mut">
+                  <tr className="border-b border-line text-start text-[12px] font-semibold uppercase tracking-wider text-mut">
                     <th className="py-2 pe-4 text-start font-semibold">
                       {t("compare.colBlock")}
                     </th>

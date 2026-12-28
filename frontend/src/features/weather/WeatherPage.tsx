@@ -212,7 +212,7 @@ export function WeatherPage() {
             unit={UNIT_WIND_M_S}
             source="estimated"
             extra={
-              <p className="text-[11px] text-mut">
+              <p className="text-[12px] text-mut">
                 {t("weather.gusts", { value: show(now.gust_ms, 1, lang) })}
               </p>
             }
@@ -394,12 +394,12 @@ function DayRow({ day, lang }: { day: ForecastDay; lang: string }) {
           })}
         </span>
         {day.frost_h !== null && day.frost_h > 0 ? (
-          <span className="rounded-full bg-[#FEF3C7] px-1.5 py-0.5 text-[10px] font-semibold text-amb">
+          <span className="rounded-full bg-[#FEF3C7] px-1.5 py-0.5 text-[12px] font-semibold text-amb">
             {t("weather.frostTag", { hours: formatNumber(day.frost_h, 0, lang) })}
           </span>
         ) : null}
         {day.heat_h !== null && day.heat_h > 0 ? (
-          <span className="rounded-full bg-[#FEE2E2] px-1.5 py-0.5 text-[10px] font-semibold text-red">
+          <span className="rounded-full bg-[#FEE2E2] px-1.5 py-0.5 text-[12px] font-semibold text-red">
             {t("weather.heatTag", { hours: formatNumber(day.heat_h, 0, lang) })}
           </span>
         ) : null}

@@ -42,7 +42,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className="relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white outline-none animate-in slide-in-from-bottom duration-300 sm:max-w-[660px] sm:rounded-2xl sm:fade-in sm:zoom-in-95 sm:slide-in-from-bottom-0 sm:duration-200"
+        className="relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white outline-none animate-in slide-in-from-bottom duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] sm:max-w-[660px] sm:rounded-2xl sm:fade-in sm:zoom-in-95 sm:slide-in-from-bottom-0 sm:duration-200 sm:ease-out"
       >
         <div className="shrink-0 px-5 pt-5 pb-3 sm:px-6">
           <h2 id={labelledBy} className="text-[18px] font-bold">

@@ -155,7 +155,7 @@ function OperationDetails({
     return (
       <div className="flex flex-col gap-0.5">
         <p className="font-medium">{journalTitleText(item, lang, t)}</p>
-        {details !== null ? <p className="text-[11px]">{details}</p> : null}
+        {details !== null ? <p className="text-[12px]">{details}</p> : null}
       </div>
     )
   }
@@ -435,7 +435,7 @@ export function JournalPrintPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-bg p-6">
+      <div className="min-h-screen bg-bg p-6 pt-[max(1.5rem,env(safe-area-inset-top))]">
         <div className="print-toolbar mx-auto mb-4 flex max-w-[210mm] items-center justify-between print:hidden">
           <button type="button" className={outlineBtn} onClick={backToJournal}>
             {t("journal.print.back")}
@@ -450,7 +450,7 @@ export function JournalPrintPage() {
 
   if (hasError) {
     return (
-      <div className="min-h-screen bg-bg p-6">
+      <div className="min-h-screen bg-bg p-6 pt-[max(1.5rem,env(safe-area-inset-top))]">
         <div className="print-toolbar mx-auto mb-4 flex max-w-[210mm] items-center justify-between print:hidden">
           <button type="button" className={outlineBtn} onClick={backToJournal}>
             {t("journal.print.back")}
@@ -510,7 +510,7 @@ export function JournalPrintPage() {
   }
 
   return (
-    <div className="journal-print-root min-h-screen bg-bg px-4 py-6 text-text print:bg-white print:p-0">
+    <div className="journal-print-root min-h-screen bg-bg px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] text-text print:bg-white print:p-0">
       <div className="print-toolbar mx-auto mb-4 flex max-w-[210mm] items-center justify-between gap-3 print:hidden">
         <button type="button" className={outlineBtn} onClick={backToJournal}>
           {t("journal.print.back")}
@@ -530,7 +530,7 @@ export function JournalPrintPage() {
             <div className="flex items-center gap-3">
               <LogoMark size={30} />
               <div>
-                <p className="text-[11px] font-bold tracking-wider uppercase text-mut print:text-black">
+                <p className="text-[12px] font-bold tracking-wider uppercase text-mut print:text-black">
                   {t("app.name")}
                 </p>
                 <h1 className="text-[20px] font-bold leading-tight">
@@ -538,7 +538,7 @@ export function JournalPrintPage() {
                 </h1>
               </div>
             </div>
-            <div className="text-end text-[11px]">
+            <div className="text-end text-[12px]">
               <p>
                 <span className="font-semibold">{t("journal.print.periodLabel")}:</span>{" "}
                 {periodText}
@@ -567,7 +567,7 @@ export function JournalPrintPage() {
             {t("journal.print.empty")}
           </p>
         ) : (
-          <table className="journal-print-table w-full border-collapse text-start text-[11px]">
+          <table className="journal-print-table w-full border-collapse text-start text-[12px]">
             <thead>
               <tr>
                 <th className="w-[15%]">{t("journal.print.colDate")}</th>
@@ -589,7 +589,7 @@ export function JournalPrintPage() {
                   <tr key={`${item.kind}-${item.link_id}-${item.date}`}>
                     <td className="align-top">
                       <p className="font-semibold">{formatMediumDate(item.date, lang)}</p>
-                      <p className="text-[10px] text-mut print:text-black" dir="ltr">
+                      <p className="text-[12px] text-mut print:text-black" dir="ltr">
                         {t("journal.isoWeek", { week: isoWeekText(item.date, lang) })}
                       </p>
                     </td>
@@ -619,7 +619,7 @@ export function JournalPrintPage() {
                         <div className="flex flex-col gap-0.5">
                           <p className="font-medium">{journalTitleText(item, lang, t)}</p>
                           {item.details !== null && item.details !== undefined ? (
-                            <p className="text-[11px]">{item.details}</p>
+                            <p className="text-[12px]">{item.details}</p>
                           ) : null}
                         </div>
                       ) : (
@@ -646,7 +646,7 @@ export function JournalPrintPage() {
           </table>
         )}
 
-        <footer className="mt-6 border-t border-line pt-3 text-[10px] text-mut print:border-black print:text-black">
+        <footer className="mt-6 border-t border-line pt-3 text-[12px] text-mut print:border-black print:text-black">
           <p>{t("journal.print.footerNote")}</p>
         </footer>
       </article>

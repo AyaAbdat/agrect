@@ -165,7 +165,7 @@ export function StockTab() {
         ) : (
           <div className="relative overflow-x-auto">
             <table className="w-full min-w-[640px] text-start text-[13px]">
-              <thead className="text-[11px] uppercase tracking-wide text-mut">
+              <thead className="text-[12px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
                   <th className="py-2 text-start font-semibold">{t("inventories.stock.product")}</th>
                   <th className="py-2 text-start font-semibold">{t("inventories.stock.onHand")}</th>
@@ -182,13 +182,13 @@ export function StockTab() {
                       <span className="flex items-center gap-2">
                         {row.product_name}
                         {row.low === true ? (
-                          <span className="rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[10px] font-semibold text-red">
+                          <span className="rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[12px] font-semibold text-red">
                             {t("inventories.stock.lowBadge")}
                           </span>
                         ) : null}
                         {row.unit_mismatch_count > 0 ? (
                           <span
-                            className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb"
+                            className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb"
                             title={t("inventories.stock.mismatchTip")}
                           >
                             {t("inventories.stock.mismatchBadge", {
@@ -221,7 +221,7 @@ export function StockTab() {
         ) : (
           <div className="relative mt-2 overflow-x-auto">
             <table className="w-full min-w-[640px] text-start text-[13px]">
-              <thead className="text-[11px] uppercase tracking-wide text-mut">
+              <thead className="text-[12px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
                   <th className="py-2 text-start font-semibold">{t("inventories.date")}</th>
                   <th className="py-2 text-start font-semibold">{t("inventories.stock.product")}</th>

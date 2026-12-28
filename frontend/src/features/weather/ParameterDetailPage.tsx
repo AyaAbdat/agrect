@@ -203,7 +203,7 @@ export function ParameterDetailPage() {
         <section className={cardClass}>
           <h2 className="mb-2 text-[15px] font-bold">{t("weatherParam.series")}</h2>
           <table className="w-full text-[13px]">
-            <thead className="text-[11px] uppercase tracking-wide text-mut">
+            <thead className="text-[12px] uppercase tracking-wide text-mut">
               <tr className="border-b border-line">
                 <th className="py-2 text-start">{t("weatherParam.series")}</th>
                 <th className="py-2 text-start">{t("weatherParam.unitCol")}</th>

@@ -32,7 +32,7 @@ export function FieldError({ message }: { message: string | undefined }) {
 export function SourceTag() {
   const { t } = useTranslation()
   return (
-    <span className="shrink-0 rounded-full bg-mint px-2 py-0.5 text-[10px] font-semibold text-pri">
+    <span className="shrink-0 rounded-full bg-mint px-2 py-0.5 text-[12px] font-semibold text-pri">
       {t("blocks.calculated")}
     </span>
   )
@@ -41,7 +41,7 @@ export function SourceTag() {
 export function RequiredTag() {
   const { t } = useTranslation()
   return (
-    <span className="shrink-0 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb">
+    <span className="shrink-0 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
       {t("blocks.required")}
     </span>
   )
@@ -50,7 +50,7 @@ export function RequiredTag() {
 export function OptionalTag() {
   const { t } = useTranslation()
   return (
-    <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+    <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
       {t("blocks.optional")}
     </span>
   )
@@ -59,7 +59,7 @@ export function OptionalTag() {
 export function EnteredTag() {
   const { t } = useTranslation()
   return (
-    <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+    <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
       {t("blocks.entered")}
     </span>
   )
@@ -107,7 +107,7 @@ export function FactRow({
 
 export function SectionLabel({ children }: { children: string }) {
   return (
-    <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#9CA3AF]">{children}</p>
+    <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-mut">{children}</p>
   )
 }
 
@@ -235,20 +235,20 @@ export function ExplainerCard({
       <ol className="mt-4 flex flex-col gap-3">
         {lines.map((line, index) => (
           <li key={line.id} className="flex items-start gap-2">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-mint text-[11px] font-bold text-pri">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-mint text-[12px] font-bold text-pri">
               {index + 1}
             </span>
             <span className="flex min-w-0 flex-1 items-start justify-between gap-2">
               <span className="min-w-0">
                 <span className="block text-[13px] font-bold">{line.formula}</span>
-                <span className="mt-0.5 block text-[11px] text-mut">{line.label}</span>
+                <span className="mt-0.5 block text-[12px] text-mut">{line.label}</span>
               </span>
               <span className="shrink-0 text-[13px] font-semibold">{line.value}</span>
             </span>
           </li>
         ))}
       </ol>
-      {footnote !== undefined ? <p className="mt-4 text-[11px] text-mut">{footnote}</p> : null}
+      {footnote !== undefined ? <p className="mt-4 text-[12px] text-mut">{footnote}</p> : null}
     </aside>
   )
 }

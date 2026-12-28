@@ -24,7 +24,7 @@ import { IfCanAdd } from "../../components/IfCanAdd"
 function OptionalTag() {
   const { t } = useTranslation()
   return (
-    <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+    <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
       {t("weather.optional")}
     </span>
   )
@@ -135,7 +135,7 @@ export function StationPage() {
           <>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[720px] text-start text-[13px]">
-                <thead className="text-[11px] uppercase tracking-wide text-mut">
+                <thead className="text-[12px] uppercase tracking-wide text-mut">
                   <tr className="border-b border-line">
                     <th className="py-2 text-start font-semibold">{t("station.colName")}</th>
                     <th className="py-2 text-start font-semibold">{t("station.colFlow")}</th>
@@ -240,7 +240,7 @@ export function StationPage() {
           </div>
           <div className="flex items-center justify-between gap-3 py-3 text-mut" aria-disabled="true">
             <span className="font-semibold">{t("station.injectors")}</span>
-            <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold">
+            <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold">
               {t("settings.phase2")}
             </span>
           </div>

@@ -94,7 +94,7 @@ export function ProductsTab() {
         ) : (
           <div className="relative overflow-x-auto">
             <table className="w-full min-w-[720px] text-start text-[13px]">
-              <thead className="text-[11px] uppercase tracking-wide text-mut">
+              <thead className="text-[12px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
                   <th className="py-2 text-start font-semibold">{t("journal.productName")}</th>
                   <th className="py-2 text-start font-semibold">{t("journal.productKind")}</th>

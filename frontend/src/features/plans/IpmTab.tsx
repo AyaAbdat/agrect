@@ -199,7 +199,7 @@ export function IpmTab({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1000px] text-[13px]">
-              <thead className="text-[11px] uppercase tracking-wide text-mut">
+              <thead className="text-[12px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
                   <th className="py-2 pe-3 text-start">{t("plans.ipm.cols.name")}</th>
                   <th className="py-2 pe-3 text-start">{t("plans.ipm.cols.trigger")}</th>
@@ -218,7 +218,7 @@ export function IpmTab({
                       </button>
                       <p className="text-[12px] text-mut">{t(`plans.ipm.kinds.${item.kind}`)}</p>
                       {item.recognition !== null ? <p className="mt-1 text-[12px] text-mut whitespace-pre-line">{item.recognition}</p> : null}
-                      <p className="mt-1 text-[11px] text-mut">
+                      <p className="mt-1 text-[12px] text-mut">
                         {item.reviewed_on === null
                           ? t("plans.ipm.notReviewed")
                           : t("plans.ipm.reviewedOn", { date: formatMediumDate(item.reviewed_on, lang) })}{" "}
@@ -233,7 +233,7 @@ export function IpmTab({
                         <Link
                           key={trap.id}
                           to={`/blocks/${block.id}/pests/traps/${trap.id}`}
-                          className={`mt-1 me-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_PILL[trap.status]}`}
+                          className={`mt-1 me-1 inline-block rounded-full px-2 py-0.5 text-[12px] font-semibold ${STATUS_PILL[trap.status]}`}
                         >
                           {trap.name} · {trap.latest_count ?? "—"}
                         </Link>
@@ -288,7 +288,7 @@ export function IpmTab({
           <div>
             <FieldLabel label={t("plans.ipm.cols.name")} tag="required" />
             <input className={fieldClass} value={name} onChange={(e) => setName(e.target.value)} />
-            <p className="mt-1 text-[11px] text-mut">{t("plans.ipm.nameHint")}</p>
+            <p className="mt-1 text-[12px] text-mut">{t("plans.ipm.nameHint")}</p>
             <FieldError message={errors.name} />
           </div>
           <div className="flex gap-2">

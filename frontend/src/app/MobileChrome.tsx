@@ -3,12 +3,13 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { NavLink } from "react-router"
 import { useAuth } from "./auth"
+import { INSTANT } from "./ScreenMotion"
 import { blockNavFor, navAllowed } from "./navigation"
 import { flushOutbox, removeOutboxItem, retryOutboxItem } from "../lib/outbox"
 import { useOnline, useOutboxItems } from "../lib/useOutbox"
 
 const tabClass = (active: boolean) =>
-  `flex min-w-0 flex-1 flex-col items-center gap-0.5 py-1.5 text-[11px] font-semibold ${
+  `flex min-w-0 flex-1 flex-col items-center gap-0.5 py-1.5 text-[12px] font-semibold ${
     active ? "text-pri" : "text-mut"
   }`
 
@@ -21,11 +22,11 @@ export function MobileTabs({ blockId, onCapture }: { blockId: string | null; onC
       aria-label={t("mobile.tabs")}
       className="flex items-end border-t border-line bg-white px-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden"
     >
-      <NavLink to="/today" className={({ isActive }) => tabClass(isActive)}>
+      <NavLink to="/today" state={INSTANT} className={({ isActive }) => tabClass(isActive)}>
         <House className="size-5" aria-hidden="true" />
         <span className="truncate">{t("mobile.today")}</span>
       </NavLink>
-      <NavLink to="/blocks" end className={({ isActive }) => tabClass(isActive)}>
+      <NavLink to="/blocks" end state={INSTANT} className={({ isActive }) => tabClass(isActive)}>
         <LayoutGrid className="size-5" aria-hidden="true" />
         <span className="truncate">{t("mobile.blocks")}</span>
       </NavLink>
@@ -33,16 +34,17 @@ export function MobileTabs({ blockId, onCapture }: { blockId: string | null; onC
         <span className="-mt-5 flex size-12 items-center justify-center rounded-full bg-pri text-white shadow-md">
           <Plus className="size-6" aria-hidden="true" />
         </span>
-        <span className="text-[11px] font-semibold text-pri">{t("mobile.capture")}</span>
+        <span className="text-[12px] font-semibold text-pri">{t("mobile.capture")}</span>
       </button>
       <NavLink
         to={journalTo}
+        state={INSTANT}
         className={({ isActive }) => tabClass(isActive && blockId !== null)}
       >
         <BookOpen className="size-5" aria-hidden="true" />
         <span className="truncate">{t("mobile.journal")}</span>
       </NavLink>
-      <NavLink to="/alerts" className={({ isActive }) => tabClass(isActive)}>
+      <NavLink to="/alerts" state={INSTANT} className={({ isActive }) => tabClass(isActive)}>
         <Bell className="size-5" aria-hidden="true" />
         <span className="truncate">{t("mobile.alerts")}</span>
       </NavLink>
@@ -116,7 +118,7 @@ export function MobileBlockTabs({ blockId, kind }: { blockId: string; kind?: str
   return (
     <nav
       aria-label={t("nav.block")}
-      className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] lg:hidden"
+      className="-mx-3 -my-1.5 flex gap-2 overflow-x-auto px-3 py-1.5 [scrollbar-width:none] lg:hidden"
     >
       {items.map((item) => (
         <NavLink

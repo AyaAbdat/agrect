@@ -161,7 +161,7 @@ export function MachinesTab() {
         ) : (
           <div className="relative overflow-x-auto">
             <table className="w-full min-w-[720px] text-start text-[13px]">
-              <thead className="text-[11px] uppercase tracking-wide text-mut">
+              <thead className="text-[12px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
                   <th className="py-2 text-start font-semibold">{t("team.machines.name")}</th>
                   <th className="py-2 text-start font-semibold">{t("team.machines.type")}</th>
@@ -198,7 +198,7 @@ export function MachinesTab() {
                       </td>
                       <td className="py-3">
                         <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                          className={`inline-flex rounded-full px-2 py-0.5 text-[12px] font-semibold ${
                             row.status === "ok"
                               ? "bg-mint text-pri"
                               : "bg-[#FEF3C7] text-amb"

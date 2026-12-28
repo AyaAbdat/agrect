@@ -382,7 +382,7 @@ function StatusTag({ status }: { status: IrrigationToday["status"] }) {
   const soon = status === "irrigate_soon"
   return (
     <span
-      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+      className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
         soon ? "bg-[#FEF3C7] text-amb" : "bg-mint text-pri"
       }`}
     >

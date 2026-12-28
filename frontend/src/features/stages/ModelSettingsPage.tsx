@@ -295,7 +295,7 @@ export function ModelSettingsPage() {
         <div>
           <span className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-[13px] font-semibold">{t("stages.variety")}</span>
-            <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+            <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
               {t("settings.phase2")}
             </span>
           </span>
@@ -336,7 +336,7 @@ export function ModelSettingsPage() {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[680px] text-start text-[13px]">
               <thead>
-                <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wide text-mut">
+                <tr className="border-b border-line text-[12px] font-semibold uppercase tracking-wide text-mut">
                   <th className="px-2 py-2 font-semibold">{t("stages.colStage")}</th>
                   <th className="px-2 py-2 font-semibold">{t("stages.colCode")}</th>
                   <th className="px-2 py-2 font-semibold">{t("stages.colDd")}</th>
@@ -394,7 +394,7 @@ export function ModelSettingsPage() {
       <section className={cardClass}>
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-[16px] font-bold">{t("stages.chill")}</h2>
-          <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+          <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
             {t("settings.phase2")}
           </span>
         </div>
@@ -402,7 +402,7 @@ export function ModelSettingsPage() {
           <label className="block">
             <span className="mb-1.5 flex items-center justify-between">
               <span className="text-[13px] font-semibold">{t("stages.chillHours")}</span>
-              <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+              <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
                 {t("stages.optional")}
               </span>
             </span>

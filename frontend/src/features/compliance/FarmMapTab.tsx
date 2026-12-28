@@ -253,7 +253,7 @@ export function FarmMapTab({ farmId, lang }: { farmId: string; lang: string }) {
       </section>
       {open ? (
         <section className={cardClass}>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-pri">
+          <p className="text-[12px] font-semibold uppercase tracking-wide text-pri">
             {t("compliance.map.crumb")}
           </p>
           <h2 className="mb-3 text-[18px] font-bold">

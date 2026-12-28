@@ -196,7 +196,7 @@ export function AuditTab({
             <h2 className="text-[15px] font-bold">
               {t("compliance.audit.readiness")}
             </h2>
-            <span className="rounded-full bg-[#D8F3DC] px-2 py-0.5 text-[11px] font-semibold text-pri">
+            <span className="rounded-full bg-[#D8F3DC] px-2 py-0.5 text-[12px] font-semibold text-pri">
               {t("compliance.calculated")}
             </span>
           </div>
@@ -238,7 +238,7 @@ export function AuditTab({
             {t("compliance.audit.exportZip")}
           </button>
           <FieldError message={zipError} />
-          <p className="mt-2 text-[11px] text-mut">
+          <p className="mt-2 text-[12px] text-mut">
             {t("compliance.audit.exportNote")}
           </p>
         </section>

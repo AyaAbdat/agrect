@@ -119,7 +119,7 @@ export function AllStagesPage() {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[640px] text-start text-[13px]">
               <thead>
-                <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wide text-mut">
+                <tr className="border-b border-line text-[12px] font-semibold uppercase tracking-wide text-mut">
                   <th className="px-2 py-2 font-semibold">{t("stages.colBlock")}</th>
                   <th className="px-2 py-2 font-semibold">{t("stages.colCrop")}</th>
                   <th className="px-2 py-2 font-semibold">{t("stages.colNow")}</th>

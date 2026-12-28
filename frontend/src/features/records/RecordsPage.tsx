@@ -130,7 +130,7 @@ function Tile({
       <p className="flex items-center gap-2 text-[12px] text-mut">
         {label}
         <span
-          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${short ? "bg-[#EEF0EE] text-mut" : "bg-mint text-pri"}`}
+          className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${short ? "bg-[#EEF0EE] text-mut" : "bg-mint text-pri"}`}
         >
           {t(short ? "records.notEnoughData" : "weather.calculated")}
         </span>
@@ -139,7 +139,7 @@ function Tile({
         {value}
         {unit !== undefined ? <span className="ms-1 text-[12px] font-normal text-mut">{unit}</span> : null}
       </p>
-      {note !== undefined ? <p className="text-[11px] text-mut">{note}</p> : null}
+      {note !== undefined ? <p className="text-[12px] text-mut">{note}</p> : null}
     </div>
   )
 }
@@ -150,7 +150,7 @@ function StatusPill({ status, missing }: { status: string; missing: string[] }) 
   return (
     <span
       title={missing.map((code) => t(code)).join(", ")}
-      className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+      className={`inline-flex rounded-full px-2 py-0.5 text-[12px] font-semibold ${
         ready ? "bg-mint text-pri" : "bg-[#FEF3C7] text-amb"
       }`}
     >
@@ -372,7 +372,7 @@ export function RecordsPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[700px] text-[13px]">
-                  <thead className="text-[11px] uppercase tracking-wide text-mut">
+                  <thead className="text-[12px] uppercase tracking-wide text-mut">
                     <tr className="border-b border-line">
                       <th className={thClass}>{t("records.products.colName")}</th>
                       <th className={thClass}>{t("records.products.colKind")}</th>
@@ -435,7 +435,7 @@ export function RecordsPage() {
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[900px] text-[13px]">
-                      <thead className="text-[11px] uppercase tracking-wide text-mut">
+                      <thead className="text-[12px] uppercase tracking-wide text-mut">
                         <tr className="border-b border-line">
                           <th className={thClass}>{t("records.spray.colStart")}</th>
                           <th className={thClass}>{t("records.colBlocks")}</th>
@@ -454,14 +454,14 @@ export function RecordsPage() {
                             <td className="py-2.5 pe-3">{productText(row.products)}</td>
                             <td className="py-2.5 pe-3">
                               {t(operationTypeKey(row.type as OperationType))}
-                              {row.target !== null ? <span className="block text-[11px] text-mut">{row.target}</span> : null}
+                              {row.target !== null ? <span className="block text-[12px] text-mut">{row.target}</span> : null}
                             </td>
                             <td className="py-2.5 pe-3">{row.applicators.length > 0 ? row.applicators.join(", ") : "—"}</td>
                             <td className="py-2.5 pe-3">{date(row.harvest_from)}</td>
                             <td className="py-2.5">
                               <StatusPill status={row.status} missing={row.missing} />
                               {row.warnings.map((code) => (
-                                <span key={code} className="mt-1 block text-[11px] text-amb">
+                                <span key={code} className="mt-1 block text-[12px] text-amb">
                                   {t(code)}
                                 </span>
                               ))}
@@ -506,7 +506,7 @@ export function RecordsPage() {
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[900px] text-[13px]">
-                      <thead className="text-[11px] uppercase tracking-wide text-mut">
+                      <thead className="text-[12px] uppercase tracking-wide text-mut">
                         <tr className="border-b border-line">
                           <th className={thClass}>{t("records.colDate")}</th>
                           <th className={thClass}>{t("records.colBlocks")}</th>
@@ -558,7 +558,7 @@ export function RecordsPage() {
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[760px] text-[13px]">
-                      <thead className="text-[11px] uppercase tracking-wide text-mut">
+                      <thead className="text-[12px] uppercase tracking-wide text-mut">
                         <tr className="border-b border-line">
                           <th className={thClass}>{t("records.colDate")}</th>
                           <th className={thClass}>{t("records.colBlocks")}</th>

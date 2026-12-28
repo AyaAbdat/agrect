@@ -288,7 +288,7 @@ export function StagesPage() {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[720px] text-start text-[13px]">
               <thead>
-                <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wide text-mut">
+                <tr className="border-b border-line text-[12px] font-semibold uppercase tracking-wide text-mut">
                   <th className="px-2 py-2 font-semibold">{t("stages.colStage")}</th>
                   <th className="px-2 py-2 font-semibold">{t("stages.colCode")}</th>
                   <th className="px-2 py-2 font-semibold">{t("stages.colNeeded")}</th>
@@ -341,7 +341,7 @@ export function StagesPage() {
                           <span>
                             <span className="block">{formatMediumDate(row.date, lang)}</span>
                             {row.label === "predicted" && row.earliest !== null && row.latest !== null ? (
-                              <span className="block text-[11px] text-mut">
+                              <span className="block text-[12px] text-mut">
                                 {t("stages.range", {
                                   from: formatAxisDate(row.earliest, lang),
                                   to: formatAxisDate(row.latest, lang),

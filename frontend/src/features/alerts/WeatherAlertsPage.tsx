@@ -260,9 +260,9 @@ export function WeatherAlertsPage() {
                 >
                   <div className="min-w-0">
                     <p className="text-[13px] font-semibold text-mut">{title}</p>
-                    <p className="text-[11px] text-mut">{sub}</p>
+                    <p className="text-[12px] text-mut">{sub}</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+                  <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
                     {t("settings.phase2")}
                   </span>
                 </li>
@@ -278,7 +278,7 @@ export function WeatherAlertsPage() {
                 >
                   <div className="min-w-0">
                     <p className="text-[13px] font-semibold text-text">{title}</p>
-                    <p className="text-[11px] text-mut">{sub}</p>
+                    <p className="text-[12px] text-mut">{sub}</p>
                   </div>
                   <ChevronRight
                     className="size-4 shrink-0 text-mut rtl:rotate-180"
@@ -314,7 +314,7 @@ export function WeatherAlertsPage() {
             role="tab"
             aria-selected={tab === item}
             onClick={() => setTab(item)}
-            className={`-mb-px border-b-2 pb-2.5 text-[13px] font-semibold transition-colors ${
+            className={`-mb-px border-b-2 pb-2.5 text-[13px] font-semibold ${
               tab === item
                 ? "border-pri text-text"
                 : "border-transparent text-mut hover:text-text"
@@ -373,7 +373,7 @@ export function WeatherAlertsPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="text-[14px] font-semibold text-text">{rule.name}</p>
                             {!rule.enabled ? (
-                              <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+                              <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
                                 {t("weatherAlerts.paused")}
                               </span>
                             ) : null}

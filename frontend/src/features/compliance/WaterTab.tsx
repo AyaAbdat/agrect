@@ -195,7 +195,7 @@ export function WaterTab({
             </button>
           </div>
           <table className="w-full text-[13px]">
-            <thead className="text-[11px] uppercase tracking-wide text-mut">
+            <thead className="text-[12px] uppercase tracking-wide text-mut">
               <tr className="border-b border-line">
                 <th className="py-2 text-start">
                   {t("compliance.water.cols.name")}
@@ -411,7 +411,7 @@ export function WaterTab({
                 {current?.name ?? t("compliance.water.useSub")}
               </p>
             </div>
-            <span className="rounded-full bg-[#D8F3DC] px-2 py-0.5 text-[11px] font-semibold text-pri">
+            <span className="rounded-full bg-[#D8F3DC] px-2 py-0.5 text-[12px] font-semibold text-pri">
               {t("compliance.calculated")}
             </span>
           </div>
@@ -440,7 +440,7 @@ export function WaterTab({
               </div>
             ))}
           </dl>
-          <p className="mt-2 text-[11px] text-mut">
+          <p className="mt-2 text-[12px] text-mut">
             {current !== null && current.pumps === 0
               ? t("compliance.water.noPump")
               : current !== null && current.blocks.length > 0

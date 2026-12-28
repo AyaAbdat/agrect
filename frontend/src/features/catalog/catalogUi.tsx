@@ -10,7 +10,7 @@ export function ProductPhoto({ id, hasImage, size }: { id: string; hasImage: boo
   const box = size === "card" ? "size-14" : "size-24"
   return (
     <span
-      className={`flex ${box} shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F5F3] text-[#9CA3AF]`}
+      className={`flex ${box} shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F5F3] text-mut`}
     >
       {url === null ? (
         <Package className={size === "card" ? "size-6" : "size-9"} aria-hidden="true" />

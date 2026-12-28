@@ -14,7 +14,7 @@ export function TimelineLegend() {
   ]
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-4 py-3 text-[11px] text-mut">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-4 py-3 text-[12px] text-mut">
       <span className="inline-flex items-center gap-1.5">
         <span className="inline-block h-2.5 w-5 rounded-sm bg-[#D8F3DC] ring-1 ring-inset ring-[#2D6A4F]/30" />
         {t("timeline.legend.preHarvest")}

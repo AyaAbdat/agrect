@@ -215,7 +215,7 @@ export function LocationStep({
         <label className="block">
           <span className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-[13px] font-semibold">{t("blocks.name")}</span>
-            <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb">
+            <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
               {t("blocks.required")}
             </span>
           </span>
@@ -225,7 +225,7 @@ export function LocationStep({
         <div>
           <span className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-[13px] font-semibold">{t("blocks.grossArea")}</span>
-            <span className="rounded-full bg-mint px-2 py-0.5 text-[10px] font-semibold text-pri">
+            <span className="rounded-full bg-mint px-2 py-0.5 text-[12px] font-semibold text-pri">
               {t("blocks.calculated")}
             </span>
           </span>
@@ -239,7 +239,7 @@ export function LocationStep({
         <div>
           <span className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-[13px] font-semibold">{t("blocks.rowDirection")}</span>
-            <span className="rounded-full bg-mint px-2 py-0.5 text-[10px] font-semibold text-pri">
+            <span className="rounded-full bg-mint px-2 py-0.5 text-[12px] font-semibold text-pri">
               {t("blocks.calculated")}
             </span>
           </span>
@@ -253,7 +253,7 @@ export function LocationStep({
         <label className="block">
           <span className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-[13px] font-semibold">{t("blocks.netArea")}</span>
-            <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb">
+            <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
               {t("blocks.required")}
             </span>
           </span>

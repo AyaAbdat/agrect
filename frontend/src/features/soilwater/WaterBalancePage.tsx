@@ -123,7 +123,7 @@ export function WaterBalancePage() {
           <h2 className="text-[15px] font-bold">{t("soil.dayByDay")}</h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[640px] text-start text-[13px]">
-              <thead className="text-[11px] uppercase tracking-wide text-mut">
+              <thead className="text-[12px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
                   <th className="py-2 text-start font-semibold">{t("soil.colDate")}</th>
                   <th className="py-2 text-start font-semibold">{t("soil.colEtc")}</th>
@@ -196,27 +196,27 @@ function BalanceStatus({
   const { t } = useTranslation()
   if (forecast) {
     return (
-      <span className="inline-flex rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+      <span className="inline-flex rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
         {t("soil.statusForecast")}
       </span>
     )
   }
   if (status === "ok") {
     return (
-      <span className="inline-flex rounded-full bg-mint px-2 py-0.5 text-[10px] font-semibold text-pri">
+      <span className="inline-flex rounded-full bg-mint px-2 py-0.5 text-[12px] font-semibold text-pri">
         {t("soil.statusOk")}
       </span>
     )
   }
   if (status === "irrigate_soon") {
     return (
-      <span className="inline-flex rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-amb">
+      <span className="inline-flex rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
         {t("soil.statusSoon")}
       </span>
     )
   }
   return (
-    <span className="inline-flex rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+    <span className="inline-flex rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
       {t("soil.statusNotSet")}
     </span>
   )

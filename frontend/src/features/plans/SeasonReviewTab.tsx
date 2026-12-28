@@ -109,14 +109,14 @@ export function SeasonReviewTab({
           <div key={tile.label} className="rounded-xl bg-white/70 p-3">
             <p className="flex items-center gap-2 text-[12px] text-mut">
               {tile.label}
-              <span className="rounded-full bg-mint px-2 py-0.5 text-[10px] font-semibold text-pri">
+              <span className="rounded-full bg-mint px-2 py-0.5 text-[12px] font-semibold text-pri">
                 {t("weather.calculated")}
               </span>
             </p>
             <p className="mt-1 text-[20px] font-bold" dir="ltr">
               {tile.value} <span className="text-[12px] font-normal text-mut">{tile.unit}</span>
             </p>
-            {tile.note !== undefined ? <p className="text-[11px] text-mut">{tile.note}</p> : null}
+            {tile.note !== undefined ? <p className="text-[12px] text-mut">{tile.note}</p> : null}
           </div>
         ))}
       </div>
@@ -126,7 +126,7 @@ export function SeasonReviewTab({
           <p className="py-6 text-center text-[13px] text-mut">{t("plans.season.noDeviations")}</p>
         ) : (
           <table className="w-full text-[13px]">
-            <thead className="text-[11px] uppercase tracking-wide text-mut">
+            <thead className="text-[12px] uppercase tracking-wide text-mut">
               <tr className="border-b border-line">
                 <th className="py-2 pe-3 text-start">{t("plans.season.week")}</th>
                 <th className="py-2 pe-3 text-start">{t("plans.season.what")}</th>

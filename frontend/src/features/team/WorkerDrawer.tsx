@@ -135,7 +135,7 @@ export function WorkerDrawer({
         <label className="block">
           <span className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-[13px] font-semibold">{t("team.workers.role")}</span>
-            <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold text-mut">
+            <span className="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
               {t("team.workers.draftList")}
             </span>
           </span>

@@ -105,7 +105,7 @@ function Tile({
       <p className="flex items-center gap-2 text-[12px] text-mut">
         {label}
         {calculated ? (
-          <span className="rounded-full bg-mint px-2 py-0.5 text-[10px] font-semibold text-pri">
+          <span className="rounded-full bg-mint px-2 py-0.5 text-[12px] font-semibold text-pri">
             {t("weather.calculated")}
           </span>
         ) : null}
@@ -331,7 +331,7 @@ function RecordForm({
           className="block w-full text-[12px]"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />
-        <p className="mt-1 text-[11px] text-mut">{t("compliance.fileHint")}</p>
+        <p className="mt-1 text-[12px] text-mut">{t("compliance.fileHint")}</p>
         <FieldError message={errors.file} />
       </label>
       {progress !== null ? (
@@ -471,7 +471,7 @@ function RegisterTab({ farmId, type }: { farmId: string; type: RecordType }) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-[13px]">
-              <thead className="text-[11px] uppercase tracking-wide text-mut">
+              <thead className="text-[12px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
                   <th className="py-2 pe-3 text-start">
                     {t("compliance.fields.title")}
@@ -501,7 +501,7 @@ function RegisterTab({ farmId, type }: { farmId: string; type: RecordType }) {
                   >
                     <td className="py-2.5 pe-3">
                       <p className="font-semibold">{row.title}</p>
-                      <p className="text-[11px] text-mut">
+                      <p className="text-[12px] text-mut">
                         {[
                           row.version_label,
                           row.provider,

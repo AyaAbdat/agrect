@@ -186,7 +186,7 @@ export function AlertsDrawer({
               <section key={group.severity} className="flex flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${SEVERITY_BADGE[group.severity]}`}
+                    className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${SEVERITY_BADGE[group.severity]}`}
                   >
                     {t(`alerts.severity.${group.severity}`)}
                   </span>

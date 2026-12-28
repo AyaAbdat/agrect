@@ -47,6 +47,7 @@ import { asNumber } from "../features/weather/format"
 import type { NowOut } from "../features/weather/types"
 import { showChecklist } from "../features/today/checklistVisibility"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import { ScreenMotion } from "./ScreenMotion"
 import { MobileBlockTabs, MobileTabs, OfflineBanner } from "./MobileChrome"
 
 const pillClass =
@@ -321,7 +322,9 @@ export function AppShell() {
           {selected !== null && /^\/blocks\/[^/]+\/[^/]+/.test(pathname) && !pathname.endsWith("/print") ? (
             <MobileBlockTabs blockId={selected.id} kind={selected.irrigation_kind} />
           ) : null}
-          <Outlet />
+          <ScreenMotion className="flex min-w-0 flex-col gap-4 lg:gap-5">
+            <Outlet />
+          </ScreenMotion>
         </div>
       </main>
       <MobileTabs
@@ -329,7 +332,7 @@ export function AppShell() {
         onCapture={() => setCaptureOpen(true)}
       />
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side={i18n.dir() === "rtl" ? "right" : "left"} className="w-[86vw] max-w-[320px] gap-0 overflow-y-auto p-3">
+        <SheetContent side={i18n.dir() === "rtl" ? "right" : "left"} className="w-[86vw] max-w-[320px] gap-0 overflow-y-auto p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <SheetTitle className="flex items-center gap-2.5 py-2 pe-10">
             <FarmBrand />
           </SheetTitle>

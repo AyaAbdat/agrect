@@ -27,15 +27,15 @@ export function WizardStepper({
               ? "bg-mint font-semibold text-pri"
               : state === "done"
                 ? "font-medium text-text"
-                : "font-medium text-[#9CA3AF]"
+                : "font-medium text-mut"
           const badge =
             state === "future"
-              ? "border border-[#D1D5DB] text-[#9CA3AF]"
+              ? "border border-[#D1D5DB] text-mut"
               : "bg-pri text-white"
           const body = (
             <>
               <span
-                className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${badge}`}
+                className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${badge}`}
               >
                 {index + 1}
               </span>

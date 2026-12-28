@@ -125,7 +125,7 @@ export function BlockCostsPage() {
             ) : (
               <div className="mt-2 overflow-x-auto">
                 <table className="w-full min-w-[480px] text-start text-[13px]">
-                  <thead className="text-[11px] uppercase tracking-wide text-mut">
+                  <thead className="text-[12px] uppercase tracking-wide text-mut">
                     <tr className="border-b border-line">
                       <th className="py-2 text-start font-semibold">{t("inventories.date")}</th>
                       <th className="py-2 text-start font-semibold">

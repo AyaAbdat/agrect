@@ -141,7 +141,7 @@ function SetupBody({
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {draft ? (
-            <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-amb">
+            <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] font-semibold text-amb">
               {t("blocks.draft")}
             </span>
           ) : null}
