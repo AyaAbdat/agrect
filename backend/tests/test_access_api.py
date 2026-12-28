@@ -551,3 +551,50 @@ def test_admin_creates_client_with_set_password_link(
     assert login.status_code == 200
     clients = client.get("/v1/admin/clients", headers=admin).json()["clients"]
     assert clients[0]["last_sign_in_at"] is not None
+
+
+def test_farm_logo_upload_replace_remove_by_right(
+    client: TestClient, make_user, make_farm, auth_header: OWN
+) -> None:
+    """P6b: the owner and people with farm settings and add change the logo; others only see it."""
+    farm, owner = _setup(make_user, make_farm, auth_header)
+    url = f"/v1/farms/{farm.id}/logo"
+    jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 64
+
+    def put(headers: dict[str, str], data: bytes = _PNG, mime: str = "image/png"):
+        return client.put(url, headers=headers, files={"file": ("logo", data, mime)})
+
+    def member(email: str, **access: object) -> dict[str, str]:
+        return _join(client, _invite(client, farm, owner, email=email, **access))
+
+    editor = member("editor@example.com", parts=["farm_settings"], can_add=True)
+    viewer = member("viewer@example.com", parts=["farm_settings"], can_add=False)
+    other_part = member("blocks@example.com", parts=["blocks_maps"], can_add=True)
+    stranger = make_user("other@agrect.app", "other-password")
+    make_farm(stranger, "Other farm", "35.6", "4.2")
+
+    assert client.get(url, headers=owner).status_code == 404
+    assert put(owner).status_code == 204
+    before = client.get(f"/v1/farms/{farm.id}", headers=owner).json()["version"]
+    assert put(editor, jpeg, "image/jpeg").status_code == 204
+    replaced = client.get(f"/v1/farms/{farm.id}", headers=viewer).json()
+    assert replaced["has_logo"] is True and replaced["version"] == before + 1
+
+    for headers in (viewer, other_part):
+        assert put(headers).status_code == 403
+        assert client.delete(url, headers=headers).status_code == 403
+        assert client.get(url, headers=headers).content == jpeg
+    outside = auth_header(stranger)
+    assert put(outside).status_code == 404
+    assert client.get(url, headers=outside).status_code == 404
+    assert client.delete(url, headers=outside).status_code == 404
+
+    wrong = put(owner, b"%PDF-1.7", "application/pdf")
+    assert (wrong.status_code, wrong.json()["fields"]) == (422, {"file": "image.file_type"})
+    big = put(owner, _PNG + b"\x00" * (5 * 1024 * 1024))
+    assert (big.status_code, big.json()["fields"]) == (422, {"file": "image.file_too_large"})
+    assert client.get(url, headers=owner).content == jpeg
+
+    assert client.delete(url, headers=editor).status_code == 204
+    assert client.get(f"/v1/farms/{farm.id}", headers=owner).json()["has_logo"] is False
+    assert client.get(url, headers=owner).status_code == 404

@@ -2,7 +2,7 @@
 
 ## Current state
 
-Planting fields by crop group done (P4, D-134)
+Farm logo in Settings done (P6b)
 
 ## Done
 
@@ -73,6 +73,7 @@ Planting fields by crop group done (P4, D-134)
 - P3a cost settings: dated wage and machine rates, count labour / count equipment switches (applied to every period), powered machines and implements, finished tasks with hours, tractor and implement that move the hour meter and post costs, Inventories › Cost settings tab (migration 0046); finished tasks keep the job and rates used when marked done (migration 0047, D-130); journal operations keep the jobs and rates used when saved (migration 0048, D-131)
 - P3b pivot costs: season or date range, totals by source, per ha, per mm of water (running costs only), diesel L/h, missing prices; Compare pivots table; pivot logs keep their genset and its rate (migration 0049, D-132); shared genset diesel and running cost split by run hours, time together counted once; farm and block costs include pivot logs and gensets; partial label when prices are missing (D-133)
 - P4 planting fields by crop group: cereal, trees and vines, forage, vegetables, industrial crops (migration 0050, D-134); plant density from spacing; season or exact planting date; training step only for trees and vines; cuts log for perennial forage; sprinkler settings instead of drip on pivot block setup
+- P6b farm logo: Settings › Farm logo (preview, upload, replace, remove; farm settings + add), logo or initials with the farm name on the phone Today screen and in the farm menu
 
 ## Next
 

@@ -84,6 +84,7 @@ export const settingsNav = [
     items: [
       { id: "workspace", labelKey: "settings.workspace" },
       { id: "farm-details", labelKey: "settings.farmDetails" },
+      { id: "farm-logo", labelKey: "settings.farmLogo" },
       { id: "blocks", labelKey: "settings.blocks" },
       { id: "alerts", labelKey: "settings.alerts" },
     ],

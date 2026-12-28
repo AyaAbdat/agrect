@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "../../app/auth"
+import { FarmBrand } from "../../app/FarmBrand"
 import { apiGet } from "../../lib/api"
 import { formatNumber } from "../../lib/format"
 import { crumbClass } from "../../lib/navStyles"
@@ -721,6 +722,9 @@ export function TodayPage() {
     (blocksQuery.data ?? []).find((block) => block.status !== "archived") ?? null
   return (
     <div className="flex flex-col gap-5">
+      <div className="lg:hidden">
+        <FarmBrand />
+      </div>
       <TodayHeader
         farmName={farmName}
         timezone={farmQuery.data?.timezone ?? null}

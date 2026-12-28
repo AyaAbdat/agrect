@@ -122,7 +122,8 @@
       "owner": "Owner",
       "staff": "Staff",
       "admin": "Agrect admin"
-    }
+    },
+    "farmLogo": "Farm logo"
   },
   "blocks": {
     "sub": "Every block on the farm",
@@ -4084,5 +4085,31 @@
       "water": "Water"
     },
     "rowGenset": "Genset cost not counted"
+  },
+  "farmLogo": {
+    "title": "Farm logo",
+    "sub": "Shown next to the farm name in the menu and on the Today screen.",
+    "preview": "Preview",
+    "none": "No logo yet. The farm's initials are shown instead.",
+    "imageError": "The logo could not be loaded.",
+    "formats": "JPEG, PNG or WEBP, at most 5 MB.",
+    "upload": "Upload logo",
+    "replace": "Replace logo",
+    "remove": "Remove logo",
+    "uploading": "Uploading… {{percent}}%",
+    "saved": "Logo saved.",
+    "removed": "Logo removed.",
+    "removeTitle": "Remove the farm logo?",
+    "removeText": "The initials of the farm will be shown instead. You can upload a logo again at any time.",
+    "cancel": "Cancel",
+    "viewOnly": "You can see the logo but not change it.",
+    "errors": {
+      "type": "This file is not a JPEG, PNG or WEBP image. Choose another file.",
+      "size": "This file is larger than 5 MB. Choose a smaller image.",
+      "empty": "This file is empty. Choose another file.",
+      "forbidden": "You are not allowed to change the logo.",
+      "save": "The logo could not be saved. Check your connection and try again.",
+      "remove": "The logo could not be removed. Check your connection and try again."
+    }
   }
 }

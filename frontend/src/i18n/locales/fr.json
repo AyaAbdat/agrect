@@ -122,7 +122,8 @@
       "owner": "Propriétaire",
       "staff": "Personnel",
       "admin": "Admin Agrect"
-    }
+    },
+    "farmLogo": "Logo de l'exploitation"
   },
   "blocks": {
     "sub": "Chaque bloc de l'exploitation",
@@ -4084,5 +4085,31 @@
       "water": "Eau"
     },
     "rowGenset": "Coût du groupe non compté"
+  },
+  "farmLogo": {
+    "title": "Logo de l'exploitation",
+    "sub": "Affiché à côté du nom de l'exploitation dans le menu et sur l'écran Aujourd'hui.",
+    "preview": "Aperçu",
+    "none": "Pas encore de logo. Les initiales de l'exploitation sont affichées à la place.",
+    "imageError": "Le logo n'a pas pu être chargé.",
+    "formats": "JPEG, PNG ou WEBP, 5 Mo maximum.",
+    "upload": "Importer un logo",
+    "replace": "Remplacer le logo",
+    "remove": "Supprimer le logo",
+    "uploading": "Envoi… {{percent}} %",
+    "saved": "Logo enregistré.",
+    "removed": "Logo supprimé.",
+    "removeTitle": "Supprimer le logo de l'exploitation ?",
+    "removeText": "Les initiales de l'exploitation seront affichées à la place. Vous pourrez importer un logo à tout moment.",
+    "cancel": "Annuler",
+    "viewOnly": "Vous pouvez voir le logo, mais pas le modifier.",
+    "errors": {
+      "type": "Ce fichier n'est pas une image JPEG, PNG ou WEBP. Choisissez un autre fichier.",
+      "size": "Ce fichier dépasse 5 Mo. Choisissez une image plus petite.",
+      "empty": "Ce fichier est vide. Choisissez un autre fichier.",
+      "forbidden": "Vous n'êtes pas autorisé à modifier le logo.",
+      "save": "Le logo n'a pas pu être enregistré. Vérifiez votre connexion et réessayez.",
+      "remove": "Le logo n'a pas pu être supprimé. Vérifiez votre connexion et réessayez."
+    }
   }
 }
