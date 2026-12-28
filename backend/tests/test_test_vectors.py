@@ -32,6 +32,8 @@ EXPECTED_IDS = [
     "attendance.left_early",
     "attendance.no_departure",
     "attendance.settings_missing",
+    "inputs.per_week_month",
+    "inputs.per_week_short",
 ]
 
 

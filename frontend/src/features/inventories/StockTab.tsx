@@ -14,6 +14,7 @@ import { PurchaseDrawer } from "./PurchaseDrawer"
 import { amount } from "./money"
 import type { Stock, StockMove, StockMoveList } from "./types"
 import { IfCanAdd } from "../../components/IfCanAdd"
+import { ExportButton } from "../exports/ExportButton"
 
 function MoveRow({
   move,
@@ -135,6 +136,7 @@ export function StockTab() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap justify-end gap-2">
+        <ExportButton template="stock" label={t("exports.stockButton")} />
         <IfCanAdd part="pests_spraying" action="add_logs">
           <button
             type="button"
@@ -161,7 +163,7 @@ export function StockTab() {
         {items.length === 0 ? (
           <p className="px-2 py-10 text-center text-[13px] text-mut">{t("inventories.stock.empty")}</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[640px] text-start text-[13px]">
               <thead className="text-[11px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
@@ -217,7 +219,7 @@ export function StockTab() {
         {moves.length === 0 ? (
           <p className="px-2 py-6 text-center text-[13px] text-mut">{t("inventories.stock.noMoves")}</p>
         ) : (
-          <div className="mt-2 overflow-x-auto">
+          <div className="relative mt-2 overflow-x-auto">
             <table className="w-full min-w-[640px] text-start text-[13px]">
               <thead className="text-[11px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">

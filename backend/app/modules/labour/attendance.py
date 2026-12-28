@@ -432,6 +432,18 @@ def attendance_summary(
     )
 
 
+def attendance_days(
+    db: Session, farm: Farm, date_from: date, date_to: date
+) -> list[AttendanceItemOut]:
+    """Every saved row of the period, by day then name (exports)."""
+    workers = select(Worker.id, Worker.name).where(Worker.farm_id == farm.id)
+    names = {row.id: row.name for row in db.execute(workers)}
+    items = [
+        _item(row, names[row.worker_id], day) for row, day in _rows(db, farm, date_from, date_to)
+    ]
+    return sorted(items, key=lambda item: (item.date, item.worker_name))
+
+
 def person_attendance(
     db: Session, farm: Farm, worker_id: uuid.UUID, month: str | None
 ) -> PersonAttendanceOut:

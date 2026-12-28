@@ -29,6 +29,8 @@ from app.modules.dashboards.router import farm_router as dashboards_farm_router
 from app.modules.equipment.router import farm_router as equipment_farm_router
 from app.modules.equipment.router import machine_router as equipment_machine_router
 from app.modules.equipment.router import maintenance_router as equipment_maintenance_router
+from app.modules.exports.router import farm_router as exports_router
+from app.modules.exports.router import public_router as exports_public_router
 from app.modules.farms.router import router as farms_router
 from app.modules.forage.router import router as forage_router
 from app.modules.harvest.router import calc_router as harvest_calc_router
@@ -119,6 +121,8 @@ def create_app() -> FastAPI:
     app.include_router(catalog_router, prefix="/v1")
     app.include_router(catalog_product_router, prefix="/v1")
     app.include_router(catalog_stock_router, prefix="/v1")
+    app.include_router(exports_router, prefix="/v1")
+    app.include_router(exports_public_router, prefix="/v1")
     app.include_router(phenology_router, prefix="/v1")
     app.include_router(phenology_blocks_router, prefix="/v1")
     app.include_router(phenology_seasons_router, prefix="/v1")

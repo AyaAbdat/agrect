@@ -25,6 +25,7 @@ from app.modules.equipment.models import (
     MachineUse,
     Maintenance,
 )
+from app.modules.exports.models import ExportLink
 from app.modules.farms.models import Farm
 from app.modules.forage.models import ForageCut
 from app.modules.harvest.models import HarvestEntry, HarvestQuality
@@ -113,6 +114,7 @@ __all__ = [
     "Crop",
     "DashboardChart",
     "CropScale",
+    "ExportLink",
     "Farm",
     "FarmTask",
     "FarmStagePref",

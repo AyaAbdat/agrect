@@ -78,7 +78,15 @@ def _block(client: TestClient, farm: Farm, headers: dict[str, str], name: str) -
 
 
 def test_every_farm_route_has_an_access_rule() -> None:
-    skip = ("/v1/health", "/v1/auth", "/v1/me", "/v1/admin", "/v1/invites", "/v1/catalog")
+    skip = (
+        "/v1/health",
+        "/v1/auth",
+        "/v1/me",
+        "/v1/admin",
+        "/v1/invites",
+        "/v1/catalog",
+        "/v1/exports",  # opened by its random token, without an account (D-138)
+    )
     missing = []
     for path in app.openapi()["paths"]:
         if path.startswith(skip):

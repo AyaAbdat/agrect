@@ -1,4 +1,4 @@
-"""Transactional email (invites, password resets) through Brevo's HTTP API (D-123).
+"""Transactional email (invites, password resets, exported files) through Brevo's HTTP API (D-123).
 
 Without BREVO_API_KEY nothing is sent: the message is logged and kept in `OUTBOX` (tests
 read it), and the caller still gets the link so the owner can copy it.
@@ -6,6 +6,7 @@ read it), and the caller still gets the link so the owner can copy it.
 
 from __future__ import annotations
 
+import base64
 import logging
 from dataclasses import dataclass
 
@@ -18,12 +19,19 @@ BREVO_URL = "https://api.brevo.com/v3/smtp/email"
 
 
 @dataclass(frozen=True)
+class Attachment:
+    name: str
+    content: bytes
+
+
+@dataclass(frozen=True)
 class Mail:
     to_email: str
     to_name: str | None
     subject: str
     text: str
     html: str
+    attachments: tuple[Attachment, ...] = ()
 
 
 OUTBOX: list[Mail] = []
@@ -47,6 +55,11 @@ def send(mail: Mail) -> bool:
         "textContent": mail.text,
         "htmlContent": mail.html,
     }
+    if mail.attachments:
+        payload["attachment"] = [
+            {"name": file.name, "content": base64.b64encode(file.content).decode()}
+            for file in mail.attachments
+        ]
     try:
         response = httpx.post(
             BREVO_URL,

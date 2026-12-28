@@ -72,7 +72,10 @@ def _range(farm: Farm, date_from: date | None, date_to: date | None) -> tuple[da
     return start, end
 
 
-def _blocks(db: Session, farm: Farm, block_ids: list[uuid.UUID] | None) -> dict[uuid.UUID, Block]:
+def farm_blocks(
+    db: Session, farm: Farm, block_ids: list[uuid.UUID] | None
+) -> dict[uuid.UUID, Block]:
+    """The chosen blocks, or every block the person may see; 404 for any other."""
     rows = db.scalars(
         select(Block).where(Block.farm_id == farm.id, visible_blocks_clause(Block.id))
     ).all()
@@ -176,7 +179,7 @@ def spray_records(
     block_ids: list[uuid.UUID] | None,
 ) -> SprayRecordsOut:
     start, end = _range(farm, date_from, date_to)
-    blocks = _blocks(db, farm, block_ids)
+    blocks = farm_blocks(db, farm, block_ids)
     ops = _operations(db, farm, blocks, SPRAY_TYPES, start, end)
     people, machines, worker_sets = _people_and_machines(db, [op.id for op in ops])
     training = trained_on(db, {wid for ids in worker_sets.values() for wid in ids})
@@ -252,7 +255,7 @@ def fertiliser_records(
     block_ids: list[uuid.UUID] | None,
 ) -> FertiliserRecordsOut:
     start, end = _range(farm, date_from, date_to)
-    blocks = _blocks(db, farm, block_ids)
+    blocks = farm_blocks(db, farm, block_ids)
     ops = _operations(db, farm, blocks, FERTILISER_TYPES, start, end)
     totals: dict[str, Decimal | None] = {"n": None, "p": None, "k": None}
     contributing: set[uuid.UUID] = set()
@@ -413,7 +416,7 @@ def irrigation_records(
     block_ids: list[uuid.UUID] | None,
 ) -> IrrigationRecordsOut:
     start, end = _range(farm, date_from, date_to)
-    blocks = _blocks(db, farm, block_ids)
+    blocks = farm_blocks(db, farm, block_ids)
     zone = _zone(farm)
     rows: list[IrrigationRecordOut] = []
     if blocks:

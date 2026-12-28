@@ -2,7 +2,7 @@
 
 ## Current state
 
-Product catalogue done (P7, D-137)
+Exports done (P6a, D-138)
 
 ## Done
 
@@ -77,6 +77,7 @@ Product catalogue done (P7, D-137)
 - P5b location on captures: "Add my location" with accuracy (or placed on the map on a computer), block found from the point, pin and Directions in the journal, kept by the offline queue (migration 0051, D-135)
 - P5a daily attendance: one row per person with status, times and note, "Mark everyone present", workday hours and Late after in Settings, reminder on Today, filled/edited by, monthly totals per person (migration 0052, D-136)
 - P7 product catalogue: 299 products from the three source files, search and filters, Add to my stock, own products, My stock with tap-to-change quantity, Pick from catalog on the stock screens (migration 0053, D-137)
+- P6a exports: costs per pivot, irrigation and fertigation log, attendance and input stock in Excel, Word or PDF (print page); period, block and staff filters; fr/ar/en; share, download, email, 7-day link (migration 0054, D-138)
 
 ## Next
 

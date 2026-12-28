@@ -96,6 +96,17 @@ def rate_on(rates: Iterable[tuple[date, Decimal]], on: date) -> Decimal | None:
     return None if best is None else best[1]
 
 
+def per_week(qty: Decimal, days: int) -> Decimal:
+    """Average amount per week = qty × 7 / days of the period (first and last day counted).
+
+    Source: D-138 (input stock export).
+    """
+    amount = _require_finite(qty, "qty", "inputs.qty_invalid")
+    if days < 1:
+        raise CalcInputError("days", "inputs.days_invalid")
+    return amount * 7 / Decimal(days)
+
+
 def cost_per_ha(total_dzd: Decimal, net_area_ha: Decimal) -> Decimal:
     """Cost per hectare = total_dzd / net_area_ha (net area must be positive).
 

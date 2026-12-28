@@ -16,6 +16,7 @@ import { formatMediumDate } from "../weather/format"
 import { COST_SOURCES, usePivotCosts, type Period, type PivotCosts } from "./costs"
 import { PeriodPicker } from "./PeriodPicker"
 import { Tag, cardClass, outlineButton, primaryButton, useNumber } from "./ui"
+import { ExportButton } from "../exports/ExportButton"
 
 function Tile({
   label,
@@ -246,11 +247,14 @@ export function PivotCostsPage() {
           </p>
           <h1 className="text-[22px] font-bold leading-tight lg:text-[24px]">{t("nav.pivotCosts")}</h1>
         </div>
-        {sees ? (
-          <Link to="/pivots/compare" className={cn(outlineButton, "hidden lg:inline-flex")}>
-            {t("pivotCosts.compare")}
-          </Link>
-        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {sees ? (
+            <Link to="/pivots/compare" className={cn(outlineButton, "hidden lg:inline-flex")}>
+              {t("pivotCosts.compare")}
+            </Link>
+          ) : null}
+          <ExportButton template="pivot_costs" blockId={blockId} />
+        </div>
       </header>
       {sees ? (
         <>

@@ -196,6 +196,9 @@ const ScoresPage = lazy(() =>
 const AuditPrintPage = lazy(() =>
   import("./features/compliance/AuditPrintPage").then((m) => ({ default: m.AuditPrintPage })),
 )
+const ExportPrintPage = lazy(() =>
+  import("./features/exports/ExportPrintPage").then((m) => ({ default: m.ExportPrintPage })),
+)
 const RecordsPage = lazy(() =>
   import("./features/records/RecordsPage").then((m) => ({ default: m.RecordsPage })),
 )
@@ -239,6 +242,7 @@ export function App() {
           element={suspended(<JournalPrintPage />)}
         />
         <Route path="/compliance/audit-pack/print" element={suspended(<AuditPrintPage />)} />
+        <Route path="/exports/print" element={suspended(<ExportPrintPage />)} />
         <Route element={<AppShell />}>
           <Route path="/today" element={suspended(<TodayPage />)} />
           <Route path="/station/capacity" element={suspended(<CapacityPage />)} />

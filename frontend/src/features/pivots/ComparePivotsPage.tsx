@@ -12,6 +12,7 @@ import { shownMoney } from "../inventories/money"
 import { COST_SOURCES, usePivotCompare, type Period, type PivotCompare, type PivotCompareRow } from "./costs"
 import { PeriodPicker } from "./PeriodPicker"
 import { Tag, cardClass, primaryButton, useNumber } from "./ui"
+import { ExportButton } from "../exports/ExportButton"
 
 const head = "min-w-16 px-2 py-2 text-end align-bottom font-semibold"
 const cell = "px-2 py-3 text-end tabular-nums whitespace-nowrap"
@@ -127,9 +128,12 @@ export function ComparePivotsPage() {
   const [period, setPeriod] = useState<Period | null>({ season: new Date().getFullYear() })
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
-      <header>
-        <p className={crumbClass}>{t("nav.pivotCosts")}</p>
-        <h1 className="text-[22px] font-bold leading-tight lg:text-[24px]">{t("pivotCosts.compare")}</h1>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className={crumbClass}>{t("nav.pivotCosts")}</p>
+          <h1 className="text-[22px] font-bold leading-tight lg:text-[24px]">{t("pivotCosts.compare")}</h1>
+        </div>
+        <ExportButton template="pivot_costs" />
       </header>
       {canSee(access, "pivots_gensets") ? (
         <>

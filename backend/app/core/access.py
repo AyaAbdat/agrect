@@ -112,6 +112,8 @@ ROUTE_PARTS: _R = [
     (r"/v1/blocks/\*/journal", ANY_MEMBER, None),
     (r"/v1/blocks/\*/stage-at", ANY_MEMBER, None),
     (r"/v1/farms/\*/jobs/status", ANY_MEMBER, None),
+    # Exports (D-138): each template checks its own part, blocks and money columns.
+    (r"/v1/farms/\*/exports(/(link|email))?", ANY_MEMBER, ANY_MEMBER),
     # Farm settings.
     (r"/v1/farms/\*/weather-source", "farm_settings", None),
     (r"/v1/farms/\*/thresholds", ANY_MEMBER, "farm_settings"),

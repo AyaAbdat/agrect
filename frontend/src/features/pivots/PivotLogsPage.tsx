@@ -18,6 +18,7 @@ import { errorMessages, pivotKey, pivotPath, usePivot, usePivotLogs } from "./ap
 import { PivotLogSheet } from "./PivotLogSheet"
 import type { Pivot, PivotLog } from "./types"
 import { FormError, Tag, cardClass, outlineButton, primaryButton, useHourMeter, useNumber } from "./ui"
+import { ExportButton } from "../exports/ExportButton"
 
 /** One log: date, kind, run, water, products and who did it. */
 export function LogCard({
@@ -258,9 +259,12 @@ export function PivotLogsPage() {
 
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
-      <header>
-        <p className={crumbClass}>{blockQuery.data !== undefined ? t("pivots.overview.crumb", { name: blockQuery.data.name }) : t("nav.blocks")}</p>
-        <h1 className="text-[22px] font-bold leading-tight lg:text-[24px]">{t("nav.pivotLogs")}</h1>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className={crumbClass}>{blockQuery.data !== undefined ? t("pivots.overview.crumb", { name: blockQuery.data.name }) : t("nav.blocks")}</p>
+          <h1 className="text-[22px] font-bold leading-tight lg:text-[24px]">{t("nav.pivotLogs")}</h1>
+        </div>
+        <ExportButton template="irrigation_log" blockId={blockId} />
       </header>
       {body}
     </div>

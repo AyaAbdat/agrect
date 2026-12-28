@@ -41,5 +41,9 @@
     {"id": "attendance.left_early", "input": {"arrival_min": "450", "departure_min": "710", "late_after_min": "495", "workday_end_min": "990"}, "expected": {"late": "0", "early": "1", "hours": "4.33"}},
     {"id": "attendance.no_departure", "input": {"arrival_min": "540", "late_after_min": "495", "workday_end_min": "990"}, "expected": {"late": "1"}},
     {"id": "attendance.settings_missing", "input": {"arrival_min": "480", "departure_min": "720"}, "expected": {"hours": "4.00"}}
+  ],
+  "inputs": [
+    {"id": "inputs.per_week_month", "input": {"qty": "300", "days": "30"}, "expected": {"per_week": "70.000"}},
+    {"id": "inputs.per_week_short", "input": {"qty": "10", "days": "3"}, "expected": {"per_week": "23.333"}}
   ]
 }

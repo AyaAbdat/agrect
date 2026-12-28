@@ -12,6 +12,7 @@ import { FieldError, LoadError, PageSkeleton, SourceTag, cardClass } from "../we
 import { attendanceKey, type AttendanceSheet, type AttendanceSummary, type WorkdayTimes } from "./attendance"
 import { AttendanceSheetForm } from "./AttendanceSheetForm"
 import { TotalsLine } from "./attendanceUi"
+import { ExportButton } from "../exports/ExportButton"
 
 function WorkdayLine({ workday, mayChange }: { workday: WorkdayTimes; mayChange: boolean }) {
   const { t } = useTranslation()
@@ -153,6 +154,11 @@ function AttendanceDays({ farmId, timezone }: { farmId: string; timezone: string
             ))}
           </div>
         </div>
+        {rangeValid ? (
+          <div className="mt-3 flex justify-end">
+            <ExportButton key={`${from}:${to}`} template="attendance" from={from} to={to} />
+          </div>
+        ) : null}
         {!rangeValid ? (
           <FieldError message="team.errors.rangeInvalid" />
         ) : summaryQuery.isError ? (

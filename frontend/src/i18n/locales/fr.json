@@ -4297,5 +4297,77 @@
       "fertigation": "Fertigation",
       "seed treatment": "Traitement de semences"
     }
+  },
+  "exports": {
+    "button": "Exporter",
+    "stockButton": "Exporter la fiche de stock",
+    "title": "Exporter",
+    "ready": "Votre fichier est prêt",
+    "template": "Que voulez-vous exporter",
+    "templates": {
+      "pivot_costs": "Coûts par pivot",
+      "irrigation_log": "Registre d'irrigation et de fertigation",
+      "attendance": "Présences",
+      "stock": "Stock d'intrants"
+    },
+    "period": "Période",
+    "periods": {
+      "week": "1 semaine",
+      "month": "1 mois",
+      "season": "Cette saison",
+      "custom": "Autres dates"
+    },
+    "from": "Du",
+    "to": "Au",
+    "blocks": "Blocs",
+    "pivots": "Pivots",
+    "people": "Personnel",
+    "allBlocks": "Tous les blocs",
+    "allPivots": "Tous les pivots",
+    "myBlocks": "Tous les blocs que je vois",
+    "allPeople": "Tout le personnel",
+    "format": "Type de fichier",
+    "formats": {
+      "xlsx": "Excel",
+      "docx": "Word",
+      "pdf": "PDF"
+    },
+    "language": "Langue du fichier",
+    "languages": {
+      "fr": "Français",
+      "ar": "العربية",
+      "en": "English"
+    },
+    "make": "Créer le fichier",
+    "making": "Création du fichier…",
+    "change": "Modifier les choix",
+    "fileName": "Nom du fichier",
+    "share": "Partager",
+    "download": "Télécharger",
+    "openPdf": "Ouvrir pour enregistrer en PDF",
+    "savePdf": "Imprimer ou enregistrer en PDF",
+    "back": "Retour",
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié",
+    "linkReady": "Copiez ce lien",
+    "linkNote": "Toute personne ayant ce lien peut télécharger le fichier pendant 7 jours.",
+    "pdfNote": "Le lien et l'e-mail utilisent la version Excel de ce rapport.",
+    "email": "Envoyer par e-mail",
+    "emailTo": "À",
+    "subject": "Objet",
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "sent": "E-mail envoyé",
+    "errors": {
+      "dates": "Choisissez une date de début et une date de fin après celle-ci",
+      "tooLong": "Choisissez deux ans au maximum",
+      "notPivot": "Choisissez seulement des pivots",
+      "email": "Saisissez une adresse e-mail valide",
+      "subject": "Saisissez un objet",
+      "denied": "Vous n'avez pas accès à ce rapport",
+      "notSent": "L'e-mail n'a pas été envoyé. Téléchargez le fichier ou copiez le lien.",
+      "share": "Partage impossible. Téléchargez plutôt le fichier.",
+      "failed": "Impossible de créer le fichier, réessayez"
+    }
   }
 }

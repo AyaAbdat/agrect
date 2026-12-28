@@ -4297,5 +4297,77 @@
       "fertigation": "Fertigation",
       "seed treatment": "Seed treatment"
     }
+  },
+  "exports": {
+    "button": "Export",
+    "stockButton": "Export stock sheet",
+    "title": "Export",
+    "ready": "Your file is ready",
+    "template": "What to export",
+    "templates": {
+      "pivot_costs": "Costs per pivot",
+      "irrigation_log": "Irrigation and fertigation log",
+      "attendance": "Attendance",
+      "stock": "Input stock"
+    },
+    "period": "Period",
+    "periods": {
+      "week": "1 week",
+      "month": "1 month",
+      "season": "This season",
+      "custom": "Other dates"
+    },
+    "from": "From",
+    "to": "To",
+    "blocks": "Blocks",
+    "pivots": "Pivots",
+    "people": "Staff",
+    "allBlocks": "All blocks",
+    "allPivots": "All pivots",
+    "myBlocks": "All the blocks I can see",
+    "allPeople": "All staff",
+    "format": "File type",
+    "formats": {
+      "xlsx": "Excel",
+      "docx": "Word",
+      "pdf": "PDF"
+    },
+    "language": "Language of the file",
+    "languages": {
+      "fr": "Français",
+      "ar": "العربية",
+      "en": "English"
+    },
+    "make": "Make the file",
+    "making": "Making the file…",
+    "change": "Change the choices",
+    "fileName": "File name",
+    "share": "Share",
+    "download": "Download",
+    "openPdf": "Open to save as PDF",
+    "savePdf": "Print or save as PDF",
+    "back": "Back",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "linkReady": "Copy this link",
+    "linkNote": "Anyone with this link can download the file for 7 days.",
+    "pdfNote": "Copy link and email use the Excel version of this report.",
+    "email": "Send by email",
+    "emailTo": "To",
+    "subject": "Subject",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "Email sent",
+    "errors": {
+      "dates": "Choose a start date and a later end date",
+      "tooLong": "Choose two years or less",
+      "notPivot": "Choose only pivots",
+      "email": "Enter a valid email address",
+      "subject": "Enter a subject",
+      "denied": "You do not have access to this report",
+      "notSent": "The email was not sent. Download the file or copy the link instead.",
+      "share": "Could not share. Download the file instead.",
+      "failed": "Could not make the file, try again"
+    }
   }
 }

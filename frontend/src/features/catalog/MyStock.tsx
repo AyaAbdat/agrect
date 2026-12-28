@@ -11,6 +11,7 @@ import { amount } from "../inventories/money"
 import type { Stock, StockItem } from "../inventories/types"
 import { LoadError, PageSkeleton, cardClass } from "../weather/ui"
 import { StockCountDrawer } from "./StockCountDrawer"
+import { ExportButton } from "../exports/ExportButton"
 
 export function MyStock({ farmId, onBrowse }: { farmId: string; onBrowse: () => void }) {
   const { t, i18n } = useTranslation()
@@ -44,6 +45,9 @@ export function MyStock({ farmId, onBrowse }: { farmId: string; onBrowse: () => 
   }
   return (
     <section className={cardClass}>
+      <div className="mb-2 flex justify-end">
+        <ExportButton template="stock" label={t("exports.stockButton")} />
+      </div>
       <ul>
         {items.map((row) => {
           const quantity = (

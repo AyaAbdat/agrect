@@ -21,6 +21,7 @@ import {
   primaryBtn,
 } from "../weather/ui"
 import { IfCanAdd } from "../../components/IfCanAdd"
+import { ExportButton } from "../exports/ExportButton"
 
 type Tab = "spray" | "fertiliser" | "irrigation" | "products"
 type Period = "this" | "last" | "custom"
@@ -548,7 +549,10 @@ export function RecordsPage() {
                 <Tile label={t("records.irr.volume")} value={num(data.summary.volume_m3, 0)} unit="m³" />
               </div>
               <section className={cardClass}>
-                <h2 className="mb-3 text-[15px] font-bold">{t("records.irr.title")}</h2>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-[15px] font-bold">{t("records.irr.title")}</h2>
+                  <ExportButton template="irrigation_log" />
+                </div>
                 {data.records.length === 0 ? (
                   <Empty title={t("records.irr.emptyTitle")} text={t("records.irr.emptyText")} />
                 ) : (

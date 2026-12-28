@@ -149,6 +149,36 @@ export function apiUpload<T>(
   })
 }
 
+/** POST whose answer is a file; the name comes from Content-Disposition. */
+export async function apiDownload(
+  path: string,
+  body: unknown,
+): Promise<{ blob: Blob; fileName: string | null }> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" }
+  const token = getToken()
+  if (token !== null) headers.Authorization = `Bearer ${token}`
+
+  let response: Response
+  try {
+    response = await fetch(path, { method: "POST", headers, body: JSON.stringify(body) })
+  } catch {
+    throw new ApiError(0, "network_error")
+  }
+  if (!response.ok) {
+    const error = await errorFromResponse(response)
+    if (response.status === 401) {
+      clearToken()
+      onUnauthorized?.()
+    }
+    throw error
+  }
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(response.headers.get("Content-Disposition") ?? "")
+  return {
+    blob: await response.blob(),
+    fileName: encoded === null ? null : decodeURIComponent(encoded[1]),
+  }
+}
+
 export async function apiFetchBlob(
   path: string,
   signal?: AbortSignal,
