@@ -9,6 +9,7 @@ import { formatMediumDate } from "../weather/format"
 import { FieldError, FieldLabel, LoadError, PageSkeleton, cardClass, fieldClass, outlineBtn, primaryBtn } from "../weather/ui"
 import { DeviationsCard } from "./DeviationsCard"
 import { normalizeDeviations, type PlanDeviationsResponse } from "./types"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 type Protocol = {
   id: string
@@ -121,9 +122,11 @@ export function ProtocolsTab({
             <h2 className="text-[16px] font-bold">{t("plans.protocols.title")}</h2>
             <p className="text-[13px] text-mut">{t("plans.protocols.sub")}</p>
           </div>
-          <button type="button" className={primaryBtn} onClick={() => openEditor(null)}>
-            {t("plans.protocols.new")}
-          </button>
+          <IfCanAdd part="records_compliance">
+            <button type="button" className={primaryBtn} onClick={() => openEditor(null)}>
+              {t("plans.protocols.new")}
+            </button>
+          </IfCanAdd>
         </div>
         {protocols.length === 0 ? (
           <p className="py-8 text-center text-[13px] font-semibold">{t("plans.protocols.empty")}</p>

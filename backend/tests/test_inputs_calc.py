@@ -1,5 +1,6 @@
 """Pure inputs-and-cost calculations."""
 
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -51,3 +52,13 @@ def test_cost_per_ha_zero_area_raises() -> None:
 
 def test_water_cost_60m3_at_5() -> None:
     assert calc.water_cost(Decimal("60"), Decimal("5")) == Decimal("300")
+
+
+def test_rate_on_takes_the_latest_start_on_or_before_the_day() -> None:
+    rates = [(date(2026, 6, 1), Decimal("150")), (date(2026, 1, 1), Decimal("100"))]
+    assert calc.rate_on([], date(2026, 6, 1)) is None
+    assert calc.rate_on(rates, date(2025, 12, 31)) is None
+    assert calc.rate_on(rates, date(2026, 1, 1)) == Decimal("100")
+    assert calc.rate_on(rates, date(2026, 5, 31)) == Decimal("100")
+    assert calc.rate_on(rates, date(2026, 6, 1)) == Decimal("150")
+    assert calc.rate_on(rates, date(2027, 1, 1)) == Decimal("150")

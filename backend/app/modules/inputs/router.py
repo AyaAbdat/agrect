@@ -4,17 +4,38 @@ from typing import Annotated
 from fastapi import APIRouter, Header, Query, Response
 
 from app.core.deps import CurrentBlock, CurrentFarm, CurrentUser, Db
+from app.modules.inputs.rates import (
+    create_machine_rate,
+    create_worker_rate,
+    delete_machine_rate,
+    delete_worker_rate,
+    list_machine_rates,
+    list_worker_rates,
+    put_cost_settings,
+    read_cost_settings,
+    update_machine_rate,
+    update_worker_rate,
+)
 from app.modules.inputs.schemas import (
     BlockCostsOut,
+    CostSettingsIn,
+    CostSettingsOut,
     FarmCostsOut,
+    MachineRateIn,
+    MachineRateListOut,
+    MachineRateOut,
     PriceIn,
     PriceListOut,
     PriceOut,
     PricePatch,
+    RatePatch,
     StockMoveIn,
     StockMoveListOut,
     StockMoveOut,
     StockOut,
+    WorkerRateIn,
+    WorkerRateListOut,
+    WorkerRateOut,
 )
 from app.modules.inputs.service import (
     block_costs,
@@ -23,6 +44,7 @@ from app.modules.inputs.service import (
     delete_price,
     delete_stock_move,
     farm_costs,
+    fill_missing_hour_rates,
     get_stock,
     list_prices,
     list_stock_moves,
@@ -31,8 +53,13 @@ from app.modules.inputs.service import (
 
 farm_router = APIRouter(prefix="/farms/{farm_id}", tags=["inputs"])
 price_router = APIRouter(prefix="/prices", tags=["inputs"])
+machine_rate_router = APIRouter(prefix="/machine-rates", tags=["inputs"])
+worker_rate_router = APIRouter(prefix="/worker-rates", tags=["inputs"])
 stock_move_router = APIRouter(prefix="/stock-moves", tags=["inputs"])
 blocks_router = APIRouter(prefix="/blocks/{block_id}", tags=["inputs"])
+
+
+IfMatch = Annotated[str | None, Header(alias="If-Match")]
 
 
 def _etag(response: Response, version: int) -> None:
@@ -118,3 +145,80 @@ def get_block_costs(
     season: Annotated[int | None, Query()] = None,
 ) -> BlockCostsOut:
     return block_costs(db, block, season)
+
+
+# --- cost settings (D-129) ---
+
+
+@farm_router.get("/cost-settings", response_model=CostSettingsOut)
+def get_cost_settings(farm: CurrentFarm) -> CostSettingsOut:
+    return read_cost_settings(farm)
+
+
+@farm_router.put("/cost-settings", response_model=CostSettingsOut)
+def update_cost_settings(
+    body: CostSettingsIn, farm: CurrentFarm, user: CurrentUser, db: Db, if_match: IfMatch = None
+) -> CostSettingsOut:
+    return put_cost_settings(db, farm, user, body, if_match)
+
+
+@farm_router.get("/machine-rates", response_model=MachineRateListOut)
+def get_machine_rates(farm: CurrentFarm, db: Db) -> MachineRateListOut:
+    return list_machine_rates(db, farm)
+
+
+@farm_router.post("/machine-rates", response_model=MachineRateOut, status_code=201)
+def post_machine_rate(
+    body: MachineRateIn, farm: CurrentFarm, user: CurrentUser, db: Db
+) -> MachineRateOut:
+    return create_machine_rate(db, farm, user, body, fill_missing_hour_rates)
+
+
+@machine_rate_router.patch("/{rate_id}", response_model=MachineRateOut)
+def patch_machine_rate(
+    rate_id: uuid.UUID, body: RatePatch, user: CurrentUser, db: Db, if_match: IfMatch = None
+) -> MachineRateOut:
+    return update_machine_rate(db, user, rate_id, body, if_match, fill_missing_hour_rates)
+
+
+@machine_rate_router.delete("/{rate_id}", status_code=204)
+def remove_machine_rate(
+    rate_id: uuid.UUID,
+    user: CurrentUser,
+    db: Db,
+    reason: Annotated[str | None, Query(max_length=500)] = None,
+    if_match: IfMatch = None,
+) -> Response:
+    delete_machine_rate(db, user, rate_id, if_match, reason, fill_missing_hour_rates)
+    return Response(status_code=204)
+
+
+@farm_router.get("/worker-rates", response_model=WorkerRateListOut)
+def get_worker_rates(farm: CurrentFarm, db: Db) -> WorkerRateListOut:
+    return list_worker_rates(db, farm)
+
+
+@farm_router.post("/worker-rates", response_model=WorkerRateOut, status_code=201)
+def post_worker_rate(
+    body: WorkerRateIn, farm: CurrentFarm, user: CurrentUser, db: Db
+) -> WorkerRateOut:
+    return create_worker_rate(db, farm, user, body, fill_missing_hour_rates)
+
+
+@worker_rate_router.patch("/{rate_id}", response_model=WorkerRateOut)
+def patch_worker_rate(
+    rate_id: uuid.UUID, body: RatePatch, user: CurrentUser, db: Db, if_match: IfMatch = None
+) -> WorkerRateOut:
+    return update_worker_rate(db, user, rate_id, body, if_match, fill_missing_hour_rates)
+
+
+@worker_rate_router.delete("/{rate_id}", status_code=204)
+def remove_worker_rate(
+    rate_id: uuid.UUID,
+    user: CurrentUser,
+    db: Db,
+    reason: Annotated[str | None, Query(max_length=500)] = None,
+    if_match: IfMatch = None,
+) -> Response:
+    delete_worker_rate(db, user, rate_id, if_match, reason, fill_missing_hour_rates)
+    return Response(status_code=204)

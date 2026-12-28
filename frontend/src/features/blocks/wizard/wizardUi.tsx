@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { formatNumber } from "../../../lib/format"
 
 export const fieldClass =
-  "h-10 w-full rounded-[10px] border border-[#C7D2C9] bg-white px-3 text-[13px] outline-none focus:ring-2 focus:ring-mint"
+  "h-11 sm:h-10 w-full rounded-[10px] border border-[#C7D2C9] bg-white px-3 text-[16px] outline-none focus:ring-2 focus:ring-mint sm:text-[13px]"
 
 export const panelClass = "min-w-0 flex-1 rounded-2xl border border-line bg-white p-4"
 
@@ -131,9 +131,9 @@ export function TextField({
   return (
     <label className="block min-w-0">
       <FieldLabel label={label} tag={tag} />
-      <span className="flex h-10 items-center rounded-[10px] border border-[#C7D2C9] bg-white pe-3 focus-within:ring-2 focus-within:ring-mint">
+      <span className="flex h-11 sm:h-10 items-center rounded-[10px] border border-[#C7D2C9] bg-white pe-3 focus-within:ring-2 focus-within:ring-mint">
         <input
-          className="h-full min-w-0 flex-1 bg-transparent px-3 text-[13px] outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent px-3 text-[16px] outline-none sm:text-[13px]"
           inputMode={inputMode}
           placeholder={placeholder}
           autoComplete="off"
@@ -187,7 +187,7 @@ export function Chip({
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`inline-flex h-8 items-center rounded-full px-3 text-[12px] font-semibold ${
+      className={`inline-flex h-11 items-center rounded-full sm:h-8 px-3 text-[12px] font-semibold ${
         selected ? "bg-pri text-white" : "border border-[#C7D2C9] bg-white text-text"
       }`}
     >
@@ -201,7 +201,7 @@ export function InlineError({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex flex-wrap items-center gap-3 py-2">
       <p className="text-[13px]">{t("common.loadError")}</p>
-      <Button type="button" variant="outline" className="h-8 rounded-full px-3" onClick={onRetry}>
+      <Button type="button" variant="outline" className="h-11 sm:h-8 rounded-full px-3" onClick={onRetry}>
         {t("common.retry")}
       </Button>
     </div>
@@ -226,7 +226,7 @@ export function ExplainerCard({
 }) {
   const { t } = useTranslation()
   return (
-    <aside className="w-[320px] shrink-0 rounded-2xl border border-line bg-white p-4">
+    <aside className="w-full lg:w-[320px] shrink-0 rounded-2xl border border-line bg-white p-4">
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-[15px] font-bold">{title}</h2>
         <SourceTag />

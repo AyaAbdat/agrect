@@ -21,6 +21,7 @@ import {
 } from "../weather/ui"
 import { codeLabelKey, countKey, fractionDigits, methodKey, scaleLabelKey } from "./display"
 import { stageErrorKey } from "./errors"
+import { hasNoStages } from "./load"
 import { SourcePill } from "./tags"
 import type { CropStages, StageDdOut, StagePrefs } from "./types"
 
@@ -117,6 +118,7 @@ export function ModelSettingsPage() {
   }, [cropId, ddQuery.data, ddQuery.dataUpdatedAt, prefsQuery.data, prefsQuery.dataUpdatedAt, seed])
 
   if (farmId === null) return null
+  const noScale = hasNoStages(catalogQuery.error)
   const cropPending = cropId !== null && (catalogQuery.isPending || ddQuery.isPending || prefsQuery.isPending)
   if (cropsQuery.isPending || blocksQuery.isPending || settingsQuery.isPending || cropPending) {
     return <PageSkeleton />
@@ -129,10 +131,10 @@ export function ModelSettingsPage() {
     blocksQuery.data === undefined ||
     settingsQuery.data === undefined ||
     (cropId !== null &&
-      (catalogQuery.isError ||
+      ((catalogQuery.isError && !noScale) ||
         ddQuery.isError ||
         prefsQuery.isError ||
-        catalogQuery.data === undefined ||
+        (catalogQuery.data === undefined && !noScale) ||
         ddQuery.data === undefined ||
         prefsQuery.data === undefined))
   ) {
@@ -323,7 +325,9 @@ export function ModelSettingsPage() {
       </section>
       <section className={cardClass}>
         <h2 className="text-[16px] font-bold">{t("stages.stagesDd")}</h2>
-        {crop === null || scale === undefined ? (
+        {crop !== null && noScale ? (
+          <p className="py-12 text-center text-[13px] text-mut">{t("stages.noScale")}</p>
+        ) : crop === null || scale === undefined ? (
           <div className="py-12 text-center">
             <p className="font-semibold">{t("stages.pickCrop")}</p>
             <p className="mt-1 text-[13px] text-mut">{t("stages.pickCropText")}</p>

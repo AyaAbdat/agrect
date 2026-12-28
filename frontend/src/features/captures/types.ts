@@ -8,7 +8,9 @@ export type CaptureCategory =
   | "equipment"
   | "labour"
   | "harvest"
+  | "genset_problem"
 
+/** Every category but genset_problem, which is offered only on a pivot block with a genset (D-128). */
 export const CAPTURE_CATEGORIES: CaptureCategory[] = [
   "pests_disease",
   "crop",

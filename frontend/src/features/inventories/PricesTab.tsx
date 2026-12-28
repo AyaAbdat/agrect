@@ -10,6 +10,8 @@ import { LoadError, PageSkeleton, cardClass, outlineBtn, primaryBtn } from "../w
 import { PriceDrawer } from "./PriceDrawer"
 import { ReasonDialog } from "./ReasonDialog"
 import { shownMoney } from "./money"
+import { costSettingsKey, type CostSettings } from "./costSettings"
+import { isHourPrice } from "./costSettings"
 import type { Price, PriceList, PriceResource } from "./types"
 
 const RESOURCES: PriceResource[] = [
@@ -48,6 +50,17 @@ export function PricesTab() {
     queryFn: () => apiGet<ProductList>(`/v1/farms/${farmId}/products`),
     enabled: farmId !== null,
   })
+  const settingsQuery = useQuery({
+    queryKey: costSettingsKey(farmId),
+    queryFn: () => apiGet<CostSettings>(`/v1/farms/${farmId}/cost-settings`),
+    enabled: farmId !== null,
+  })
+  // A source that is not counted has no rate to show (D-129).
+  const resources = RESOURCES.filter(
+    (resource) =>
+      (resource !== "labour_h" || settingsQuery.data?.count_labour !== false) &&
+      (resource !== "machine_h" || settingsQuery.data?.count_equipment !== false),
+  )
 
   if (farmId === null) return null
   if (pricesQuery.isLoading || productsQuery.isLoading) return <PageSkeleton />
@@ -216,7 +229,7 @@ export function PricesTab() {
       <section className={cardClass}>
         <h2 className="text-[14px] font-bold">{t("inventories.prices.resources")}</h2>
         <ul className="mt-3 flex flex-col gap-2">
-          {RESOURCES.map((resource) => {
+          {resources.map((resource) => {
             const current = resourcePrice(resource)
             const usedLater = resource === "energy_kwh"
             return (
@@ -289,7 +302,7 @@ export function PricesTab() {
       {deleteTarget !== null ? (
         <ReasonDialog
           title={t("inventories.prices.deleteTitle")}
-          text={t("inventories.prices.deleteText")}
+          text={t(isHourPrice(deleteTarget.resource) ? "costSettings.rateDeleteText" : "inventories.prices.deleteText")}
           label={t("inventories.prices.reason")}
           cancelLabel={t("journal.cancel")}
           confirmLabel={t("journal.delete")}

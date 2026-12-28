@@ -7,7 +7,8 @@ transaction; handlers must not commit.
 Event names match the system design: ``weather.daily_ready``,
 ``irrigation.logged``, ``waterbalance.updated``, ``block.updated``,
 ``stage.observed``, ``stage.predicted``, ``operation.logged``; plus ``stock.moved``
-(a manual stock purchase or adjustment, for low-stock alerts).
+(a manual stock purchase or adjustment, for low-stock alerts) and ``task.saved``
+(a team task whose job details changed, for its cost lines).
 """
 
 from collections import defaultdict
@@ -26,6 +27,7 @@ EVENT_NAMES = frozenset(
         "stage.predicted",
         "operation.logged",
         "stock.moved",
+        "task.saved",
     }
 )
 

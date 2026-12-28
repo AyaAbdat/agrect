@@ -125,6 +125,9 @@ class CostOut(ApiModel):
     by_category: dict[str, str]
     missing_prices: list[str]
     unit_mismatches: list[UnitMismatchOut]
+    # False: a fixed cost, left out of the total (D-129).
+    labour_counted: bool
+    equipment_counted: bool
 
 
 class AlertsOut(ApiModel):

@@ -77,6 +77,7 @@ def _olive(db: Session) -> Crop:
     crop = Crop(
         code="olive",
         kind=CropKind.perennial,
+        crop_group="tree_vine",
         sort=1,
         name_fr="Olivier",
         name_ar="زيتون",
@@ -505,6 +506,7 @@ def test_gdd_settings_list(
     apple = Crop(
         code="apple",
         kind=CropKind.perennial,
+        crop_group="tree_vine",
         sort=2,
         name_fr="Pommier",
         name_ar="تفاح",

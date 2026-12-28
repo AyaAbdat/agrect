@@ -1,9 +1,12 @@
-# Crops in the AGRECT catalogue: code, kind (perennial or annual), sort, and names.
+# Crops in the AGRECT catalogue: code, kind (perennial or annual), group, sort, and names.
+# group (cereal, tree_vine, forage, vegetable, industrial) decides what the planting step asks.
+# Forage, vegetable and industrial crops have names only: no stages and no numbers yet.
 # Names are catalogue data in French, Arabic and English, not UI translations.
 # Source: AGRECT product catalogue. This file has no agronomic coefficients.
 crops:
   - code: table_grape
     kind: perennial
+    group: tree_vine
     sort: 1
     name:
       fr: "Vigne (raisin de table)"
@@ -11,6 +14,7 @@ crops:
       en: "Table grape"
   - code: apple
     kind: perennial
+    group: tree_vine
     sort: 2
     name:
       fr: "Pommier"
@@ -18,6 +22,7 @@ crops:
       en: "Apple"
   - code: olive
     kind: perennial
+    group: tree_vine
     sort: 3
     name:
       fr: "Olivier"
@@ -25,6 +30,7 @@ crops:
       en: "Olive"
   - code: wheat
     kind: annual
+    group: cereal
     sort: 4
     name:
       fr: "Blé"
@@ -32,8 +38,65 @@ crops:
       en: "Wheat"
   - code: barley
     kind: annual
+    group: cereal
     sort: 5
     name:
       fr: "Orge"
       ar: "الشعير"
       en: "Barley"
+  - code: alfalfa
+    kind: perennial
+    group: forage
+    sort: 6
+    name:
+      fr: "Luzerne"
+      ar: "الفصة (البرسيم الحجازي)"
+      en: "Alfalfa"
+  - code: silage_maize
+    kind: annual
+    group: forage
+    sort: 7
+    name:
+      fr: "Maïs ensilage"
+      ar: "ذرة السيلاج"
+      en: "Silage maize"
+  - code: potato
+    kind: annual
+    group: vegetable
+    sort: 8
+    name:
+      fr: "Pomme de terre"
+      ar: "البطاطا"
+      en: "Potato"
+  - code: tomato
+    kind: annual
+    group: vegetable
+    sort: 9
+    name:
+      fr: "Tomate"
+      ar: "الطماطم"
+      en: "Tomato"
+  - code: onion
+    kind: annual
+    group: vegetable
+    sort: 10
+    name:
+      fr: "Oignon"
+      ar: "البصل"
+      en: "Onion"
+  - code: sugar_beet
+    kind: annual
+    group: industrial
+    sort: 11
+    name:
+      fr: "Betterave sucrière"
+      ar: "الشمندر السكري"
+      en: "Sugar beet"
+  - code: rapeseed
+    kind: annual
+    group: industrial
+    sort: 12
+    name:
+      fr: "Colza"
+      ar: "السلجم الزيتي"
+      en: "Rapeseed"

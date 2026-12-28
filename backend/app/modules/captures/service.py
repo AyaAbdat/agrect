@@ -84,6 +84,32 @@ def _require_if_match(version: int, if_match: str | None) -> None:
         raise AppError("conflict.version", 409)
 
 
+def _check_genset(
+    db: Session, farm: Farm, category: CaptureCategory | None, block_id: uuid.UUID | None
+) -> None:
+    """genset_problem only on a pivot block whose pivot has a linked genset (D-128)."""
+    if category != CaptureCategory.genset_problem:
+        return
+    from app.modules.pivots.models import Pivot
+
+    genset = None
+    if block_id is not None:
+        genset = db.scalar(
+            select(Pivot.genset_machine_id).where(
+                Pivot.block_id == block_id, Pivot.farm_id == farm.id
+            )
+        )
+    if genset is None:
+        raise AppError("validation_error", 422, {"category": "capture.genset_problem_needs_genset"})
+
+
+def _evaluate_gensets(db: Session, farm: Farm, *categories: CaptureCategory | None) -> None:
+    if CaptureCategory.genset_problem in categories:
+        from app.modules.alerts.trigger import schedule_evaluation
+
+        schedule_evaluation(db, farm.id, "capture")
+
+
 def capture_out(row: Capture) -> CaptureOut:
     return CaptureOut(
         id=row.id,
@@ -146,6 +172,7 @@ def create_capture(
     if errors or parsed_kind is None or parsed_category is None:
         raise AppError("validation_error", 422, errors)
     chosen_block = _farm_block_id(db, farm, _parse_block_id(block_id))
+    _check_genset(db, farm, parsed_category, chosen_block)
 
     stored = None
     if file is not None:
@@ -157,7 +184,8 @@ def create_capture(
             content_type,
             get_settings().capture_max_bytes,
         )
-    is_text = parsed_kind == CaptureKind.text
+    # A genset problem stays pending (and alerted) until someone reviews it, text or not.
+    is_text = parsed_kind == CaptureKind.text and parsed_category != CaptureCategory.genset_problem
     capture = Capture(
         id=uuid.uuid4(),
         farm_id=farm.id,
@@ -180,6 +208,7 @@ def create_capture(
         capture.reviewed_at = datetime.now(UTC)
         capture.reviewed_by = user.id
     db.add(capture)
+    _evaluate_gensets(db, farm, parsed_category)
     try:
         db.commit()
     except Exception:
@@ -230,6 +259,7 @@ def update_capture(
 ) -> CaptureOut:
     row = _capture_or_404(db, farm, capture_id)
     _require_if_match(row.version, if_match)
+    category_before = row.category
     sent = body.model_fields_set
     if "caption" in sent:
         caption = _clean(body.caption)
@@ -250,7 +280,10 @@ def update_capture(
         row.review_status = CaptureReviewStatus.reviewed
         row.reviewed_at = datetime.now(UTC)
         row.reviewed_by = user.id
+    if "category" in sent or "block_id" in sent:
+        _check_genset(db, farm, row.category, row.block_id)
     row.version += 1
+    _evaluate_gensets(db, farm, category_before, row.category)
     db.commit()
     db.refresh(row)
     return capture_out(row)
@@ -260,6 +293,7 @@ def delete_capture(db: Session, farm: Farm, capture_id: uuid.UUID, if_match: str
     row = _capture_or_404(db, farm, capture_id)
     _require_if_match(row.version, if_match)
     file_path = row.file_path
+    _evaluate_gensets(db, farm, row.category)
     db.delete(row)
     db.commit()
     remove_file(_media_dir(), file_path)

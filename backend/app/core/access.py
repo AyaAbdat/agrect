@@ -123,6 +123,7 @@ ROUTE_PARTS: _R = [
     (r"/v1/farms/\*/stage-prefs", "growth_harvest", None),
     # Blocks and maps.
     (r"/v1/farms/\*/blocks", "blocks_maps", None),
+    (r"/v1/farms/\*/border(/preview)?", "blocks_maps", "farm_settings"),
     (r"/v1/blocks/\*/map-patches(/.*)?", "blocks_maps", "add_logs"),
     (
         r"/v1/blocks/\*(/(history|plantings|irrigation-layout|valves|complete|archive))?",
@@ -153,6 +154,13 @@ ROUTE_PARTS: _R = [
         "add_logs",
     ),
     (r"/v1/(machines|maintenance)/\*(/.*)?", "pivots_gensets", "add_logs"),
+    (
+        r"/v1/blocks/\*/pivot(/(calibration|speed|hour-meter|history|costs))?",
+        "pivots_gensets",
+        None,
+    ),
+    (r"/v1/farms/\*/pivots/compare", "pivots_gensets", None),
+    (r"/v1/blocks/\*/pivot/logs(/preview|/\*)?", "pivots_gensets", "add_logs"),
     # Pests and spraying (operations also carry fertiliser applications and products).
     (r"/v1/blocks/\*/(traps|ipm)(/.*)?", "pests_spraying", "add_logs"),
     (r"/v1/blocks/\*/reentry", "pests_spraying", None),
@@ -165,6 +173,10 @@ ROUTE_PARTS: _R = [
     (r"/v1/farms/\*/prices", ANY_MEMBER, ANY_MEMBER),
     (r"/v1/prices/\*", ANY_MEMBER, ANY_MEMBER),
     (r"/v1/(farms|blocks)/\*/costs", ANY_MEMBER, None),
+    # Cost settings (D-129): everyone may know what is counted; rates stay with farm settings.
+    (r"/v1/farms/\*/cost-settings", ANY_MEMBER, "farm_settings"),
+    (r"/v1/farms/\*/(machine-rates|worker-rates)", "farm_settings", None),
+    (r"/v1/(machine-rates|worker-rates)/\*", "farm_settings", None),
     # Growth and harvest.
     (
         r"/v1/blocks/\*/(seasons/\*|stages|harvest(/\*)?|crop-plan(/.*)?|season-review)",
@@ -172,6 +184,7 @@ ROUTE_PARTS: _R = [
         "add_logs",
     ),
     (r"/v1/block-seasons/\*/observations(/\*)?", "growth_harvest", "add_logs"),
+    (r"/v1/blocks/\*/forage-cuts(/\*)?", "growth_harvest", "add_logs"),
     (
         r"/v1/farms/\*/(stages/summary|harvest/summary|timeline|compare|scores|week-review|series(/metrics)?|dashboard-charts(/\*)?)",
         "growth_harvest",
@@ -185,6 +198,7 @@ ROUTE_PARTS: _R = [
     # Team and tasks.
     (r"/v1/farms/\*/attendance(/summary)?", "team_tasks", "set_attendance"),
     (r"/v1/farms/\*/tasks(/\*)?", "team_tasks", "add_missions"),
+    (r"/v1/farms/\*/task-machines", "team_tasks", "add_missions"),
     (r"/v1/farms/\*/(workers|people(/.*)?|qualifications/.*|labour-norms)", "team_tasks", None),
     (r"/v1/workers/\*", "team_tasks", None),
 ]
@@ -312,6 +326,16 @@ def _check_money_writes(access: Access, request: Request) -> None:
             raise AppError("money.forbidden", 403)
 
 
+def require_money(category: str) -> None:
+    """403 money.forbidden when the current person has this money switch off (D-124).
+
+    For writes whose body carries no amount but that change one (deleting or re-dating a rate).
+    """
+    access = current_access()
+    if access is not None and category in access.money_hidden:
+        raise AppError("money.forbidden", 403)
+
+
 def _remember(access: Access, request: Request | None) -> None:
     if request is None:
         return
@@ -379,13 +403,22 @@ _RESOURCE_CATEGORY = {
     "water_m3": "fuel_genset",
     "sales": "sales",
     "revenue": "sales",
+    # Pivot cost sources (D-132).
+    "inputs": "inputs",
+    "sprays": "inputs",
+    "diesel": "fuel_genset",
+    "genset": "fuel_genset",
+    "equipment": "fuel_genset",
 }
+# Maps of amounts by source or category: each amount follows its own switch.
+_AMOUNT_MAPS = ("by_source", "by_category", "totals_dzd")
 _KEY_HINTS = (
     ("labour", "wages"),
     ("wage", "wages"),
     ("fuel", "fuel_genset"),
     ("machine", "fuel_genset"),
     ("genset", "fuel_genset"),
+    ("purchase", "fuel_genset"),  # what a machine cost (D-129)
     ("energy", "fuel_genset"),
     ("water", "fuel_genset"),
     ("revenue", "sales"),
@@ -435,7 +468,7 @@ def redact_money(payload: Any, hidden: frozenset[str]) -> Any:
     out: dict[str, Any] = {}
     marked = False
     for key, value in payload.items():
-        if key == "by_source" and isinstance(value, dict):
+        if key in _AMOUNT_MAPS and isinstance(value, dict):
             kept: dict[str, Any] = {}
             for source, amount in value.items():
                 category = _RESOURCE_CATEGORY.get(source)

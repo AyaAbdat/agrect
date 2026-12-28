@@ -50,6 +50,7 @@ import type {
   StageAt,
 } from "./types"
 import { sendOrKeep } from "../../lib/outbox"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 const FORM_ID = "journal-new-entry"
 
@@ -217,6 +218,9 @@ export function NewEntryDrawer({
       return left.name.localeCompare(right.name)
     })
   }, [machinesQuery.data])
+  /** Implements have no engine, so no fuel is asked for them (D-129). */
+  const isImplement = (machineId: string) =>
+    sortedMachines.some((machine) => machine.id === machineId && machine.category === "implement")
   const stageQuery = useQuery({
     queryKey: ["stage-at", blockId, date],
     queryFn: () => apiGet<StageAt>(`/v1/blocks/${blockId}/stage-at?date=${date}`),
@@ -840,13 +844,15 @@ export function NewEntryDrawer({
                 </div>
               )
             })}
-            <button
-              type="button"
-              className={`${outlineBtn} self-start`}
-              onClick={() => setProductRows((current) => [...current, emptyRow()])}
-            >
-              {t("journal.addProduct")}
-            </button>
+            <IfCanAdd part="pests_spraying">
+              <button
+                type="button"
+                className={`${outlineBtn} self-start`}
+                onClick={() => setProductRows((current) => [...current, emptyRow()])}
+              >
+                {t("journal.addProduct")}
+              </button>
+            </IfCanAdd>
           </div>
 
           <div className="flex flex-col gap-3 rounded-xl border border-line p-3">
@@ -867,7 +873,10 @@ export function NewEntryDrawer({
                           value={row.machine_id}
                           aria-invalid={errors[`machines.${index}`] !== undefined}
                           onChange={(change) =>
-                            updateMachineRow(row.key, { machine_id: change.target.value })
+                            updateMachineRow(row.key, {
+                              machine_id: change.target.value,
+                              ...(isImplement(change.target.value) ? { fuel_l: "" } : {}),
+                            })
                           }
                         >
                           <option value="">{t("journal.chooseMachine")}</option>
@@ -901,21 +910,23 @@ export function NewEntryDrawer({
                           />
                           <FieldError message={errors[`machines.${index}.hours`]} />
                         </label>
-                        <label className="block">
-                          <FieldLabel label={t("journal.machineFuel")} tag="optional" />
-                          <input
-                            className={fieldClass}
-                            inputMode="decimal"
-                            dir="ltr"
-                            lang="en"
-                            value={row.fuel_l}
-                            aria-invalid={errors[`machines.${index}.fuel_l`] !== undefined}
-                            onChange={(change) =>
-                              updateMachineRow(row.key, { fuel_l: change.target.value })
-                            }
-                          />
-                          <FieldError message={errors[`machines.${index}.fuel_l`]} />
-                        </label>
+                        {isImplement(row.machine_id) ? null : (
+                          <label className="block">
+                            <FieldLabel label={t("journal.machineFuel")} tag="optional" />
+                            <input
+                              className={fieldClass}
+                              inputMode="decimal"
+                              dir="ltr"
+                              lang="en"
+                              value={row.fuel_l}
+                              aria-invalid={errors[`machines.${index}.fuel_l`] !== undefined}
+                              onChange={(change) =>
+                                updateMachineRow(row.key, { fuel_l: change.target.value })
+                              }
+                            />
+                            <FieldError message={errors[`machines.${index}.fuel_l`]} />
+                          </label>
+                        )}
                       </div>
                       {machineRows.length > 1 ? (
                         <button

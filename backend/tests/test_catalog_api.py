@@ -35,7 +35,28 @@ def test_crops_sorted_with_three_names(
         "olive",
         "wheat",
         "barley",
+        "alfalfa",
+        "silage_maize",
+        "potato",
+        "tomato",
+        "onion",
+        "sugar_beet",
+        "rapeseed",
     ]
+    assert {row["code"]: row["group"] for row in body} == {
+        "table_grape": "tree_vine",
+        "apple": "tree_vine",
+        "olive": "tree_vine",
+        "wheat": "cereal",
+        "barley": "cereal",
+        "alfalfa": "forage",
+        "silage_maize": "forage",
+        "potato": "vegetable",
+        "tomato": "vegetable",
+        "onion": "vegetable",
+        "sugar_beet": "industrial",
+        "rapeseed": "industrial",
+    }
     assert body[0]["kind"] == "perennial"
     assert body[0]["name"] == {
         "fr": "Vigne (raisin de table)",

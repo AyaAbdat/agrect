@@ -17,10 +17,22 @@
   "registry": [
     {"id": "registry.density", "input": {"row_spacing_m": "3.00", "tree_spacing_m": "1.50"}, "expected": {"trees_per_ha": "2222"}},
     {"id": "registry.round_down", "input": {"raw_trees_per_ha": "1653.6"}, "expected": {"trees_per_ha": "1653"}},
-    {"id": "registry.drip_flow", "input": {"row_spacing_m": "4.00", "laterals_per_row": "2", "emitter_spacing_m": "0.75", "emitter_flow_lph": "4.0", "net_area_ha": "1"}, "expected": {"q_ha_m3h": "26.67", "rate_mm_h": "2.67"}}
+    {"id": "registry.drip_flow", "input": {"row_spacing_m": "4.00", "laterals_per_row": "2", "emitter_spacing_m": "0.75", "emitter_flow_lph": "4.0", "net_area_ha": "1"}, "expected": {"q_ha_m3h": "26.67", "rate_mm_h": "2.67"}},
+    {"id": "registry.plant_density", "input": {"row_spacing_m": "0.75", "plant_spacing_m": "0.25"}, "expected": {"plant_density_plants_ha": "53333.33"}}
   ],
   "records": [
     {"id": "records.harvest_crates", "input": {"quantity": "250", "unit": "crate", "unit_weight_kg": "18", "area_ha": "1.50"}, "expected": {"kg": "4500", "kg_ha": "3000"}},
     {"id": "records.product_concentration", "input": {"rate_ml_per_100l": "150", "water_l_ha": "1000", "area_ha": "2.00"}, "expected": {"total_l": "3.0"}}
+  ],
+  "pivot": [
+    {"id": "pivot.hours_estimated", "input": {"calibration_speed_pct": "100", "calibration_hours_per_circle": "12", "speed_pct": "60"}, "expected": {"hours_per_circle": "20.00"}},
+    {"id": "pivot.hours_calibrated", "input": {"calibration_speed_pct": "100", "calibration_hours_per_circle": "12", "speed_pct": "100"}, "expected": {"hours_per_circle": "12.00"}},
+    {"id": "pivot.pluviometry", "input": {"flow_l_s": "50", "area_m2": "500000", "hours_per_circle": "12"}, "expected": {"mm_per_circle": "4.32", "mm_per_h": "0.36"}},
+    {"id": "pivot.mm_applied", "input": {"circles": "2.5", "mm_per_circle": "4.32"}, "expected": {"mm_applied": "10.80"}},
+    {"id": "pivot.concentration_g_l", "input": {"product_kg": "25", "tank_l": "1000"}, "expected": {"concentration_g_l": "25.00"}},
+    {"id": "pivot.nutrient_kg_ha", "input": {"product_kg": "100", "analysis_pct": "46", "area_ha": "40"}, "expected": {"nutrient_kg_ha": "1.150"}},
+    {"id": "pivot.product_kg_liquid", "input": {"quantity_l": "200", "density_kg_l": "1.28"}, "expected": {"product_kg": "256.00"}},
+    {"id": "pivot.concentration_g_l_liquid", "input": {"quantity_l": "200", "density_kg_l": "1.28", "tank_l": "1000"}, "expected": {"concentration_g_l": "256.00"}},
+    {"id": "pivot.nutrient_kg_ha_liquid", "input": {"quantity_l": "200", "density_kg_l": "1.28", "analysis_pct": "32", "area_ha": "40"}, "expected": {"nutrient_kg_ha": "2.048"}}
   ]
 }

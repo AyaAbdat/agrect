@@ -9,6 +9,7 @@ from app.modules.registry.calc import (
     CalcInputError,
     emitters_per_ha,
     lateral_length_m_per_ha,
+    plant_density_from_spacing,
     q_block_from_typed_m3h,
     q_block_m3h,
     q_ha_from_block_m3h,
@@ -70,6 +71,17 @@ def _planting_result(body: PlantingPreviewIn) -> PlantingPreviewOut:
     _reject_non_positive(body.row_spacing_m, "row_spacing_m")
     _reject_non_positive(body.net_area_ha, "net_area_ha")
 
+    if body.mode == "plants":
+        _reject_non_positive(body.plant_spacing_m, "plant_spacing_m")
+        density = None
+        if body.row_spacing_m is not None and body.plant_spacing_m is not None:
+            density = plant_density_from_spacing(body.row_spacing_m, body.plant_spacing_m)
+        return PlantingPreviewOut(
+            trees_per_ha=None,
+            tree_spacing_m=None,
+            trees_in_block=None,
+            plant_density_plants_ha=density,
+        )
     if body.mode == "spacing":
         _reject_non_positive(body.tree_spacing_m, "tree_spacing_m")
         tree_spacing_m = body.tree_spacing_m

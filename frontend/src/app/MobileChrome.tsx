@@ -2,7 +2,8 @@ import { Bell, BookOpen, House, LayoutGrid, Plus } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { NavLink } from "react-router"
-import { blockNav } from "./navigation"
+import { useAuth } from "./auth"
+import { blockNavFor, navAllowed } from "./navigation"
 import { flushOutbox, removeOutboxItem, retryOutboxItem } from "../lib/outbox"
 import { useOnline, useOutboxItems } from "../lib/useOutbox"
 
@@ -107,14 +108,17 @@ export function OfflineBanner() {
 }
 
 /** Block sections as scrolling tabs on phones, like the crop detail design. */
-export function MobileBlockTabs({ blockId }: { blockId: string }) {
+export function MobileBlockTabs({ blockId, kind }: { blockId: string; kind?: string }) {
   const { t } = useTranslation()
+  const { access } = useAuth()
+  // Same rule as the desktop sidebar: a chip shows only when the person's access allows it.
+  const items = blockNavFor(kind).filter((item) => navAllowed(item, access.parts, access.actions))
   return (
     <nav
       aria-label={t("nav.block")}
       className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] lg:hidden"
     >
-      {blockNav.map((item) => (
+      {items.map((item) => (
         <NavLink
           key={item.segment}
           to={`/blocks/${blockId}/${item.segment}`}

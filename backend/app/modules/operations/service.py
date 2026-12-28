@@ -27,6 +27,8 @@ from app.modules.farms.models import Farm
 from app.modules.harvest.models import HarvestEntry
 from app.modules.inputs import calc as inputs_calc
 from app.modules.inputs.models import CostLine, CostRefKind
+from app.modules.inputs.operation_rates import clear_rates, stored_rates
+from app.modules.inputs.rates import farm_counts
 from app.modules.labour.service import (
     apply_operation_labour,
     operation_labour_out,
@@ -92,6 +94,7 @@ _PRODUCT_FIELDS = (
     "nutrient_n_pct",
     "nutrient_p2o5_pct",
     "nutrient_k2o_pct",
+    "density_kg_l",
     "preharvest_interval_days",
     "reentry_h",
     "min_stock",
@@ -156,19 +159,19 @@ def _add_history(
     user: AppUser,
     changed: list[str],
     reason: str | None,
-) -> None:
-    db.add(
-        RecordVersion(
-            farm_id=farm_id,
-            entity_type=entity_type,
-            entity_id=entity_id,
-            version=version,
-            changed_fields=changed,
-            reason=reason,
-            user_id=user.id,
-            changed_at=datetime.now(UTC),
-        )
+) -> RecordVersion:
+    row = RecordVersion(
+        farm_id=farm_id,
+        entity_type=entity_type,
+        entity_id=entity_id,
+        version=version,
+        changed_fields=changed,
+        reason=reason,
+        user_id=user.id,
+        changed_at=datetime.now(UTC),
     )
+    db.add(row)
+    return row
 
 
 def _product_out(row: Product) -> ProductOut:
@@ -182,6 +185,7 @@ def _product_out(row: Product) -> ProductOut:
         nutrient_n_pct=row.nutrient_n_pct,
         nutrient_p2o5_pct=row.nutrient_p2o5_pct,
         nutrient_k2o_pct=row.nutrient_k2o_pct,
+        density_kg_l=row.density_kg_l,
         preharvest_interval_days=row.preharvest_interval_days,
         reentry_h=row.reentry_h,
         min_stock=row.min_stock,
@@ -194,6 +198,12 @@ def _product_out(row: Product) -> ProductOut:
 def _check_min_stock(value: Decimal | None) -> None:
     if value is not None and value < 0:
         raise AppError("validation_error", 422, {"min_stock": "operations.min_stock_invalid"})
+
+
+def _check_density(value: Decimal | None) -> None:
+    # D-128: density from the label, strictly positive; null means unknown.
+    if value is not None and (not value.is_finite() or value <= 0):
+        raise AppError("validation_error", 422, {"density_kg_l": "operations.density_invalid"})
 
 
 def _product_or_404(db: Session, user: AppUser, product_id: uuid.UUID) -> Product:
@@ -232,6 +242,7 @@ def create_product(db: Session, farm: Farm, user: AppUser, body: ProductIn) -> P
     if _name_taken(db, farm.id, name, None):
         raise AppError("validation_error", 422, {"name": "operations.product_name_taken"})
     _check_min_stock(body.min_stock)
+    _check_density(body.density_kg_l)
     now = datetime.now(UTC)
     row = Product(
         farm_id=farm.id,
@@ -242,6 +253,7 @@ def create_product(db: Session, farm: Farm, user: AppUser, body: ProductIn) -> P
         nutrient_n_pct=body.nutrient_n_pct,
         nutrient_p2o5_pct=body.nutrient_p2o5_pct,
         nutrient_k2o_pct=body.nutrient_k2o_pct,
+        density_kg_l=body.density_kg_l,
         preharvest_interval_days=body.preharvest_interval_days,
         reentry_h=body.reentry_h,
         min_stock=body.min_stock,
@@ -296,6 +308,9 @@ def update_product(
         row.nutrient_p2o5_pct = body.nutrient_p2o5_pct
     if "nutrient_k2o_pct" in body.model_fields_set:
         row.nutrient_k2o_pct = body.nutrient_k2o_pct
+    if "density_kg_l" in body.model_fields_set:
+        _check_density(body.density_kg_l)
+        row.density_kg_l = body.density_kg_l
     if "preharvest_interval_days" in body.model_fields_set:
         row.preharvest_interval_days = body.preharvest_interval_days
     if "reentry_h" in body.model_fields_set:
@@ -337,6 +352,13 @@ def delete_product(
     in_use = db.scalar(
         select(OperationProduct.id).where(OperationProduct.product_id == row.id).limit(1)
     )
+    if in_use is None:
+        # D-128: a pivot fertigation log keeps the product too.
+        from app.modules.pivots.models import PivotLogProduct
+
+        in_use = db.scalar(
+            select(PivotLogProduct.id).where(PivotLogProduct.product_id == row.id).limit(1)
+        )
     if in_use is not None:
         raise AppError("operations.product_in_use", 409)
     row.version += 1
@@ -538,14 +560,16 @@ def _apply_safety(row: Operation, safety: OperationSafetyOut | None) -> None:
     row.safety.reentry_h = safety.reentry_h
 
 
-def _operation_cost_dzd(db: Session, operation_id: uuid.UUID) -> Decimal | None:
-    """Sum of the operation's product cost lines; None when none exist (no price)."""
-    totals = db.scalars(
-        select(CostLine.dzd).where(
+def _operation_cost_dzd(db: Session, row: Operation) -> Decimal | None:
+    """Sum of the operation's counted cost lines (D-129); None when none exist (no price)."""
+    farm = db.get(Farm, row.farm_id)
+    lines = db.execute(
+        select(CostLine.source, CostLine.dzd).where(
             CostLine.ref_kind == CostRefKind.operation,
-            CostLine.ref_id == operation_id,
+            CostLine.ref_id == row.id,
         )
     ).all()
+    totals = [dzd for source, dzd in lines if farm is None or farm_counts(farm, source)]
     if not totals:
         return None
     return sum(totals, Decimal(0))
@@ -604,7 +628,7 @@ def _operation_out(db: Session, row: Operation) -> OperationOut:
         safety=safety,
         labour=operation_labour_out(db, row.id),
         machines=operation_machines_out(db, row),
-        cost_dzd=_operation_cost_dzd(db, row.id),
+        cost_dzd=_operation_cost_dzd(db, row),
         warnings=_operation_warnings(db, row),
         version=row.version,
         created_at=row.created_at,
@@ -704,6 +728,7 @@ def update_operation(
     row = _operation_or_404(db, user, operation_id)
     _require_if_match(row.version, if_match)
     before = {field: getattr(row, field) for field in _OPERATION_FIELDS}
+    rates_before = stored_rates(db, row.id)
     farm = db.get(Farm, row.farm_id)
     if farm is None:
         raise AppError("farm.not_found", 404)
@@ -775,6 +800,8 @@ def update_operation(
     machines_changed = body.machines is not None
     if body.machines is not None:
         apply_operation_machines(db, row, body.machines)
+    if row.date != before["date"]:
+        clear_rates(db, row)
     changed = [field for field in _OPERATION_FIELDS if getattr(row, field) != before[field]]
     if products_changed:
         changed.append("products")
@@ -787,7 +814,7 @@ def update_operation(
     row.version += 1
     row.updated_at = datetime.now(UTC)
     db.flush()
-    _add_history(
+    history = _add_history(
         db,
         farm_id=row.farm_id,
         entity_type=_ENTITY_OPERATION,
@@ -799,6 +826,13 @@ def update_operation(
     )
     db.flush()
     publish("operation.logged", {"db": db, "operation_id": row.id, "farm_id": row.farm_id})
+    # The rates replaced by this change (D-131).
+    rates_after = stored_rates(db, row.id)
+    history.diff = {
+        key: [rates_before.get(key), rates_after.get(key)]
+        for key in sorted(rates_before.keys() | rates_after.keys())
+        if rates_before.get(key) != rates_after.get(key)
+    } or None
     db.commit()
     return _operation_out(db, _operation_or_404(db, user, row.id))
 
@@ -1077,7 +1111,7 @@ def list_journal(
                     link_id=row.id,
                     source="calculated",
                     operation_type=row.type,
-                    cost_dzd=_operation_cost_dzd(db, row.id),
+                    cost_dzd=_operation_cost_dzd(db, row),
                     warnings=_operation_warnings(db, row),
                 )
             )

@@ -88,6 +88,8 @@ class Product(Base):
     nutrient_n_pct: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
     nutrient_p2o5_pct: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
     nutrient_k2o_pct: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
+    # From the product label, for L/ml products (D-128); never assumed.
+    density_kg_l: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
     preharvest_interval_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
     reentry_h: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # Low-stock alert level in the product's unit; null = off.

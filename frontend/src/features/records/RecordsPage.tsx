@@ -20,6 +20,7 @@ import {
   outlineBtn,
   primaryBtn,
 } from "../weather/ui"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 type Tab = "spray" | "fertiliser" | "irrigation" | "products"
 type Period = "this" | "last" | "custom"
@@ -57,7 +58,9 @@ type SprayOut = {
   records: SprayRecord[]
 }
 type FertiliserRecord = {
-  operation_id: string
+  /** One of the two: an operation, or a pivot fertigation log (D-128). */
+  operation_id: string | null
+  pivot_log_id?: string | null
   date: string
   blocks: RecordBlock[]
   type: string
@@ -74,6 +77,8 @@ type FertiliserOut = {
     p2o5_kg_ha: string | null
     k2o_kg_ha: string | null
     missing_fields: number
+    /** not_enough_data when a block that received nutrients has no net area (D-128). */
+    label?: "calculated" | "not_enough_data"
   }
   records: FertiliserRecord[]
 }
@@ -104,14 +109,29 @@ type ProductRow = {
 
 const thClass = "py-2 pe-3 text-start font-semibold"
 
-function Tile({ label, value, unit, note }: { label: string; value: string; unit?: string; note?: string }) {
+function Tile({
+  label,
+  value,
+  unit,
+  note,
+  short = false,
+}: {
+  label: string
+  value: string
+  unit?: string
+  note?: string
+  /** The server said not_enough_data: say so instead of "calculated". */
+  short?: boolean
+}) {
   const { t } = useTranslation()
   return (
     <div className="rounded-xl bg-white/70 p-3">
       <p className="flex items-center gap-2 text-[12px] text-mut">
         {label}
-        <span className="rounded-full bg-mint px-2 py-0.5 text-[10px] font-semibold text-pri">
-          {t("weather.calculated")}
+        <span
+          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${short ? "bg-[#EEF0EE] text-mut" : "bg-mint text-pri"}`}
+        >
+          {t(short ? "records.notEnoughData" : "weather.calculated")}
         </span>
       </p>
       <p className="mt-1 text-[20px] font-bold" dir="ltr">
@@ -244,6 +264,7 @@ export function RecordsPage() {
         : tab === "irrigation"
           ? t("records.newIrrigation")
           : null
+  const newPart = tab === "irrigation" ? "irrigation_fertigation" : "pests_spraying"
 
   return (
     <div className="flex flex-col gap-5">
@@ -257,9 +278,11 @@ export function RecordsPage() {
               {t("records.tabs.products")}
             </button>
             {newLabel !== null ? (
-              <button type="button" className={primaryBtn} onClick={openNew}>
-                {newLabel}
-              </button>
+              <IfCanAdd part={newPart} action="add_logs">
+                <button type="button" className={primaryBtn} onClick={openNew}>
+                  {newLabel}
+                </button>
+              </IfCanAdd>
             ) : null}
           </>
         }
@@ -406,7 +429,7 @@ export function RecordsPage() {
                   <Empty
                     title={t("records.spray.emptyTitle")}
                     text={t("records.spray.emptyText")}
-                    action={<button type="button" className={primaryBtn} onClick={openNew}>{t("records.newSpray")}</button>}
+                    action={<IfCanAdd part="pests_spraying" action="add_logs"><button type="button" className={primaryBtn} onClick={openNew}>{t("records.newSpray")}</button></IfCanAdd>}
                   />
                 ) : (
                   <div className="overflow-x-auto">
@@ -456,12 +479,19 @@ export function RecordsPage() {
         (() => {
           const data = recordsQuery.data as FertiliserOut
           const kgHa = t("records.kgHa")
+          const short = data.summary.label === "not_enough_data"
           return (
             <>
               <div className="grid grid-cols-4 gap-3">
-                <Tile label={t("records.fert.n")} value={num(data.summary.n_kg_ha)} unit={kgHa} note={t("records.fert.areaWeighted")} />
-                <Tile label={t("records.fert.p")} value={num(data.summary.p2o5_kg_ha)} unit={kgHa} />
-                <Tile label={t("records.fert.k")} value={num(data.summary.k2o_kg_ha)} unit={kgHa} />
+                <Tile
+                  label={t("records.fert.n")}
+                  value={num(data.summary.n_kg_ha)}
+                  unit={short ? undefined : kgHa}
+                  short={short}
+                  note={t(short ? "records.fert.needsNetArea" : "records.fert.areaWeighted")}
+                />
+                <Tile label={t("records.fert.p")} value={num(data.summary.p2o5_kg_ha)} unit={short ? undefined : kgHa} short={short} />
+                <Tile label={t("records.fert.k")} value={num(data.summary.k2o_kg_ha)} unit={short ? undefined : kgHa} short={short} />
                 <Tile label={t("records.missingFields")} value={String(data.summary.missing_fields)} />
               </div>
               <section className={cardClass}>
@@ -470,7 +500,7 @@ export function RecordsPage() {
                   <Empty
                     title={t("records.fert.emptyTitle")}
                     text={t("records.fert.emptyText")}
-                    action={<button type="button" className={primaryBtn} onClick={openNew}>{t("records.newFertiliser")}</button>}
+                    action={<IfCanAdd part="pests_spraying" action="add_logs"><button type="button" className={primaryBtn} onClick={openNew}>{t("records.newFertiliser")}</button></IfCanAdd>}
                   />
                 ) : (
                   <div className="overflow-x-auto">
@@ -487,11 +517,13 @@ export function RecordsPage() {
                       </thead>
                       <tbody>
                         {data.records.map((row) => (
-                          <tr key={row.operation_id} className="border-b border-line align-top last:border-b-0">
+                          <tr key={row.operation_id ?? row.pivot_log_id ?? row.date} className="border-b border-line align-top last:border-b-0">
                             <td className="py-2.5 pe-3">{date(row.date)}</td>
                             <td className="py-2.5 pe-3">{blockNames(row.blocks)}</td>
                             <td className="py-2.5 pe-3">{productText(row.products)}</td>
-                            <td className="py-2.5 pe-3">{t(operationTypeKey(row.type as OperationType))}</td>
+                            <td className="py-2.5 pe-3">
+                              {row.type === "pivot_fertigation" ? t("records.fert.pivotFertigation") : t(operationTypeKey(row.type as OperationType))}
+                            </td>
                             <td className="py-2.5 pe-3" dir="ltr">
                               {[row.n_kg_ha, row.p2o5_kg_ha, row.k2o_kg_ha].map((v) => num(v)).join(" · ")}
                             </td>

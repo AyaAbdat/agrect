@@ -6,18 +6,27 @@ export type LocalizedName = {
   en: string
 }
 
+/** What the planting step asks for (D-134). */
+export type CropGroup = "cereal" | "tree_vine" | "forage" | "vegetable" | "industrial"
+
 export type BlockCrop = {
   id: string
   code: string
+  group: CropGroup
   name: LocalizedName
 }
 
 export type BlockStatus = "draft" | "complete" | "archived"
 
+export type BlockShape = "polygon" | "circle"
+export type IrrigationKind = "drip" | "pivot"
+
 export type BlockListItem = {
   id: string
   name: string
   status: BlockStatus
+  shape: BlockShape
+  irrigation_kind: IrrigationKind
   crop: BlockCrop | null
   gross_area_ha: string | null
   net_area_ha: string | null
@@ -51,6 +60,18 @@ export type Planting = {
   trees_per_ha: number | null
   trees_count: number | null
   area_ha: string | null
+  sowing_date: string | null
+  seeding_rate_kg_ha: string | null
+  planting_date_mode: "season" | "exact" | null
+  planting_date: string | null
+  forage_cycle: "annual" | "perennial" | null
+  establishment_year: number | null
+  vegetable_setting: "open_field" | "greenhouse" | null
+  establishment: "direct_seeding" | "transplanting" | null
+  transplant_date: string | null
+  plants_per_ha: number | null
+  plant_spacing_m: string | null
+  plant_density_plants_ha: string | null
   sort: number
 }
 
@@ -93,6 +114,7 @@ export type CatalogCrop = {
   id: string
   code: string
   kind: string
+  group: CropGroup
   name: LocalizedName
 }
 
@@ -110,6 +132,9 @@ export type CatalogTrainingSystem = {
 }
 
 export type BlockDetail = BlockListItem & {
+  /** Circle blocks (pivots, D-127): center (lat first) and radius from PostGIS. */
+  center: { lat: string; lon: string } | null
+  radius_m: string | null
   row_line: GeoLine | null
   row_bearing_deg: string | null
   rows_total: number | null

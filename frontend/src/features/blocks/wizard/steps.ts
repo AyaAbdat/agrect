@@ -1,3 +1,5 @@
+import type { CropGroup } from "../types"
+
 export const WIZARD_STEPS = [
   { id: 1, labelKey: "blocks.steps.location", titleKey: "blocks.whereTitle" },
   { id: 2, labelKey: "blocks.steps.planting", titleKey: "blocks.plantedTitle" },
@@ -6,6 +8,15 @@ export const WIZARD_STEPS = [
   { id: 5, labelKey: "blocks.steps.valves", titleKey: "blocks.valvesTitle" },
   { id: 6, labelKey: "blocks.steps.review", titleKey: "blocks.reviewTitle" },
 ] as const
+
+const TRAINING_STEP = 3
+
+/** The steps of a block: only trees and vines have a training system (D-134). */
+export function stepsFor(group: CropGroup | undefined) {
+  return WIZARD_STEPS.filter(
+    (item) => item.id !== TRAINING_STEP || group === undefined || group === "tree_vine",
+  )
+}
 
 export const LOCATION_FORM_ID = "block-location"
 export const PLANTING_FORM_ID = "block-planting"

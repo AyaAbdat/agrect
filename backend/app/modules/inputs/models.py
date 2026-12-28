@@ -48,6 +48,7 @@ class CostSource(enum.StrEnum):
 class CostRefKind(enum.StrEnum):
     operation = "operation"
     irrigation = "irrigation"
+    task = "task"  # a job on a finished task (D-129)
 
 
 def _pg_enum(enum_cls: type[enum.StrEnum], name: str) -> Enum:
@@ -125,6 +126,13 @@ class StockMove(Base):
         nullable=True,
         index=True,
     )
+    # D-128: a pivot fertigation log's product use (rewritten with the log, gone with it).
+    pivot_log_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("pivot_log.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -148,10 +156,11 @@ class CostLine(Base):
         nullable=False,
         index=True,
     )
-    block_id: Mapped[uuid.UUID] = mapped_column(
+    # Null: a job done without a block, a cost of the farm (D-129).
+    block_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("block.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
         index=True,
     )
     date: Mapped[date] = mapped_column(Date, nullable=False)

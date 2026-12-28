@@ -13,6 +13,7 @@ import { ProductDrawer } from "../journal/ProductDrawer"
 import type { Product, ProductList } from "../journal/types"
 import { ConfirmDialog } from "../station/dialog"
 import { LoadError, PageSkeleton, cardClass, outlineBtn, primaryBtn } from "../weather/ui"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 export function ProductsTab() {
   const { t } = useTranslation()
@@ -69,18 +70,22 @@ export function ProductsTab() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex justify-end">
-        <button type="button" className={primaryBtn} onClick={openCreate}>
-          {t("journal.newProduct")}
-        </button>
+        <IfCanAdd part="pests_spraying">
+          <button type="button" className={primaryBtn} onClick={openCreate}>
+            {t("journal.newProduct")}
+          </button>
+        </IfCanAdd>
       </div>
       <section className={cardClass}>
         {products.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
             <p className="text-[16px] font-bold">{t("journal.productsEmptyTitle")}</p>
             <p className="max-w-[420px] text-[13px] text-mut">{t("journal.productsEmptyText")}</p>
-            <button type="button" className={outlineBtn} onClick={openCreate}>
-              {t("journal.newProduct")}
-            </button>
+            <IfCanAdd part="pests_spraying">
+              <button type="button" className={outlineBtn} onClick={openCreate}>
+                {t("journal.newProduct")}
+              </button>
+            </IfCanAdd>
           </div>
         ) : (
           <div className="overflow-x-auto">

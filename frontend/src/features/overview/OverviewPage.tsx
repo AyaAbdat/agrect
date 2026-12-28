@@ -29,7 +29,7 @@ import type { BlockStages, StageRow } from "../stages/types"
 import type { HarvestFarmSummary } from "../harvest/types"
 import type { JournalList, ReentryInfo } from "../journal/types"
 import { itemTypeKey, journalTitleText } from "../journal/display"
-import { money, shownMoney } from "../inventories/money"
+import { shownMoney } from "../inventories/money"
 import type { BlockCosts } from "../inventories/types"
 import { densityText } from "../harvest/display"
 import {
@@ -49,6 +49,8 @@ import {
   outlineBtn,
   primaryBtn,
 } from "../weather/ui"
+import { IfCanAdd } from "../../components/IfCanAdd"
+import { PivotOverviewPage } from "../pivots/PivotOverviewPage"
 
 const CHART_FROM_OFFSET_DAYS = 21
 const ACTION_HORIZON_DAYS = 6
@@ -578,14 +580,16 @@ function TodayCard({
                 </span>
                 {irrigate.calculated ? <SourceTag kind="calculated" /> : null}
               </span>
-              <button
-                type="button"
-                className="text-[13px] font-semibold text-pri disabled:text-mut"
-                disabled={!canLog}
-                onClick={onLog}
-              >
-                {t("soil.logButton")}
-              </button>
+              <IfCanAdd part="irrigation_fertigation" action="add_logs">
+                <button
+                  type="button"
+                  className="text-[13px] font-semibold text-pri disabled:text-mut"
+                  disabled={!canLog}
+                  onClick={onLog}
+                >
+                  {t("soil.logButton")}
+                </button>
+              </IfCanAdd>
             </li>
           ) : null}
           {hits.map((hit) => (
@@ -700,9 +704,15 @@ function PlanCard({ blockId, lang }: { blockId: string; lang: string }) {
             <SourceTag kind="calculated" />
           </p>
           <p className="mt-2 text-[18px] font-bold" dir="ltr">
-            {costsQuery.isSuccess ? `${money(perHa, lang)} ${t("common.dzd")}` : t("common.missing")}
+            {costsQuery.isSuccess ? `${shownMoney(costsQuery.data, perHa, lang, t)} ${t("common.dzd")}` : t("common.missing")}
           </p>
           <p className="text-[11px] text-mut">{t("costs.perHa")}</p>
+          {costsQuery.data?.labour_counted === false ? (
+            <p className="mt-1 text-[12px] text-mut">{t("costs.labourFixed")}</p>
+          ) : null}
+          {costsQuery.data?.equipment_counted === false ? (
+            <p className="mt-1 text-[12px] text-mut">{t("costs.equipmentFixed")}</p>
+          ) : null}
         </Link>
         <div className="rounded-xl bg-[#F7F8F7] p-3">
           <p className="flex items-center justify-between gap-2 text-[12px] text-mut">
@@ -735,6 +745,8 @@ export function OverviewPage() {
   })
   if (blockId === undefined || farmId === null) return null
   const block = blockQuery.data
+  // Pivot blocks (D-127) have their own overview: speeds, pluviometry, genset, tank.
+  if (block?.irrigation_kind === "pivot") return <PivotOverviewPage block={block} />
   const zone = farmQuery.data?.timezone ?? null
   const today = zone === null ? null : farmToday(zone)
   return (

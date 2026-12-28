@@ -12,6 +12,7 @@ import { AdjustDrawer } from "./AdjustDrawer"
 import { PurchaseDrawer } from "./PurchaseDrawer"
 import { amount } from "./money"
 import type { Stock, StockMove, StockMoveList } from "./types"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 function MoveRow({
   move,
@@ -133,22 +134,24 @@ export function StockTab() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex justify-end gap-2">
-        <button
-          type="button"
-          className={outlineBtn}
-          onClick={() => setAdjustOpen(true)}
-          disabled={products.length === 0}
-        >
-          {t("inventories.stock.adjust")}
-        </button>
-        <button
-          type="button"
-          className={primaryBtn}
-          onClick={() => setPurchaseOpen(true)}
-          disabled={products.length === 0}
-        >
-          {t("inventories.stock.recordPurchase")}
-        </button>
+        <IfCanAdd part="pests_spraying" action="add_logs">
+          <button
+            type="button"
+            className={outlineBtn}
+            onClick={() => setAdjustOpen(true)}
+            disabled={products.length === 0}
+          >
+            {t("inventories.stock.adjust")}
+          </button>
+          <button
+            type="button"
+            className={primaryBtn}
+            onClick={() => setPurchaseOpen(true)}
+            disabled={products.length === 0}
+          >
+            {t("inventories.stock.recordPurchase")}
+          </button>
+        </IfCanAdd>
       </div>
       <section className={cardClass}>
         {items.length === 0 ? (

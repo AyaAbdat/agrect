@@ -17,6 +17,7 @@ from app.main import app
 from app.modules.auth.models import AppUser
 from app.modules.farms.models import Farm
 from app.modules.labour.models import WorkerInvite
+from tests.test_harvest_api import _harvest_block
 from tests.test_inputs_api import _price, _product
 
 PASSWORD = "staff-password-1"
@@ -445,6 +446,70 @@ def test_done_by_defaults_and_staff_without_app(
     ).json()["done_by"]
     assert own["name"] == "Ali Benali"
     assert own["differs"] is False
+
+
+def test_done_by_when_a_task_is_marked_done(
+    client: TestClient, make_user, make_farm, auth_header: OWN
+) -> None:
+    farm, owner = _setup(make_user, make_farm, auth_header)
+    base = f"/v1/farms/{farm.id}/tasks"
+    omar = client.post(
+        f"/v1/farms/{farm.id}/workers",
+        headers=owner,
+        json={"name": "Omar", "role": "worker", "kind": "seasonal"},
+    ).json()
+    staff = _join(client, _invite(client, farm, owner, parts=["team_tasks"], can_add=True))
+
+    task = client.post(base, headers=owner, json={"title": "Clean filters"}).json()
+    assert task["done_by"] is None
+    done = client.patch(
+        f"{base}/{task['id']}", headers={**staff, "If-Match": "1"}, json={"status": "done"}
+    )
+    assert done.status_code == 200, done.text
+    assert done.json()["done_by"]["name"] == "Ali Benali"
+
+    reopened = client.patch(
+        f"{base}/{task['id']}", headers={**owner, "If-Match": "2"}, json={"status": "todo"}
+    ).json()
+    assert reopened["done_by"] is None
+    redone = client.patch(
+        f"{base}/{task['id']}",
+        headers={**owner, "If-Match": "3"},
+        json={"status": "done", "done_by_worker_id": omar["id"]},
+    ).json()["done_by"]
+    assert redone["name"] == "Omar"
+    assert redone["differs"] is True
+
+
+def test_harvest_edit_by_member_picking_me(
+    client: TestClient, make_user, make_farm, auth_header: OWN
+) -> None:
+    farm, owner = _setup(make_user, make_farm, auth_header)
+    block_id = str(_harvest_block(client, farm, owner)["id"])
+    created = client.post(
+        f"/v1/blocks/{block_id}/harvest",
+        headers=owner,
+        json={
+            "date": str(datetime.now(UTC).date()),
+            "quantity": "500",
+            "unit": "kg",
+            "basis": "block",
+        },
+    )
+    assert created.status_code == 201, created.text
+    entry = created.json()
+    member = _join(client, _invite(client, farm, owner, parts=["growth_harvest"], can_add=True))
+
+    edited = client.patch(
+        f"/v1/blocks/{block_id}/harvest/{entry['id']}",
+        headers={**member, "If-Match": str(entry["version"])},
+        json={"done_by_worker_id": None},
+    )
+    assert edited.status_code == 200, edited.text
+    done_by = edited.json()["done_by"]
+    assert done_by["name"] == "Ali Benali"
+    assert done_by["entered_by_name"] == "owner@agrect.app"
+    assert done_by["differs"] is True
 
 
 def test_admin_creates_client_with_set_password_link(

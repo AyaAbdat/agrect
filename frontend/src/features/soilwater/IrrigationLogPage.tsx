@@ -29,6 +29,7 @@ import { LogIrrigationDrawer } from "./LogIrrigationDrawer"
 import { monthRange, weekRange, type WaterPeriod } from "./period"
 import { refreshWater } from "./refresh"
 import type { FarmClock, IrrigationEvent, IrrigationEvents, SoilProfile, WaterBalance } from "./types"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 function valveNames(ids: string[], valves: BlockValve[], missing: string): string {
   const byId = new Map(valves.map((valve) => [valve.id, valve]))
@@ -185,9 +186,11 @@ export function IrrigationLogPage() {
             >
               {t("soil.back")}
             </Link>
-            <button type="button" className={primaryBtn} onClick={openCreate}>
-              {t("soil.logButton")}
-            </button>
+            <IfCanAdd part="irrigation_fertigation" action="add_logs">
+              <button type="button" className={primaryBtn} onClick={openCreate}>
+                {t("soil.logButton")}
+              </button>
+            </IfCanAdd>
           </>
         }
       />
@@ -230,9 +233,11 @@ export function IrrigationLogPage() {
           <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
             <p className="text-[16px] font-bold">{t("soil.logEmptyTitle")}</p>
             <p className="max-w-[420px] text-[13px] text-mut">{t("soil.logEmptyText")}</p>
-            <button type="button" className={primaryBtn} onClick={openCreate}>
-              {t("soil.logButton")}
-            </button>
+            <IfCanAdd part="irrigation_fertigation" action="add_logs">
+              <button type="button" className={primaryBtn} onClick={openCreate}>
+                {t("soil.logButton")}
+              </button>
+            </IfCanAdd>
           </div>
         ) : (
           <div className="mt-3 overflow-x-auto">

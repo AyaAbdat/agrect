@@ -408,7 +408,7 @@ def update_entry(
     basis = row.basis if body.basis is None else body.basis
     basis_count = row.basis_count if body.basis_count is None else body.basis_count
     if "done_by_worker_id" in body.model_fields_set:
-        row.done_by_worker_id = doneby.resolve(db, row.farm_id, None, body.done_by_worker_id)
+        row.done_by_worker_id = doneby.resolve(db, row.farm_id, user, body.done_by_worker_id)
     if "valve_id" in body.model_fields_set:
         valve_id = body.valve_id
     elif body.basis is not None and body.basis != HarvestBasis.valve:

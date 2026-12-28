@@ -134,7 +134,7 @@ function TrainingForm({
       {showOptions ? (
         <>
           <p className="text-[13px] text-mut">{t("blocks.trainingSub", { crop: cropName })}</p>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid gap-3 sm:grid-cols-3">
             {systems.map((system) => (
               <OptionCard
                 key={system.id}

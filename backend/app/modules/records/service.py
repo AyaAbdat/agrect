@@ -21,10 +21,12 @@ from app.modules.equipment.models import Machine, MachineUse
 from app.modules.farms.models import Farm
 from app.modules.labour.models import LabourLog, Worker
 from app.modules.operations import calc as ops_calc
-from app.modules.operations.models import Operation, OperationProduct, OperationType
+from app.modules.operations.models import Operation, OperationProduct, OperationType, Product
 from app.modules.operations.service import operation_end
 from app.modules.people.calc import valid_on
 from app.modules.people.service import trained_on
+from app.modules.pivots import calc as pivot_calc
+from app.modules.pivots.models import PivotLog, PivotLogKind
 from app.modules.records import calc
 from app.modules.records.schemas import (
     FertiliserRecordOut,
@@ -253,6 +255,7 @@ def fertiliser_records(
     blocks = _blocks(db, farm, block_ids)
     ops = _operations(db, farm, blocks, FERTILISER_TYPES, start, end)
     totals: dict[str, Decimal | None] = {"n": None, "p": None, "k": None}
+    contributing: set[uuid.UUID] = set()
     rows: list[FertiliserRecordOut] = []
     for op in ops:
         per_op: dict[str, Decimal | None] = {"n": None, "p": None, "k": None}
@@ -269,6 +272,7 @@ def fertiliser_records(
         for key, value in per_op.items():
             if value is not None:
                 totals[key] = (totals[key] or Decimal(0)) + value
+                contributing.add(op.block_id)
         missing = []
         if not op.products:
             missing.append("record.missing.products")
@@ -289,18 +293,116 @@ def fertiliser_records(
                 status="incomplete" if missing else "audit_ready",
             )
         )
+    for log in _pivot_fertigations(db, farm, blocks, start, end):
+        row, per_log = _pivot_record(db, blocks, log)
+        for key, value in per_log.items():
+            if value is not None:
+                totals[key] = (totals[key] or Decimal(0)) + value
+                contributing.add(log.block_id)
+        rows.append(row)
+    rows.sort(key=lambda row: row.date, reverse=True)
+    # Season tile: Σ nutrient kg ÷ Σ net area, net area only (D-128). A block that brought
+    # nutrients without a net area makes the tile not_enough_data rather than a wrong ratio.
     areas = [b.net_area_ha for b in blocks.values() if b.net_area_ha is not None]
     area = sum(areas, Decimal(0)) if areas else None
-    return FertiliserRecordsOut(
-        summary=FertiliserSummaryOut(
+    unmeasured = any(blocks[block_id].net_area_ha is None for block_id in contributing)
+    if unmeasured or area is None or area <= 0:
+        summary = FertiliserSummaryOut(
+            n_kg_ha=None,
+            p2o5_kg_ha=None,
+            k2o_kg_ha=None,
+            area_ha=area,
+            missing_fields=sum(1 for row in rows if row.missing),
+            label="not_enough_data",
+        )
+    else:
+        summary = FertiliserSummaryOut(
             n_kg_ha=calc.area_weighted_kg_ha(totals["n"], area),
             p2o5_kg_ha=calc.area_weighted_kg_ha(totals["p"], area),
             k2o_kg_ha=calc.area_weighted_kg_ha(totals["k"], area),
             area_ha=area,
             missing_fields=sum(1 for row in rows if row.missing),
-        ),
+        )
+    return FertiliserRecordsOut(
+        summary=summary,
         records=rows,
     )
+
+
+def _pivot_fertigations(
+    db: Session, farm: Farm, blocks: dict[uuid.UUID, Block], start: date, end: date
+) -> list[PivotLog]:
+    if not blocks:
+        return []
+    return list(
+        db.scalars(
+            select(PivotLog)
+            .options(selectinload(PivotLog.products))
+            .where(
+                PivotLog.farm_id == farm.id,
+                PivotLog.block_id.in_(list(blocks)),
+                PivotLog.kind == PivotLogKind.fertigation,
+                PivotLog.date >= start,
+                PivotLog.date <= end,
+            )
+            .order_by(PivotLog.date.desc(), PivotLog.id)
+        ).all()
+    )
+
+
+def _pivot_record(
+    db: Session, blocks: dict[uuid.UUID, Block], log: PivotLog
+) -> tuple[FertiliserRecordOut, dict[str, Decimal | None]]:
+    """A pivot fertigation log as a fertiliser record: products put in the tank, whole block."""
+    # Net area only (D-128), as stored on the log at save time (P2d-fix): without it the per-ha
+    # values are null and the record is incomplete.
+    area = log.net_area_ha if log.net_area_ha is not None and log.net_area_ha > 0 else None
+    per_log: dict[str, Decimal | None] = {"n": None, "p": None, "k": None}
+    products: list[RecordProductOut] = []
+    for line in log.products:
+        product = db.get(Product, line.product_id)
+        if product is None:
+            continue
+        products.append(
+            RecordProductOut(
+                name=product.name,
+                rate=line.quantity,
+                rate_unit=line.unit,
+                rate_basis="per_block",
+                total_qty=line.quantity,
+                total_unit=line.unit,
+            )
+        )
+        for key, pct in (
+            ("n", line.nutrient_n_pct),
+            ("p", line.nutrient_p2o5_pct),
+            ("k", line.nutrient_k2o_pct),
+        ):
+            mass = pivot_calc.product_kg(line.quantity, line.unit, line.density_kg_l)
+            if mass is not None and pct is not None:
+                per_log[key] = (per_log[key] or Decimal(0)) + mass * Decimal(pct) / Decimal(100)
+    missing = []
+    if not products:
+        missing.append("record.missing.products")
+    elif all(value is None for value in per_log.values()):
+        missing.append("record.missing.nutrient_content")
+    if area is None:
+        missing.append("record.missing.net_area")
+    row = FertiliserRecordOut(
+        operation_id=None,
+        pivot_log_id=log.id,
+        date=log.date,
+        blocks=_block_out(blocks, log.block_id),
+        type="pivot_fertigation",
+        products=products,
+        area_ha=area,
+        n_kg_ha=calc.area_weighted_kg_ha(per_log["n"], area),
+        p2o5_kg_ha=calc.area_weighted_kg_ha(per_log["p"], area),
+        k2o_kg_ha=calc.area_weighted_kg_ha(per_log["k"], area),
+        missing=missing,
+        status="incomplete" if missing else "audit_ready",
+    )
+    return row, per_log
 
 
 def irrigation_records(

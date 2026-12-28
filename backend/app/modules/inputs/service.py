@@ -19,16 +19,17 @@ from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import delete, select
+from sqlalchemy import Select, delete, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.access import farm_allowed, visible_blocks_clause
+from app.core.access import current_access, farm_allowed, visible_blocks_clause
 from app.core.errors import AppError
 from app.core.events import publish, subscribe
 from app.modules.auth.models import AppUser
 from app.modules.equipment.models import MachineUse
 from app.modules.farms.models import Farm
 from app.modules.inputs import calc
+from app.modules.inputs.jobs import fill_missing_rates, job_lines, on_task_saved
 from app.modules.inputs.models import (
     CostLine,
     CostRefKind,
@@ -38,11 +39,22 @@ from app.modules.inputs.models import (
     StockMove,
     StockMoveKind,
 )
+from app.modules.inputs.operation_rates import (
+    HourPrice,
+    labour_hours_by_rate,
+    machine_hours_by_rate,
+    take_rates,
+    unrated_labour,
+    unrated_operations,
+)
+from app.modules.inputs.rates import RateBook, farm_counts, farm_switches, load_rate_book
 from app.modules.inputs.schemas import (
     BlockCostsOut,
+    CostByJobOut,
     CostByOperationOut,
     FarmCostBlockOut,
     FarmCostsOut,
+    FarmLevelCostsOut,
     PriceIn,
     PriceListOut,
     PriceOut,
@@ -54,10 +66,12 @@ from app.modules.inputs.schemas import (
     StockOut,
     UnitMismatchOut,
 )
-from app.modules.labour.models import LabourLog
 from app.modules.operations.models import Operation, OperationProduct, Product
+from app.modules.pivots.log_costs import LogCosts, PivotAmounts, load_log_costs
+from app.modules.pivots.models import PivotLog
 from app.modules.registry.models import Block, RecordVersion
 from app.modules.soilwater.models import IrrigationEvent
+from app.modules.tasks.models import FarmTask
 
 _PRICE_ENTITY = "price"
 _PRICE_FIELDS = ("valid_from", "dzd_per_unit", "note")
@@ -225,6 +239,7 @@ def _replace_operation_moves(db: Session, operation: Operation) -> None:
 
 
 def _replace_operation_cost(db: Session, operation: Operation) -> None:
+    """Products and fuel at the price of the day, hours at the rates stored (D-131)."""
     db.execute(
         delete(CostLine).where(
             CostLine.ref_kind == CostRefKind.operation,
@@ -261,8 +276,35 @@ def _replace_operation_cost(db: Session, operation: Operation) -> None:
                 ),
             )
         )
-    _add_labour_cost(db, operation)
+    _hours_lines(db, operation, CostSource.labour, labour_hours_by_rate(db, operation.id))
     _add_machine_costs(db, operation)
+
+
+def _hours_lines(
+    db: Session, operation: Operation, source: CostSource, hours: Mapping[Decimal, Decimal]
+) -> None:
+    """A cost line hours × rate for each rate stored on the operation (D-131)."""
+    for dzd_per_h, qty in hours.items():
+        db.add(
+            CostLine(
+                farm_id=operation.farm_id,
+                block_id=operation.block_id,
+                date=operation.date,
+                source=source,
+                ref_kind=CostRefKind.operation,
+                ref_id=operation.id,
+                qty=qty,
+                unit="h",
+                dzd=calc.line_cost(qty, dzd_per_h),
+                inputs_hash=_hash(
+                    {
+                        "qty": format(qty, "f"),
+                        "rate": format(dzd_per_h, "f"),
+                        "date": operation.date.isoformat(),
+                    }
+                ),
+            )
+        )
 
 
 def _resource_line(
@@ -302,18 +344,9 @@ def _resource_line(
 
 
 def _add_machine_costs(db: Session, operation: Operation) -> None:
-    """Machine line = Σ hours × machine_h price; fuel line = Σ fuel_l × fuel_l price."""
+    """Hours × the rate stored for each machine; fuel_l × fuel price."""
     uses = db.scalars(select(MachineUse).where(MachineUse.operation_id == operation.id)).all()
-    if not uses:
-        return
-    _resource_line(
-        db,
-        operation,
-        resource=PriceResource.machine_h,
-        source=CostSource.machine,
-        qty=sum((use.hours for use in uses), Decimal(0)),
-        unit="h",
-    )
+    _hours_lines(db, operation, CostSource.machine, machine_hours_by_rate(uses))
     fuels = [use.fuel_l for use in uses if use.fuel_l is not None]
     if fuels:
         _resource_line(
@@ -326,39 +359,18 @@ def _add_machine_costs(db: Session, operation: Operation) -> None:
         )
 
 
-def _add_labour_cost(db: Session, operation: Operation) -> None:
-    """Labour cost line (qty = total hours) when a labour_h price exists for the date."""
-    log = db.scalar(select(LabourLog).where(LabourLog.operation_id == operation.id))
-    if log is None:
-        return
-    price = _price_for(db, operation.farm_id, PriceResource.labour_h, None, operation.date)
-    if price is None:
-        return
-    db.add(
-        CostLine(
-            farm_id=operation.farm_id,
-            block_id=operation.block_id,
-            date=operation.date,
-            source=CostSource.labour,
-            ref_kind=CostRefKind.operation,
-            ref_id=operation.id,
-            qty=log.total_hours,
-            unit="h",
-            dzd=calc.line_cost(log.total_hours, price.dzd_per_unit),
-            price_id=price.id,
-            inputs_hash=_hash(
-                {
-                    "qty": format(log.total_hours, "f"),
-                    "price_id": str(price.id),
-                    "date": operation.date.isoformat(),
-                }
-            ),
-        )
-    )
+def _hour_price(prices: PriceBook) -> HourPrice:
+    def price(resource: PriceResource, on: date) -> Decimal | None:
+        row = prices.price_for(resource, None, on)
+        return None if row is None else row.dzd_per_unit
+
+    return price
 
 
-def _post_operation(db: Session, operation: Operation) -> None:
+def _post_operation(db: Session, farm: Farm, operation: Operation) -> None:
     _replace_operation_moves(db, operation)
+    prices = load_price_book(db, farm.id)
+    take_rates(db, operation, load_rate_book(db, farm), _hour_price(prices))
     _replace_operation_cost(db, operation)
 
 
@@ -404,7 +416,8 @@ def _on_operation_logged(payload: dict[str, Any]) -> None:
     db: Session = payload["db"]
     operation_id: uuid.UUID = payload["operation_id"]
     operation = _load_operation(db, operation_id)
-    if operation is None:
+    farm = db.get(Farm, operation.farm_id) if operation is not None else None
+    if operation is None or farm is None:
         # Deleted: stock uses cascade away with the operation; clear cost lines.
         db.execute(
             delete(StockMove).where(
@@ -419,7 +432,7 @@ def _on_operation_logged(payload: dict[str, Any]) -> None:
             )
         )
         return
-    _post_operation(db, operation)
+    _post_operation(db, farm, operation)
 
 
 def _on_irrigation_logged(payload: dict[str, Any]) -> None:
@@ -465,19 +478,53 @@ def _recompute_products(db: Session, farm: Farm, product_id: uuid.UUID) -> None:
         _replace_operation_cost(db, operation)
 
 
-def _recompute_resource(db: Session, farm: Farm, resource: PriceResource) -> None:
-    """Re-post the cost of every operation that uses a labour, machine or fuel resource."""
-    if resource == PriceResource.labour_h:
-        ids = select(LabourLog.operation_id).where(LabourLog.farm_id == farm.id)
-    else:
-        ids = select(MachineUse.operation_id).where(MachineUse.farm_id == farm.id)
-    operations = db.scalars(
-        select(Operation)
-        .options(selectinload(Operation.products).selectinload(OperationProduct.product))
-        .where(Operation.farm_id == farm.id, Operation.id.in_(ids))
-    ).all()
-    for operation in operations:
+def _farm_operations(
+    db: Session, farm: Farm, ids: Collection[uuid.UUID] | Select[tuple[uuid.UUID]]
+) -> list[Operation]:
+    return list(
+        db.scalars(
+            select(Operation)
+            .options(selectinload(Operation.products).selectinload(OperationProduct.product))
+            .where(Operation.farm_id == farm.id, Operation.id.in_(ids))
+        ).all()
+    )
+
+
+def _recompute_fuel(db: Session, farm: Farm) -> None:
+    """Re-post the cost of every operation that logged fuel."""
+    ids = select(MachineUse.operation_id).where(
+        MachineUse.farm_id == farm.id, MachineUse.fuel_l.is_not(None)
+    )
+    for operation in _farm_operations(db, farm, ids):
         _replace_operation_cost(db, operation)
+
+
+def fill_missing_operation_rates(db: Session, farm: Farm) -> None:
+    """Give a rate to hours that had none on their day; stored rates never change (D-131)."""
+    ids = unrated_operations(db, farm.id)
+    if not ids:
+        return
+    book, price = load_rate_book(db, farm), _hour_price(load_price_book(db, farm.id))
+    for operation in _farm_operations(db, farm, ids):
+        take_rates(db, operation, book, price)
+        _replace_operation_cost(db, operation)
+
+
+def fill_missing_hour_rates(db: Session, farm: Farm) -> None:
+    """After a wage or machine rate changes: operations, tasks and pivot logs that had none."""
+    db.flush()
+    fill_missing_operation_rates(db, farm)
+    book = load_rate_book(db, farm)
+    fill_missing_rates(db, farm, book)
+    for log in db.scalars(
+        select(PivotLog).where(
+            PivotLog.farm_id == farm.id,
+            PivotLog.genset_machine_id.is_not(None),
+            PivotLog.genset_dzd_per_h.is_(None),
+        )
+    ):
+        if log.genset_machine_id is not None:
+            log.genset_dzd_per_h = book.machine(log.genset_machine_id, log.date)
 
 
 def _recompute_water(db: Session, farm: Farm) -> None:
@@ -506,8 +553,10 @@ def _recompute_after_price(
         _recompute_products(db, farm, product_id)
     elif resource == PriceResource.water_m3:
         _recompute_water(db, farm)
-    elif resource in _OPERATION_RESOURCES:
-        _recompute_resource(db, farm, resource)
+    elif resource == PriceResource.fuel_l:
+        _recompute_fuel(db, farm)
+    elif resource in (PriceResource.labour_h, PriceResource.machine_h):
+        fill_missing_operation_rates(db, farm)
     # energy has no cost lines yet (module comes later).
 
 
@@ -679,6 +728,7 @@ def _move_out(row: StockMove) -> StockMoveOut:
         qty=row.qty,
         kind=row.kind,
         operation_id=row.operation_id,
+        pivot_log_id=row.pivot_log_id,
         note=row.note,
         created_at=row.created_at,
     )
@@ -832,27 +882,34 @@ def _block_names(db: Session, block_ids: set[uuid.UUID]) -> dict[uuid.UUID, str]
 def scan_operations(
     operations: Iterable[Operation],
     prices: PriceBook,
-    labour_operation_ids: Collection[uuid.UUID],
+    unrated_labour_ids: Collection[uuid.UUID],
     machine_uses: Mapping[uuid.UUID, Sequence[MachineUse]],
     block_names: Mapping[uuid.UUID, str],
+    switches: RateBook,
+    jobs: Iterable[FarmTask] = (),
 ) -> tuple[list[str], list[UnitMismatchOut]]:
     """missing_prices and unit_mismatches for a set of operations (D-072, D-075, D-083).
 
     missing_prices = product names used on a date without a price (sorted), then the
     codes of labour, machine and fuel used on a date without a price, in that order.
+    Hours are missing when the operation stored no rate for them (D-131):
+    ``unrated_labour_ids`` are the operations with such labour. Switched-off kinds are never
+    missing.
     unit_mismatches = operation lines whose unit cannot convert to the product unit,
     newest first. Products are loaded on the operations; nothing is queried here.
     """
     names: set[str] = set()
     mismatches: list[UnitMismatchOut] = []
-    used: dict[PriceResource, set[date]] = {resource: set() for resource in _OPERATION_RESOURCES}
+    unrated: set[PriceResource] = set()
+    fuel_days: set[date] = set()
     for operation in operations:
-        if operation.id in labour_operation_ids:
-            used[PriceResource.labour_h].add(operation.date)
+        if operation.id in unrated_labour_ids:
+            unrated.add(PriceResource.labour_h)
         for use in machine_uses.get(operation.id, []):
-            used[PriceResource.machine_h].add(operation.date)
+            if use.dzd_per_h is None:
+                unrated.add(PriceResource.machine_h)
             if use.fuel_l is not None:
-                used[PriceResource.fuel_l].add(operation.date)
+                fuel_days.add(operation.date)
         for line in operation.products:
             product = line.product
             if not calc.units_compatible(line.total_unit.value, product.unit.value):
@@ -870,37 +927,103 @@ def scan_operations(
                 continue
             if prices.price_for(PriceResource.product, product.id, operation.date) is None:
                 names.add(product.name)
+    if not switches.count_labour:
+        unrated.discard(PriceResource.labour_h)
+    if not switches.count_equipment:
+        unrated.discard(PriceResource.machine_h)
+    if any(prices.price_for(PriceResource.fuel_l, None, day) is None for day in fuel_days):
+        unrated.add(PriceResource.fuel_l)
+    for job in jobs:
+        unrated |= job_lines(job, switches, counted_only=True)[1]
     missing = sorted(names) + [
-        _resource_code(resource)
-        for resource, days in used.items()
-        if any(prices.price_for(resource, None, day) is None for day in days)
+        _resource_code(resource) for resource in _OPERATION_RESOURCES if resource in unrated
     ]
-    mismatches.sort(key=lambda row: (row.date, str(row.operation_id), row.product), reverse=True)
-    return missing, mismatches
+    return missing, newest_first(mismatches)
 
 
-def _scan_operations(
-    db: Session,
-    farm_id: uuid.UUID,
-    operations: list[Operation],
-) -> tuple[list[str], list[UnitMismatchOut]]:
-    """Load what ``scan_operations`` needs (a fixed number of queries) and run it."""
-    if not operations:
-        return [], []
-    ids = [operation.id for operation in operations]
-    labour_ids = set(
-        db.scalars(select(LabourLog.operation_id).where(LabourLog.operation_id.in_(ids)))
+def newest_first(rows: list[UnitMismatchOut]) -> list[UnitMismatchOut]:
+    return sorted(
+        rows,
+        key=lambda row: (row.date, str(row.operation_id or row.pivot_log_id), row.product),
+        reverse=True,
     )
+
+
+def merge_missing(*lists: Iterable[str]) -> list[str]:
+    """missing_prices lists as one: product names sorted, then the resource codes in order."""
+    entries = {entry for rows in lists for entry in rows}
+    codes = [_resource_code(resource) for resource in _OPERATION_RESOURCES]
+    return sorted(entries.difference(codes)) + [code for code in codes if code in entries]
+
+
+def _scan_by_block(
+    db: Session,
+    farm: Farm,
+    prices: PriceBook,
+    operations: list[Operation],
+    jobs: list[FarmTask],
+) -> dict[uuid.UUID | None, tuple[list[str], list[UnitMismatchOut]]]:
+    """``scan_operations`` for each block (None: jobs without one), in a fixed number of queries."""
+    if not operations and not jobs:
+        return {}
+    ids = [operation.id for operation in operations]
     uses: dict[uuid.UUID, list[MachineUse]] = defaultdict(list)
     for use in db.scalars(select(MachineUse).where(MachineUse.operation_id.in_(ids))):
         uses[use.operation_id].append(use)
-    return scan_operations(
-        operations,
-        load_price_book(db, farm_id),
-        labour_ids,
-        uses,
-        _block_names(db, {operation.block_id for operation in operations}),
+    unrated = unrated_labour(db, ids)
+    names = _block_names(db, {operation.block_id for operation in operations})
+    switches = farm_switches(farm)
+    ops_by_block: dict[uuid.UUID | None, list[Operation]] = defaultdict(list)
+    jobs_by_block: dict[uuid.UUID | None, list[FarmTask]] = defaultdict(list)
+    for operation in operations:
+        ops_by_block[operation.block_id].append(operation)
+    for job in jobs:
+        jobs_by_block[job.block_id].append(job)
+    return {
+        key: scan_operations(
+            ops_by_block.get(key, []),
+            prices,
+            unrated,
+            uses,
+            names,
+            switches,
+            jobs_by_block.get(key, []),
+        )
+        for key in {*ops_by_block, *jobs_by_block}
+    }
+
+
+# Pivot log sources (D-133) under the names the farm and block pages use.
+_LOG_SOURCE = {"inputs": CostSource.product.value, "diesel": "diesel", "genset": "genset"}
+
+
+def _add_log_costs(by_source: dict[str, Decimal], amounts: PivotAmounts) -> None:
+    for source, dzd in amounts.by_source().items():
+        key = _LOG_SOURCE[source]
+        by_source[key] = by_source.get(key, Decimal(0)) + dzd
+
+
+def _season_log_costs(db: Session, farm: Farm, prices: PriceBook, season: int) -> LogCosts:
+    return load_log_costs(db, farm, prices, *_season_bounds(season))
+
+
+def _formatted(by_source: dict[str, Decimal]) -> dict[str, str]:
+    return {key: format(value, "f") for key, value in by_source.items()}
+
+
+def _season_jobs(
+    db: Session, farm: Farm, season: int, block_id: uuid.UUID | None = None
+) -> list[FarmTask]:
+    """Finished tasks with hours in the season: one block's, or every one the person may see."""
+    start, end = _season_bounds(season)
+    stmt = select(FarmTask).where(
+        FarmTask.farm_id == farm.id, FarmTask.job_date >= start, FarmTask.job_date <= end
     )
+    if block_id is not None:
+        stmt = stmt.where(FarmTask.block_id == block_id)
+    else:
+        stmt = stmt.where(visible_blocks_clause(FarmTask.block_id))
+    return list(db.scalars(stmt.order_by(FarmTask.job_date.desc(), FarmTask.id)).all())
 
 
 def _season_operations(
@@ -922,6 +1045,8 @@ def _season_operations(
     )
     if block_id is not None:
         stmt = stmt.where(Operation.block_id == block_id)
+    else:
+        stmt = stmt.where(visible_blocks_clause(Operation.block_id))
     return list(db.scalars(stmt).all())
 
 
@@ -930,11 +1055,14 @@ def block_costs(db: Session, block: Block, season: int | None) -> BlockCostsOut:
     if farm is None:
         raise AppError("farm.not_found", 404)
     year = season if season is not None else _season_year(farm)
-    lines = _block_cost_lines(db, block.id, year)
-    total = sum((line.dzd for line in lines), Decimal(0))
+    lines = [row for row in _block_cost_lines(db, block.id, year) if farm_counts(farm, row.source)]
     by_source: dict[str, Decimal] = {}
     for line in lines:
         by_source[line.source.value] = by_source.get(line.source.value, Decimal(0)) + line.dzd
+    prices = load_price_book(db, farm.id)
+    own = _season_log_costs(db, farm, prices, year).blocks.get(block.id, PivotAmounts())
+    _add_log_costs(by_source, own)
+    total = sum(by_source.values(), Decimal(0))
     per_ha: Decimal | None = None
     if block.net_area_ha is not None and block.net_area_ha > 0:
         per_ha = calc.cost_per_ha(total, block.net_area_ha)
@@ -950,15 +1078,31 @@ def block_costs(db: Session, block: Block, season: int | None) -> BlockCostsOut:
             CostByOperationOut(date=row.date, type=row.type, dzd=ops[row.id]) for row in operations
         ]
     season_ops = _season_operations(db, farm_id=block.farm_id, block_id=block.id, season=year)
-    missing_prices, unit_mismatches = _scan_operations(db, block.farm_id, season_ops)
+    jobs = _season_jobs(db, farm, year, block.id)
+    scans = _scan_by_block(db, farm, prices, season_ops, jobs)
+    missing, mismatches = scans.get(block.id, ([], []))
+    missing_prices = merge_missing(missing, own.missing)
+    job_dzd: dict[uuid.UUID, Decimal] = {}
+    for line in lines:
+        if line.ref_kind == CostRefKind.task:
+            job_dzd[line.ref_id] = job_dzd.get(line.ref_id, Decimal(0)) + line.dzd
     return BlockCostsOut(
         season=year,
         total_dzd=total,
         per_ha_dzd=per_ha,
-        by_source={key: format(value, "f") for key, value in by_source.items()},
+        by_source=_formatted(by_source),
         by_operation=by_operation,
+        by_job=[
+            CostByJobOut(task_id=job.id, date=job.job_date, title=job.title, dzd=job_dzd[job.id])
+            for job in jobs
+            if job.job_date is not None and job.id in job_dzd
+        ],
+        labour_counted=farm.count_labour,
+        equipment_counted=farm.count_equipment,
         missing_prices=missing_prices,
-        unit_mismatches=unit_mismatches,
+        unpriced_count=len(missing_prices),
+        unit_mismatches=newest_first(mismatches + own.mismatches),
+        genset_counted=own.genset_counted,
     )
 
 
@@ -977,18 +1121,39 @@ def farm_costs(db: Session, farm: Farm, season: int | None) -> FarmCostsOut:
             CostLine.date <= end,
         )
     ).all()
-    totals: dict[uuid.UUID, Decimal] = {}
-    sources: dict[uuid.UUID, dict[str, Decimal]] = {}
+    prices = load_price_book(db, farm.id)
+    log_costs = _season_log_costs(db, farm, prices, year)
+    season_ops = _season_operations(db, farm_id=farm.id, block_id=None, season=year)
+    scans = _scan_by_block(db, farm, prices, season_ops, _season_jobs(db, farm, year))
+    # Key None: jobs done without a block, and genset costs that cannot be split.
+    sources: dict[uuid.UUID | None, dict[str, Decimal]] = defaultdict(dict)
     for line in lines:
-        totals[line.block_id] = totals.get(line.block_id, Decimal(0)) + line.dzd
-        by_src = sources.setdefault(line.block_id, {})
+        if not farm_counts(farm, line.source):
+            continue
+        by_src = sources[line.block_id]
         by_src[line.source.value] = by_src.get(line.source.value, Decimal(0)) + line.dzd
+    from_logs = {**log_costs.blocks, None: log_costs.unsplit}
+    for key, amounts in from_logs.items():
+        _add_log_costs(sources[key], amounts)
+
+    def missing_of(key: uuid.UUID | None) -> list[str]:
+        logged = from_logs[key].missing if key in from_logs else set()
+        return merge_missing(scans.get(key, ([], []))[0], logged)
+
+    missing_prices: list[str] = []
+    mismatches: list[UnitMismatchOut] = []
     block_rows: list[FarmCostBlockOut] = []
     farm_total = Decimal(0)
     farm_area = Decimal(0)
     for block in blocks:
-        total = totals.get(block.id, Decimal(0))
+        by_source = sources[block.id]
+        total = sum(by_source.values(), Decimal(0))
         farm_total += total
+        missing = missing_of(block.id)
+        missing_prices = merge_missing(missing_prices, missing)
+        mismatches += scans.get(block.id, ([], []))[1]
+        if block.id in from_logs:
+            mismatches += from_logs[block.id].mismatches
         per_ha: Decimal | None = None
         if block.net_area_ha is not None and block.net_area_ha > 0:
             per_ha = calc.cost_per_ha(total, block.net_area_ha)
@@ -999,21 +1164,32 @@ def farm_costs(db: Session, farm: Farm, season: int | None) -> FarmCostsOut:
                 name=block.name,
                 total_dzd=total,
                 per_ha_dzd=per_ha,
-                by_source={
-                    key: format(value, "f") for key, value in sources.get(block.id, {}).items()
-                },
+                by_source=_formatted(by_source),
+                unpriced_count=len(missing),
             )
         )
+    access = current_access()
+    without_block: FarmLevelCostsOut | None = None
+    missing = missing_of(None)
+    if (sources[None] or missing) and (access is None or access.all_blocks):
+        loose = sum(sources[None].values(), Decimal(0))
+        farm_total += loose
+        missing_prices = merge_missing(missing_prices, missing)
+        without_block = FarmLevelCostsOut(
+            total_dzd=loose, by_source=_formatted(sources[None]), unpriced_count=len(missing)
+        )
     farm_per_ha = calc.cost_per_ha(farm_total, farm_area) if farm_area > 0 else None
-    season_ops = _season_operations(db, farm_id=farm.id, block_id=None, season=year)
-    missing_prices, unit_mismatches = _scan_operations(db, farm.id, season_ops)
     return FarmCostsOut(
         season=year,
         blocks=block_rows,
+        without_block=without_block,
+        labour_counted=farm.count_labour,
+        equipment_counted=farm.count_equipment,
         total_dzd=farm_total,
         per_ha_dzd=farm_per_ha,
         missing_prices=missing_prices,
-        unit_mismatches=unit_mismatches,
+        unpriced_count=len(missing_prices),
+        unit_mismatches=newest_first(mismatches),
     )
 
 
@@ -1028,6 +1204,7 @@ def register_handlers() -> None:
         return
     subscribe("operation.logged", _on_operation_logged)
     subscribe("irrigation.logged", _on_irrigation_logged)
+    subscribe("task.saved", on_task_saved)
     _registered = True
 
 

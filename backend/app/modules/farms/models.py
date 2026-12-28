@@ -4,8 +4,8 @@ from datetime import datetime
 
 from geoalchemy2 import Geometry
 from geoalchemy2.elements import WKBElement
-from sqlalchemy import DateTime, Enum, ForeignKey, String, func, text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, String, func, text
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -56,6 +56,24 @@ class Farm(Base):
     # Workspaces the client bought (admin, New client): farm, greenhouse or both.
     workspaces: Mapped[str] = mapped_column(
         String(12), nullable=False, default="farm", server_default=text("'farm'")
+    )
+    # Cost settings (D-129): off = a fixed cost, left out of every total (hours are still kept).
+    count_labour: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
+    count_equipment: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
+    # Farm border (D-126): the points it was drawn from (kept for editing) and the polygon.
+    border: Mapped[WKBElement | None] = mapped_column(
+        Geometry("POLYGON", srid=4326, spatial_index=False), nullable=True
+    )
+    border_points: Mapped[list[dict[str, object]] | None] = mapped_column(JSONB, nullable=True)
+    border_updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    border_updated_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("app_user.id", ondelete="SET NULL"), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

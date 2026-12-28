@@ -82,11 +82,20 @@ type IrrigationPreview = {
   source: "calculated"
 }
 
+/** Sown crops have no row spacing (D-134), so their flow is typed, not worked out from rows. */
+function hasRowSpacing(block: StepSaveProps["block"]): boolean {
+  const group = block.crop?.group
+  return group === undefined || group === "tree_vine" || group === "vegetable"
+}
+
 function initialValues(block: StepSaveProps["block"]): IrrigationValues {
   const layout = block.irrigation_layout
   return {
     system: layout?.system ?? "drip",
-    entry_mode: layout?.entry_mode === "typed_flow" ? "typed_flow" : "layout",
+    entry_mode:
+      layout?.entry_mode === "typed_flow" || (layout === null && !hasRowSpacing(block))
+        ? "typed_flow"
+        : "layout",
     laterals_per_row: layout?.laterals_per_row != null ? String(layout.laterals_per_row) : "",
     emitter_spacing_m: decimalInput(layout?.emitter_spacing_m ?? null),
     emitter_flow_lph: decimalInput(layout?.emitter_flow_lph ?? null),
@@ -281,12 +290,14 @@ export function IrrigationStep({ block, reason, onReasonError, onBusy }: StepSav
         <div>
           <SectionLabel>{t("blocks.flow")}</SectionLabel>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Chip
-              selected={entry === "layout"}
-              onClick={() => form.setValue("entry_mode", "layout")}
-            >
-              {t("blocks.flowLayout")}
-            </Chip>
+            {hasRowSpacing(block) || entry === "layout" ? (
+              <Chip
+                selected={entry === "layout"}
+                onClick={() => form.setValue("entry_mode", "layout")}
+              >
+                {t("blocks.flowLayout")}
+              </Chip>
+            ) : null}
             <Chip
               selected={entry === "typed_flow"}
               onClick={() => form.setValue("entry_mode", "typed_flow")}
@@ -295,7 +306,7 @@ export function IrrigationStep({ block, reason, onReasonError, onBusy }: StepSav
             </Chip>
           </div>
         </div>
-        <div key={entry} className="grid grid-cols-3 gap-3">
+        <div key={entry} className="grid gap-3 sm:grid-cols-3">
           {entry === "layout" ? (
             <>
               <TextField
@@ -333,7 +344,7 @@ export function IrrigationStep({ block, reason, onReasonError, onBusy }: StepSav
             />
           )}
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           <CalculatedField
             label={t("blocks.flowPerHa")}
             value={flowPerHa}

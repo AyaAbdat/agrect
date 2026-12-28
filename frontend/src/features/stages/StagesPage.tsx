@@ -24,9 +24,11 @@ import {
   scaleLabelKey,
 } from "./display"
 import { SowingDrawer } from "./SowingDrawer"
+import { hasNoStages } from "./load"
 import { SourcePill, StatusTag } from "./tags"
 import type { StageRow, StageSetting } from "./types"
 import { useBlockSeason } from "./useBlockSeason"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 function settingFor(
   cropId: string | null,
@@ -92,6 +94,19 @@ export function StagesPage() {
     stagesPending
   ) {
     return <PageSkeleton />
+  }
+  const seasonBlock = season.blockQuery.data
+  if (seasonBlock !== undefined && hasNoStages(season.catalogQuery.error)) {
+    return (
+      <div className="flex flex-col gap-4">
+        <PageHeader
+          crumb={t("stages.crumbBlock", { block: seasonBlock.name })}
+          title={t("nav.stages")}
+          sub={cropLabel(seasonBlock.crop, lang) ?? t("common.missing")}
+        />
+        <p className="rounded-2xl border border-line bg-white p-4 text-[13px] text-mut">{t("stages.noScale")}</p>
+      </div>
+    )
   }
   const failed =
     season.farmQuery.isError ||
@@ -194,9 +209,11 @@ export function StagesPage() {
             >
               {t("stages.modelSettings")}
             </Link>
-            <button type="button" className={primaryBtn} onClick={() => openConfirm()}>
-              {t("stages.confirm")}
-            </button>
+            <IfCanAdd part="growth_harvest" action="add_logs">
+              <button type="button" className={primaryBtn} onClick={() => openConfirm()}>
+                {t("stages.confirm")}
+              </button>
+            </IfCanAdd>
           </>
         }
       />
@@ -211,9 +228,11 @@ export function StagesPage() {
                   {t("stages.setSowing")}
                 </button>
               ) : null}
-              <button type="button" className={outlineBtn} onClick={() => openConfirm()}>
-                {t("stages.confirm")}
-              </button>
+              <IfCanAdd part="growth_harvest" action="add_logs">
+                <button type="button" className={outlineBtn} onClick={() => openConfirm()}>
+                  {t("stages.confirm")}
+                </button>
+              </IfCanAdd>
             </span>
           }
         />

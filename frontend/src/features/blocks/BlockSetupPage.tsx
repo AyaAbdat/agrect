@@ -5,8 +5,13 @@ import { Button } from "@/components/ui/button"
 import { SatelliteMap } from "../../components/map/SatelliteMap"
 import { apiGet } from "../../lib/api"
 import { formatNumber } from "../../lib/format"
+import { canSee } from "../../lib/access"
 import { crumbClass } from "../../lib/navStyles"
+import { useAuth } from "../../app/auth"
 import { formatHistoryDate, showDecimal, trainingName, varietyName } from "./display"
+import { ForageCuts } from "./planting/ForageCuts"
+import { PlantingFacts } from "./planting/PlantingFacts"
+import { SprinklerFacts } from "./planting/SprinklerFacts"
 import { ErrorRow, LoadingRow } from "./Status"
 import {
   activeLang,
@@ -85,7 +90,11 @@ function SetupBody({
   onEdit: (step: number) => void
 }) {
   const { t } = useTranslation()
+  const { access } = useAuth()
   const planting = block.plantings[0]
+  const trees = block.crop === null || block.crop.group === "tree_vine"
+  const pivot = block.irrigation_kind === "pivot"
+  const cutsLog = block.crop?.group === "forage" && planting?.forage_cycle === "perennial"
   const layout = block.irrigation_layout
   const varietiesQuery = useQuery({
     queryKey: ["catalog", "varieties", cropId],
@@ -124,7 +133,7 @@ function SetupBody({
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex items-start justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className={crumbClass}>{t("blocks.setupCrumb", { name: block.name })}</p>
           <h1 className="text-[24px] font-bold leading-tight">{block.name}</h1>
@@ -139,7 +148,7 @@ function SetupBody({
           {draft ? (
             <Button
               type="button"
-              className="h-9 rounded-full bg-pri px-4 text-white"
+              className="h-11 sm:h-9 rounded-full bg-pri px-4 text-white"
               onClick={() => onEdit(1)}
             >
               {t("blocks.finishSetup")}
@@ -148,7 +157,7 @@ function SetupBody({
             <Button
               type="button"
               variant="outline"
-              className="h-9 rounded-full px-4"
+              className="h-11 sm:h-9 rounded-full px-4"
               onClick={() => onEdit(6)}
             >
               {t("blocks.edit")}
@@ -156,40 +165,49 @@ function SetupBody({
           )}
         </div>
       </header>
-      <div className="flex items-start gap-4">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         <section className="min-w-0 flex-1 rounded-2xl border border-line bg-white p-4">
           <h2 className="text-[15px] font-bold">{t("blocks.setupCard")}</h2>
           <p className="mt-1 text-[13px] text-mut">{t("blocks.setupLead")}</p>
           <div className="mt-3">
-            <FactRow
-              label={t("blocks.treesLabel")}
-              value={
-                block.trees_count === null ? missing : formatNumber(block.trees_count, 0, lang)
-              }
-              tag="calculated"
-            />
-            <FactRow label={t("blocks.spacing")} value={spacing} />
-            <FactRow label={t("blocks.steps.training")} value={trainingLine} />
-            <FactRow
-              label={t("blocks.rowDirection")}
-              value={withUnit(showDecimal(block.row_bearing_deg, 1, lang, missing), t("blocks.unitDeg"), missing)}
-              tag="calculated"
-            />
-            <FactRow
-              label={t("blocks.blockFlow")}
-              value={withUnit(
-                showDecimal(layout?.q_block_m3h ?? block.q_block_m3h, 2, lang, missing),
-                t("blocks.unitFlow"),
-                missing,
-              )}
-              tag="calculated"
-            />
-            <FactRow
-              label={t("blocks.steps.valves")}
-              value={
-                block.valves.length === 0 ? missing : formatNumber(block.valves.length, 0, lang)
-              }
-            />
+            <PlantingFacts block={block} />
+            {trees ? (
+              <>
+                <FactRow
+                  label={t("blocks.treesLabel")}
+                  value={
+                    block.trees_count === null ? missing : formatNumber(block.trees_count, 0, lang)
+                  }
+                  tag="calculated"
+                />
+                <FactRow label={t("blocks.spacing")} value={spacing} />
+                <FactRow label={t("blocks.steps.training")} value={trainingLine} />
+              </>
+            ) : null}
+            {!pivot ? (
+              <>
+                <FactRow
+                  label={t("blocks.rowDirection")}
+                  value={withUnit(showDecimal(block.row_bearing_deg, 1, lang, missing), t("blocks.unitDeg"), missing)}
+                  tag="calculated"
+                />
+                <FactRow
+                  label={t("blocks.blockFlow")}
+                  value={withUnit(
+                    showDecimal(layout?.q_block_m3h ?? block.q_block_m3h, 2, lang, missing),
+                    t("blocks.unitFlow"),
+                    missing,
+                  )}
+                  tag="calculated"
+                />
+                <FactRow
+                  label={t("blocks.steps.valves")}
+                  value={
+                    block.valves.length === 0 ? missing : formatNumber(block.valves.length, 0, lang)
+                  }
+                />
+              </>
+            ) : null}
           </div>
           {trainingQuery.isError ? <InlineError onRetry={() => void trainingQuery.refetch()} /> : null}
           {varietiesQuery.isError ? (
@@ -201,25 +219,34 @@ function SetupBody({
             blocks={[{ id: block.id, name: block.name, outline: block.outline }]}
           />
         </section>
-        <div className="flex w-[360px] shrink-0 flex-col gap-4">
-          <section className="rounded-2xl border border-line bg-white p-4">
-            <h2 className="text-[15px] font-bold">{t("blocks.flowSource")}</h2>
-            {meter ? (
-              <p className="mt-2 text-[13px] text-mut">{t("blocks.flowSourceMeter")}</p>
-            ) : (
-              <>
-                <p className="mt-2 text-[13px] text-mut">{t("blocks.flowSourceCalculated")}</p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="mt-3 h-9 rounded-full px-4"
-                  onClick={() => onEdit(4)}
-                >
-                  {t("blocks.addAFlowMeter")}
-                </Button>
-              </>
-            )}
-          </section>
+        <div className="flex w-full lg:w-[360px] shrink-0 flex-col gap-4">
+          {cutsLog && canSee(access, "growth_harvest") ? <ForageCuts blockId={block.id} /> : null}
+          {pivot && canSee(access, "pivots_gensets") ? (
+            <section className="rounded-2xl border border-line bg-white p-4">
+              <h2 className="text-[15px] font-bold">{t("pivots.sprinklers.title")}</h2>
+              <SprinklerFacts blockId={block.id} />
+            </section>
+          ) : null}
+          {!pivot ? (
+            <section className="rounded-2xl border border-line bg-white p-4">
+              <h2 className="text-[15px] font-bold">{t("blocks.flowSource")}</h2>
+              {meter ? (
+                <p className="mt-2 text-[13px] text-mut">{t("blocks.flowSourceMeter")}</p>
+              ) : (
+                <>
+                  <p className="mt-2 text-[13px] text-mut">{t("blocks.flowSourceCalculated")}</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="mt-3 h-11 sm:h-9 rounded-full px-4"
+                    onClick={() => onEdit(4)}
+                  >
+                    {t("blocks.addAFlowMeter")}
+                  </Button>
+                </>
+              )}
+            </section>
+          ) : null}
           <section className="rounded-2xl border border-line bg-white p-4">
             <h2 className="text-[15px] font-bold">{t("blocks.historyTitle")}</h2>
             <p className="mt-1 text-[13px] text-mut">{t("blocks.historyLead")}</p>

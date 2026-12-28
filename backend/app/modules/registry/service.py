@@ -7,9 +7,10 @@ import hashlib
 import json
 import uuid
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -18,21 +19,32 @@ from sqlalchemy.orm import Session
 from app.core.access import visible_blocks_clause
 from app.core.errors import AppError
 from app.modules.auth.models import AppUser
-from app.modules.catalog.models import Crop, TrainingSystem, Variety
+from app.modules.catalog.models import Crop, CropGroup, TrainingSystem, Variety
 from app.modules.catalog.schemas import LocalizedName
 from app.modules.farms.models import Farm
+from app.modules.pivots.models import Pivot
 from app.modules.registry import calc
 from app.modules.registry.calc import CalcInputError
+from app.modules.registry.circle import Circle, center_of, circle_errors, measure_circle
 from app.modules.registry.models import (
     Block,
+    BlockShape,
     BlockStatus,
     DensityInput,
     FlowEntryMode,
+    IrrigationKind,
     IrrigationLayout,
+    IrrigationSystem,
     Planting,
     RecordVersion,
     TypedFlowBasis,
     Valve,
+)
+from app.modules.registry.planting_groups import (
+    FIELD_NOT_FOR_GROUP,
+    cleared_on_group_change,
+    normalise,
+    planting_errors,
 )
 from app.modules.registry.schemas import (
     BlockCreate,
@@ -352,6 +364,18 @@ def _catalog_errors(
     return errors
 
 
+def _crop_group(db: Session, crop_id: uuid.UUID | None) -> CropGroup | None:
+    crop = db.get(Crop, crop_id) if crop_id is not None else None
+    return None if crop is None else CropGroup(crop.crop_group)
+
+
+def _training_group_errors(group: CropGroup | None, sent: dict[str, object]) -> dict[str, str]:
+    """Only trees and vines have a training system (D-134)."""
+    if group is None or group == CropGroup.tree_vine:
+        return {}
+    return {field: FIELD_NOT_FOR_GROUP for field, value in sent.items() if value is not None}
+
+
 def _net_errors(net_area_ha: Decimal | None, gross_area_ha: Decimal | None) -> dict[str, str]:
     if net_area_ha is None:
         return {}
@@ -497,6 +521,9 @@ def _snapshot(block: Block) -> dict[str, object]:
         "crop_id": block.crop_id,
         "training_system_id": block.training_system_id,
         "training_other": block.training_other,
+        "shape": block.shape,
+        "radius_m": block.radius_m,
+        "irrigation_kind": block.irrigation_kind,
     }
 
 
@@ -532,6 +559,9 @@ def _changed_fields(
         changed.append("training_system_id")
     if before["training_other"] != block.training_other:
         changed.append("training_other")
+    for field in ("shape", "radius_m", "irrigation_kind"):
+        if before[field] != getattr(block, field):
+            changed.append(field)
     return changed
 
 
@@ -562,6 +592,7 @@ def _add_history(
     user: AppUser,
     changed: list[str],
     reason: str | None,
+    diff: dict[str, list[object]] | None = None,
 ) -> None:
     db.add(
         RecordVersion(
@@ -571,6 +602,7 @@ def _add_history(
             version=block.version,
             changed_fields=changed,
             reason=reason,
+            diff=diff or None,
             user_id=user.id,
             changed_at=datetime.now(UTC),
         )
@@ -594,6 +626,18 @@ _PLANTING_FIELDS = (
     "trees_per_ha",
     "trees_count",
     "area_ha",
+    "sowing_date",
+    "seeding_rate_kg_ha",
+    "planting_date_mode",
+    "planting_date",
+    "forage_cycle",
+    "establishment_year",
+    "vegetable_setting",
+    "establishment",
+    "transplant_date",
+    "plants_per_ha",
+    "plant_spacing_m",
+    "plant_density_plants_ha",
 )
 
 _LAYOUT_FIELDS = (
@@ -625,6 +669,9 @@ _SCALE = {
     "row_spacing_m": 2,
     "tree_spacing_m": 2,
     "area_ha": 4,
+    "seeding_rate_kg_ha": 2,
+    "plant_spacing_m": 3,
+    "plant_density_plants_ha": 2,
     "emitter_spacing_m": 2,
     "emitter_flow_lph": 2,
     "flow_per_emitter_lph": 2,
@@ -641,6 +688,8 @@ def _jsonable(value: object) -> object:
         return format(value, "f")
     if isinstance(value, uuid.UUID):
         return str(value)
+    if isinstance(value, date):
+        return value.isoformat()
     if isinstance(value, list):
         return [_jsonable(item) for item in value]
     if isinstance(value, dict):
@@ -709,6 +758,8 @@ def _planting_inputs(planting: Planting, area: Decimal | None) -> dict[str, obje
         payload["tree_spacing_m"] = planting.tree_spacing_m
         payload["trees_per_ha"] = planting.trees_per_ha
         payload["trees_count"] = planting.trees_count
+    if planting.plant_spacing_m is not None:
+        payload["plant_spacing_m"] = planting.plant_spacing_m
     payload["area_ha"] = area
     return payload
 
@@ -732,6 +783,9 @@ def _recompute_planting(planting: Planting, block: Block, count: int) -> None:
     planting.trees_per_ha = trees_per_ha
     planting.tree_spacing_m = tree_spacing_m
     planting.trees_count = trees_count
+    planting.plant_density_plants_ha = _try_calc(
+        calc.plant_density_from_spacing, row_spacing_m, planting.plant_spacing_m
+    )
     planting.inputs_hash = _inputs_hash(_planting_inputs(planting, area))
     planting.updated_at = datetime.now(UTC)
 
@@ -944,6 +998,19 @@ def _registry_changes(before: dict[str, Any], after: dict[str, Any]) -> list[str
     return changed
 
 
+def _planting_diff(before: dict[str, Any], after: dict[str, Any]) -> dict[str, list[object]]:
+    """{planting.<n>.<field>: [old, new]}, so replaced or dropped values stay in the history."""
+    diff: dict[str, list[object]] = {}
+    old_rows, new_rows = before["plantings"], after["plantings"]
+    for index in range(max(len(old_rows), len(new_rows))):
+        for field in _PLANTING_FIELDS:
+            old = old_rows[index].get(field) if index < len(old_rows) else None
+            new = new_rows[index].get(field) if index < len(new_rows) else None
+            if not _same_value(field, old, new):
+                diff[f"planting.{index}.{field}"] = [_jsonable(old), _jsonable(new)]
+    return diff
+
+
 def _begin_subwrite(block: Block, if_match: str | None, reason: str | None) -> None:
     _require_if_match(block, if_match)
     if block.status == BlockStatus.complete and _clean_reason(reason) is None:
@@ -956,10 +1023,11 @@ def _finish_block_write(
     user: AppUser,
     changed: list[str],
     reason: str | None,
+    diff: dict[str, list[object]] | None = None,
 ) -> Block:
     block.version += 1
     block.updated_at = datetime.now(UTC)
-    _add_history(db, block, user, changed, _clean_reason(reason))
+    _add_history(db, block, user, changed, _clean_reason(reason), diff)
     _commit(db)
     db.refresh(block)
     return block
@@ -1031,6 +1099,11 @@ def _planting_ready(plantings: list[Planting], block: Block) -> bool:
     return False
 
 
+def _planting_year_ready(plantings: list[Planting]) -> bool:
+    """Pivot blocks (D-127) and sown crops (D-134) need the sowing (planting) year, no density."""
+    return bool(plantings) and plantings[0].planting_year is not None
+
+
 def _layout_ready(layout: IrrigationLayout | None, valves: list[Valve]) -> str | None:
     if layout is None or layout.entry_mode == FlowEntryMode.layout:
         ready = (
@@ -1065,8 +1138,19 @@ def _complete_errors(db: Session, block: Block) -> dict[str, str]:
         errors["net_area_ha"] = "block.net_area_required"
     if block.crop_id is None:
         errors["crop_id"] = "block.crop_required"
-    if not _planting_ready(_load_plantings(db, block.id), block):
-        errors["planting"] = "planting.spacing_required"
+    plantings = _load_plantings(db, block.id)
+    if block.irrigation_kind == IrrigationKind.pivot:
+        # Pivot crops are sown, not planted at a tree density: crop + sowing year is enough.
+        # The seeding rate stays optional (D-134).
+        if not _planting_year_ready(plantings):
+            errors["planting"] = "pivot.sowing_year_required"
+        errors.update(_pivot_complete_errors(db, block))
+        return errors
+    if _crop_group(db, block.crop_id) in (None, CropGroup.tree_vine):
+        if not _planting_ready(plantings, block):
+            errors["planting"] = "planting.spacing_required"
+    elif not _planting_year_ready(plantings):
+        errors["planting"] = "planting.year_required"
     layout_code = _layout_ready(_load_layout(db, block.id), _load_valves(db, block.id))
     if layout_code is not None:
         errors["irrigation_layout"] = layout_code
@@ -1075,8 +1159,68 @@ def _complete_errors(db: Session, block: Block) -> dict[str, str]:
     return errors
 
 
+def _pivot_complete_errors(db: Session, block: Block) -> dict[str, str]:
+    """A pivot block needs its circle and pivot settings instead of a drip layout and rows."""
+    errors: dict[str, str] = {}
+    if block.shape != BlockShape.circle or block.radius_m is None:
+        errors["shape"] = "pivot.circle_required"
+    if db.scalar(select(Pivot.id).where(Pivot.block_id == block.id)) is None:
+        errors["pivot"] = "pivot.settings_required"
+    return errors
+
+
+_DRIP_SYSTEMS = frozenset({IrrigationSystem.drip, IrrigationSystem.subsurface_drip})
+
+
+def _no_drip_on_pivot(kind: str, system: IrrigationSystem | None, field: str) -> None:
+    """Pivot blocks never have drip or subsurface drip layouts (D-127)."""
+    if kind == IrrigationKind.pivot and system in _DRIP_SYSTEMS:
+        raise AppError("validation_error", 422, {field: "pivot.no_drip"})
+
+
+def _resolve_circle(
+    db: Session,
+    shape: str,
+    body: BlockCreate | BlockUpdate,
+    *,
+    outline_given: bool,
+    shape_changed: bool,
+) -> Circle | None:
+    """Validate the circle inputs and measure the circle in PostGIS (None: nothing to redraw)."""
+    errors = circle_errors(
+        shape,
+        center=body.center,
+        edge=body.edge,
+        outline_given=outline_given,
+        shape_changed=shape_changed,
+    )
+    if errors:
+        raise AppError("validation_error", 422, errors)
+    if body.center is None or body.edge is None:
+        return None
+    circle = measure_circle(db, body.center, body.edge)
+    if circle is None:
+        raise AppError("validation_error", 422, {"edge": "block.circle_radius_zero"})
+    return circle
+
+
+def _apply_circle(block: Block, circle: Circle | None) -> None:
+    if circle is None:
+        return
+    block.center = _from_geojson(circle.center)
+    block.radius_m = circle.radius_m
+
+
 def create_block(db: Session, farm: Farm, body: BlockCreate) -> Block:
     net_area_ha = _quantize_area(body.net_area_ha)
+    circle = _resolve_circle(
+        db,
+        body.shape,
+        body,
+        outline_given=body.outline is not None,
+        shape_changed=body.shape == BlockShape.circle,
+    )
+    outline = circle.outline if circle is not None else body.outline
     errors = _field_errors(
         db,
         farm_id=farm.id,
@@ -1087,13 +1231,22 @@ def create_block(db: Session, farm: Farm, body: BlockCreate) -> Block:
         crop_id=body.crop_id,
         training_system_id=body.training_system_id,
         net_area_ha=net_area_ha,
-        outline=body.outline,
+        outline=outline,
         row_line=body.row_line,
-        outline_provided=body.outline is not None,
+        outline_provided=outline is not None,
         row_line_provided=body.row_line is not None,
         has_outline=False,
         has_row_line=False,
         current_area_ha=None,
+    )
+    errors.update(
+        _training_group_errors(
+            _crop_group(db, body.crop_id),
+            {
+                "training_system_id": body.training_system_id,
+                "training_other": body.training_other,
+            },
+        )
     )
     if errors:
         raise AppError("validation_error", 422, errors)
@@ -1107,11 +1260,14 @@ def create_block(db: Session, farm: Farm, body: BlockCreate) -> Block:
         crop_id=body.crop_id,
         training_system_id=body.training_system_id,
         training_other=body.training_other,
+        shape=BlockShape(body.shape),
+        irrigation_kind=IrrigationKind(body.irrigation_kind),
         version=1,
         updated_at=datetime.now(UTC),
     )
-    if body.outline is not None:
-        block.outline = _from_geojson(body.outline)
+    _apply_circle(block, circle)
+    if outline is not None:
+        block.outline = _from_geojson(outline)
     if body.row_line is not None:
         block.row_line = _from_geojson(body.row_line)
     db.add(block)
@@ -1120,6 +1276,19 @@ def create_block(db: Session, farm: Farm, body: BlockCreate) -> Block:
     _commit(db)
     db.refresh(block)
     return block
+
+
+def _clear_old_crop_fields(
+    db: Session, block_id: uuid.UUID, old: CropGroup | None, new: CropGroup
+) -> None:
+    """After a change of crop group, clear what belongs to the old crop.
+
+    The old values stay in the block's history (record_version.diff).
+    """
+    for planting in _load_plantings(db, block_id):
+        for field in cleared_on_group_change(old, new):
+            setattr(planting, field, None)
+    db.flush()
 
 
 def update_block(
@@ -1144,7 +1313,23 @@ def update_block(
     training_other = body.training_other if "training_other" in provided else block.training_other
     rows_total = body.rows_total if "rows_total" in provided else block.rows_total
     reason = body.reason if "reason" in provided else None
-    outline = body.outline if "outline" in provided else None
+    shape = body.shape if body.shape is not None else block.shape
+    kind = body.irrigation_kind if body.irrigation_kind is not None else block.irrigation_kind
+    if kind != block.irrigation_kind:
+        layout = _load_layout(db, block.id)
+        _no_drip_on_pivot(kind, None if layout is None else layout.system, "irrigation_kind")
+    circle = _resolve_circle(
+        db,
+        shape,
+        body,
+        outline_given="outline" in provided,
+        shape_changed=shape != block.shape,
+    )
+    if circle is not None:
+        provided = provided | {"outline"}
+    outline = (
+        circle.outline if circle is not None else (body.outline if "outline" in provided else None)
+    )
     row_line = body.row_line if "row_line" in provided else None
     errors = _field_errors(
         db,
@@ -1164,11 +1349,30 @@ def update_block(
         has_row_line=block.row_line is not None,
         current_area_ha=block.gross_area_ha,
     )
+    crop_changed = crop_id != block.crop_id
+    group = _crop_group(db, crop_id)
+    training = {"training_system_id": training_system_id, "training_other": training_other}
+    errors.update(
+        _training_group_errors(
+            group,
+            {
+                field: value
+                for field, value in training.items()
+                if crop_changed or field in provided
+            },
+        )
+    )
     if errors:
         raise AppError("validation_error", 422, errors)
 
+    old_group = _crop_group(db, block.crop_id)
+    group_changed = crop_changed and group != old_group
     children_before = None
-    if net_area_ha != _quantize_area(block.net_area_ha) or rows_total != block.rows_total:
+    if (
+        net_area_ha != _quantize_area(block.net_area_ha)
+        or rows_total != block.rows_total
+        or group_changed
+    ):
         children_before = _registry_snapshot(db, block.id)
     before = _snapshot(block)
     outline_changed = (
@@ -1185,6 +1389,12 @@ def update_block(
     block.training_system_id = training_system_id
     block.training_other = training_other
     block.rows_total = rows_total
+    block.shape = BlockShape(shape)
+    block.irrigation_kind = IrrigationKind(kind)
+    if shape == BlockShape.polygon:
+        block.center = None
+        block.radius_m = None
+    _apply_circle(block, circle)
     if "outline" in provided:
         block.outline = None if outline is None else _from_geojson(outline)
     if "row_line" in provided:
@@ -1199,11 +1409,17 @@ def update_block(
         outline_changed=outline_changed,
         row_line_changed=row_line_changed,
     )
+    diff: dict[str, list[object]] = {}
     if children_before is not None:
+        if group_changed and group is not None:
+            _clear_old_crop_fields(db, block.id, old_group, group)
         recompute_block(db, block.id)
-        changed.extend(_registry_changes(children_before, _registry_snapshot(db, block.id)))
+        children_after = _registry_snapshot(db, block.id)
+        changed.extend(_registry_changes(children_before, children_after))
+        if group_changed:
+            diff = _planting_diff(children_before, children_after)
     block.version += 1
-    _add_history(db, block, user, changed, _clean_reason(reason))
+    _add_history(db, block, user, changed, _clean_reason(reason), diff)
     _commit(db)
     db.refresh(block)
     return block
@@ -1245,6 +1461,7 @@ def _crop_out(crop: Crop | None) -> BlockCropOut | None:
     return BlockCropOut(
         id=crop.id,
         code=crop.code,
+        group=CropGroup(crop.crop_group),
         name=LocalizedName(fr=crop.name_fr, ar=crop.name_ar, en=crop.name_en),
     )
 
@@ -1344,8 +1561,27 @@ def _planting_out(planting: Planting, block: Block, count: int) -> PlantingOut:
         trees_per_ha=planting.trees_per_ha,
         trees_count=planting.trees_count,
         area_ha=_effective_area(planting, block, count),
+        sowing_date=planting.sowing_date,
+        seeding_rate_kg_ha=planting.seeding_rate_kg_ha,
+        planting_date_mode=planting.planting_date_mode,  # type: ignore[arg-type]
+        planting_date=planting.planting_date,
+        forage_cycle=planting.forage_cycle,  # type: ignore[arg-type]
+        establishment_year=planting.establishment_year,
+        vegetable_setting=planting.vegetable_setting,  # type: ignore[arg-type]
+        establishment=planting.establishment,  # type: ignore[arg-type]
+        transplant_date=planting.transplant_date,
+        plants_per_ha=planting.plants_per_ha,
+        plant_spacing_m=planting.plant_spacing_m,
+        plant_density_plants_ha=planting.plant_density_plants_ha,
         sort=planting.sort,
-        sources=_planting_sources(planting, defaulted),
+        sources=_planting_sources(planting, defaulted).model_copy(
+            update={
+                "seeding_rate_kg_ha": _label_entered(planting.seeding_rate_kg_ha),
+                "plants_per_ha": _label_entered(planting.plants_per_ha),
+                "plant_spacing_m": _label_entered(planting.plant_spacing_m),
+                "plant_density_plants_ha": _label_calculated(planting.plant_density_plants_ha),
+            }
+        ),
     )
 
 
@@ -1432,12 +1668,18 @@ def replace_plantings(
 ) -> Block:
     _begin_subwrite(block, if_match, body.reason)
     errors = _variety_errors(db, body.plantings)
+    group = _crop_group(db, block.crop_id)
+    now = datetime.now(UTC)
+    today = now.astimezone(ZoneInfo(block.farm.timezone)).date()
+    plantings = [normalise(item, group) for item in body.plantings]
+    for index, item in enumerate(plantings):
+        for field, code in planting_errors(item, group, today).items():
+            errors.setdefault(f"plantings.{index}.{field}", code)
     if errors:
         raise AppError("validation_error", 422, errors)
     before = _registry_snapshot(db, block.id)
     _delete_rows(db, _load_plantings(db, block.id))
-    now = datetime.now(UTC)
-    for index, item in enumerate(body.plantings):
+    for index, item in enumerate(plantings):
         db.add(
             Planting(
                 farm_id=block.farm_id,
@@ -1452,14 +1694,27 @@ def replace_plantings(
                 trees_per_ha=item.trees_per_ha,
                 trees_count=item.trees_count,
                 area_ha=item.area_ha,
+                sowing_date=item.sowing_date,
+                seeding_rate_kg_ha=item.seeding_rate_kg_ha,
+                planting_date_mode=item.planting_date_mode,
+                planting_date=item.planting_date,
+                forage_cycle=item.forage_cycle,
+                establishment_year=item.establishment_year,
+                vegetable_setting=item.vegetable_setting,
+                establishment=item.establishment,
+                transplant_date=item.transplant_date,
+                plants_per_ha=item.plants_per_ha,
+                plant_spacing_m=item.plant_spacing_m,
                 sort=index,
                 updated_at=now,
             )
         )
     db.flush()
     recompute_block(db, block.id)
-    changed = _registry_changes(before, _registry_snapshot(db, block.id))
-    return _finish_block_write(db, block, user, changed, body.reason)
+    after = _registry_snapshot(db, block.id)
+    changed = _registry_changes(before, after)
+    diff = _planting_diff(before, after)
+    return _finish_block_write(db, block, user, changed, body.reason, diff)
 
 
 def replace_irrigation_layout(
@@ -1470,6 +1725,7 @@ def replace_irrigation_layout(
     if_match: str | None,
 ) -> Block:
     _begin_subwrite(block, if_match, body.reason)
+    _no_drip_on_pivot(block.irrigation_kind, body.system, "system")
     before = _registry_snapshot(db, block.id)
     layout = _load_layout(db, block.id)
     now = datetime.now(UTC)
@@ -1563,6 +1819,8 @@ def to_block_out(db: Session, block: Block) -> BlockOut:
         id=block.id,
         name=block.name,
         status=block.status,
+        shape=block.shape.value,
+        irrigation_kind=block.irrigation_kind.value,
         version=block.version,
         crop=_crop_out(crop),
         gross_area_ha=format_area_ha(block.gross_area_ha),
@@ -1571,6 +1829,8 @@ def to_block_out(db: Session, block: Block) -> BlockOut:
         q_block_m3h=None if layout is None else format_flow_m3h(layout.q_block_m3h),
         rate_mm_h=None if layout is None else format_rate_mm_h(layout.rate_mm_h),
         outline=outline,
+        center=center_of(db, block.id) if block.shape == BlockShape.circle else None,
+        radius_m=None if block.radius_m is None else format(block.radius_m, "f"),
         row_line=row_line,
         row_bearing_deg=format_bearing_deg(block.row_bearing_deg),
         rows_total=block.rows_total,
@@ -1611,6 +1871,8 @@ def list_blocks(db: Session, farm: Farm, *, include_archived: bool) -> list[Bloc
                 id=row.id,
                 name=row.name,
                 status=row.status,
+                shape=row.shape.value,
+                irrigation_kind=row.irrigation_kind.value,
                 crop=_crop_out(crops.get(row.crop_id)) if row.crop_id is not None else None,
                 gross_area_ha=format_area_ha(row.gross_area_ha),
                 net_area_ha=format_area_ha(row.net_area_ha),
@@ -1641,6 +1903,7 @@ def list_history(db: Session, block: Block) -> list[BlockHistoryOut]:
             entity_id=row.entity_id,
             version=row.version,
             changed_fields=list(row.changed_fields),
+            diff=row.diff,
             reason=row.reason,
             user_id=row.user_id,
             changed_at=row.changed_at,

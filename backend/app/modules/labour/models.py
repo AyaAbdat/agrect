@@ -130,6 +130,38 @@ class Worker(Base):
     )
 
 
+class WorkerRate(Base):
+    """Wage per hour from a date, for one person or for a job (D-129)."""
+
+    __tablename__ = "worker_rate"
+    __table_args__ = (
+        CheckConstraint("dzd_per_h > 0", name="worker_rate_positive"),
+        CheckConstraint("(worker_id IS NULL) <> (role IS NULL)", name="worker_rate_person_or_job"),
+        UniqueConstraint("worker_id", "valid_from", name="uq_worker_rate_worker_valid_from"),
+        UniqueConstraint("farm_id", "role", "valid_from", name="uq_worker_rate_role_valid_from"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    farm_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("farm.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    worker_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("worker.id", ondelete="CASCADE"), nullable=True
+    )
+    role: Mapped[WorkerRole | None] = mapped_column(
+        _pg_enum(WorkerRole, "worker_role"), nullable=True
+    )
+    valid_from: Mapped[date] = mapped_column(Date, nullable=False)
+    dzd_per_h: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
+    version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
 class WorkerInvite(Base):
     """One-time invite link (D-123): only the SHA-256 of the token is stored; valid 7 days."""
 
@@ -203,3 +235,27 @@ class LabourLog(Base):
     headcount: Mapped[int | None] = mapped_column(Integer, nullable=True)
     hours_each: Mapped[Decimal] = mapped_column(Numeric, nullable=False)
     total_hours: Mapped[Decimal] = mapped_column(Numeric, nullable=False)
+    # The labour price used for people counted without names (D-131); null: none that day.
+    heads_dzd_per_h: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
+
+
+class OperationWage(Base):
+    """A named person's job and wage per hour when the operation was saved (D-131)."""
+
+    __tablename__ = "operation_wage"
+    __table_args__ = (
+        UniqueConstraint("labour_log_id", "worker_id", name="uq_operation_wage_log_worker"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    farm_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("farm.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    labour_log_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("labour_log.id", ondelete="CASCADE"), nullable=False
+    )
+    worker_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("worker.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    role: Mapped[WorkerRole] = mapped_column(_pg_enum(WorkerRole, "worker_role"), nullable=False)
+    dzd_per_h: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)

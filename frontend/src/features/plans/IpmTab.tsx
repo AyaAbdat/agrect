@@ -12,6 +12,7 @@ import { asNumber, decimalInput, formatMediumDate, isDecimal, wireDecimal } from
 import { ChoiceChip, FieldError, FieldLabel, LoadError, PageSkeleton, cardClass, fieldClass, outlineBtn, primaryBtn } from "../weather/ui"
 import { DeviationsCard } from "./DeviationsCard"
 import { normalizeDeviations, type PlanDeviationsResponse } from "./types"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 type Kind = "pest" | "disease"
 type Entry = {
@@ -179,17 +180,21 @@ export function IpmTab({
             <p className="text-[13px] text-mut">{t("plans.ipm.sub")}</p>
           </div>
           {entries.length > 0 ? (
-            <button type="button" className={primaryBtn} onClick={() => openEditor(null)}>
-              {t("plans.ipm.add")}
-            </button>
+            <IfCanAdd part="pests_spraying">
+              <button type="button" className={primaryBtn} onClick={() => openEditor(null)}>
+                {t("plans.ipm.add")}
+              </button>
+            </IfCanAdd>
           ) : null}
         </div>
         {entries.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-8">
             <p className="font-semibold">{t("plans.ipm.empty")}</p>
-            <button type="button" className={primaryBtn} onClick={() => openEditor(null)}>
-              {t("plans.ipm.add")}
-            </button>
+            <IfCanAdd part="pests_spraying">
+              <button type="button" className={primaryBtn} onClick={() => openEditor(null)}>
+                {t("plans.ipm.add")}
+              </button>
+            </IfCanAdd>
           </div>
         ) : (
           <div className="overflow-x-auto">

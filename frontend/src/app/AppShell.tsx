@@ -7,7 +7,7 @@ import { activeLang, selectedBlockId, type BlockListItem } from "../features/blo
 import { apiGet } from "../lib/api"
 import { useAuth } from "./auth"
 import { useInstallPrompt } from "./useInstallPrompt"
-import { blockNav, farmNav, navAllowed, plansNav } from "./navigation"
+import { blockNav, blockNavFor, farmNav, navAllowed, plansNav } from "./navigation"
 import { FarmBrand } from "./FarmBrand"
 import { AlertsDrawer } from "../features/alerts/AlertsDrawer"
 import { AlertsPill } from "../features/alerts/AlertsPill"
@@ -161,7 +161,7 @@ export function AppShell() {
               </SelectContent>
             </Select>
           )}
-          {blockNav.filter(allowed).map((item) =>
+          {blockNavFor(selected?.irrigation_kind).filter(allowed).map((item) =>
             selected === null ? (
               <div key={item.segment} className={navDisabledClass}>
                 {t(item.labelKey)}
@@ -173,7 +173,8 @@ export function AppShell() {
                 end={
                   item.segment !== "weather" &&
                   item.segment !== "soil-water" &&
-                  item.segment !== "stages"
+                  item.segment !== "stages" &&
+                  item.segment !== "pivot-settings"
                 }
                 className={({ isActive }) => navItemClass(isActive)}
               >
@@ -318,7 +319,7 @@ export function AppShell() {
             </div>
           ) : null}
           {selected !== null && /^\/blocks\/[^/]+\/[^/]+/.test(pathname) && !pathname.endsWith("/print") ? (
-            <MobileBlockTabs blockId={selected.id} />
+            <MobileBlockTabs blockId={selected.id} kind={selected.irrigation_kind} />
           ) : null}
           <Outlet />
         </div>

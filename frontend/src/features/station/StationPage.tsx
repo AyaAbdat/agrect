@@ -19,6 +19,7 @@ import { stationErrorState } from "./errors"
 import { PumpDrawer } from "./PumpDrawer"
 import type { FarmStation, Pump } from "./types"
 import { WaterSourceDrawer } from "./WaterSourceDrawer"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 function OptionalTag() {
   const { t } = useTranslation()
@@ -110,9 +111,11 @@ export function StationPage() {
         title={t("nav.station")}
         sub={t("station.sub")}
         actions={
-          <button type="button" className={primaryBtn} onClick={openCreate}>
-            {t("station.addPump")}
-          </button>
+          <IfCanAdd part="irrigation_fertigation">
+            <button type="button" className={primaryBtn} onClick={openCreate}>
+              {t("station.addPump")}
+            </button>
+          </IfCanAdd>
         }
       />
       <div className="rounded-xl bg-mint px-4 py-3 text-[13px] text-pri">{t("station.info")}</div>
@@ -122,9 +125,11 @@ export function StationPage() {
           <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
             <p className="text-[16px] font-bold">{t("station.emptyTitle")}</p>
             <p className="max-w-[420px] text-[13px] text-mut">{t("station.emptyText")}</p>
-            <button type="button" className={primaryBtn} onClick={openCreate}>
-              {t("station.addPump")}
-            </button>
+            <IfCanAdd part="irrigation_fertigation">
+              <button type="button" className={primaryBtn} onClick={openCreate}>
+                {t("station.addPump")}
+              </button>
+            </IfCanAdd>
           </div>
         ) : (
           <>

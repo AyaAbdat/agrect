@@ -1,12 +1,14 @@
 import enum
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from geoalchemy2 import Geometry
 from geoalchemy2.elements import WKBElement
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
+    Date,
     DateTime,
     Enum,
     ForeignKey,
@@ -42,6 +44,16 @@ class IrrigationSystem(enum.StrEnum):
     micro_sprinkler = "micro_sprinkler"
     bubbler = "bubbler"
     sprinkler = "sprinkler"
+
+
+class BlockShape(enum.StrEnum):
+    polygon = "polygon"
+    circle = "circle"
+
+
+class IrrigationKind(enum.StrEnum):
+    drip = "drip"
+    pivot = "pivot"
 
 
 class FlowEntryMode(enum.StrEnum):
@@ -96,6 +108,23 @@ class Block(Base):
         Geometry("LINESTRING", srid=4326),
         nullable=True,
     )
+    # Circle blocks (pivots, D-127): center and radius; the outline is their PostGIS buffer.
+    shape: Mapped[BlockShape] = mapped_column(
+        _pg_enum(BlockShape, "block_shape"),
+        nullable=False,
+        default=BlockShape.polygon,
+        server_default=text("'polygon'"),
+    )
+    center: Mapped[WKBElement | None] = mapped_column(
+        Geometry("POINT", srid=4326, spatial_index=False), nullable=True
+    )
+    radius_m: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
+    irrigation_kind: Mapped[IrrigationKind] = mapped_column(
+        _pg_enum(IrrigationKind, "irrigation_kind"),
+        nullable=False,
+        default=IrrigationKind.drip,
+        server_default=text("'drip'"),
+    )
     gross_area_ha: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
     row_bearing_deg: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), nullable=True)
     net_area_ha: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
@@ -128,6 +157,35 @@ class Block(Base):
 
 class Planting(Base):
     __tablename__ = "planting"
+    __table_args__ = (
+        CheckConstraint(
+            "planting_date_mode IS NULL OR planting_date_mode IN ('season', 'exact')",
+            name="date_mode_known",
+        ),
+        CheckConstraint(
+            "forage_cycle IS NULL OR forage_cycle IN ('annual', 'perennial')",
+            name="forage_cycle_known",
+        ),
+        CheckConstraint(
+            "vegetable_setting IS NULL OR vegetable_setting IN ('open_field', 'greenhouse')",
+            name="vegetable_setting_known",
+        ),
+        CheckConstraint(
+            "establishment IS NULL OR establishment IN ('direct_seeding', 'transplanting')",
+            name="establishment_known",
+        ),
+        CheckConstraint(
+            "seeding_rate_kg_ha IS NULL OR seeding_rate_kg_ha > 0",
+            name="seeding_rate_positive",
+        ),
+        CheckConstraint(
+            "plants_per_ha IS NULL OR plants_per_ha > 0", name="plants_per_ha_positive"
+        ),
+        CheckConstraint(
+            "plant_spacing_m IS NULL OR plant_spacing_m > 0",
+            name="plant_spacing_positive",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     farm_id: Mapped[uuid.UUID] = mapped_column(
@@ -158,6 +216,20 @@ class Planting(Base):
     tree_spacing_m: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), nullable=True)
     trees_per_ha: Mapped[int | None] = mapped_column(nullable=True)
     trees_count: Mapped[int | None] = mapped_column(nullable=True)
+    # Fields by crop group (D-134); which ones a crop accepts is in planting_groups.py.
+    sowing_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    seeding_rate_kg_ha: Mapped[Decimal | None] = mapped_column(Numeric(8, 2), nullable=True)
+    planting_date_mode: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    planting_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    forage_cycle: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    establishment_year: Mapped[int | None] = mapped_column(nullable=True)
+    vegetable_setting: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    establishment: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    transplant_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    plants_per_ha: Mapped[int | None] = mapped_column(nullable=True)
+    plant_spacing_m: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    # Calculated from row and plant spacing; plants_per_ha is what the person typed.
+    plant_density_plants_ha: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
     area_ha: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
     sort: Mapped[int] = mapped_column(nullable=False)
     inputs_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
@@ -280,6 +352,8 @@ class RecordVersion(Base):
     version: Mapped[int] = mapped_column(nullable=False)
     changed_fields: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Old and new values per changed field, {field: [old, new]} (pivots, D-127).
+    diff: Mapped[dict[str, list[object]] | None] = mapped_column(JSONB, nullable=True)
     user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("app_user.id"),

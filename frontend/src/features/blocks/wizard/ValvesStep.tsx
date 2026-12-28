@@ -290,7 +290,7 @@ export function ValvesStep({ block, reason, onReasonError, onBusy }: StepSavePro
       </div>
       <form
         id={VALVES_FORM_ID}
-        className="flex w-[380px] shrink-0 flex-col gap-4 rounded-2xl border border-line bg-white p-4"
+        className="flex w-full lg:w-[380px] shrink-0 flex-col gap-4 rounded-2xl border border-line bg-white p-4"
         noValidate
         onSubmit={(event) => {
           event.preventDefault()

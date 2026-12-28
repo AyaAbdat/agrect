@@ -7,7 +7,7 @@ import { Drawer } from "../../components/Drawer"
 import { ApiError, apiGet, apiSend } from "../../lib/api"
 import { activeLang, type BlockListItem } from "../blocks/types"
 import { ChoiceChip, LoadError, SourceTag, outlineBtn } from "../weather/ui"
-import { formatAlertMessage, formatDateTime } from "./format"
+import { alertLink, formatAlertMessage, formatDateTime } from "./format"
 import { SEVERITY_ORDER, type AlertItem, type AlertList, type AlertSeverity } from "./types"
 
 type FarmBrief = {
@@ -215,6 +215,15 @@ export function AlertsDrawer({
                               className="font-semibold text-pri underline-offset-2 hover:underline"
                             >
                               {blockName}
+                            </Link>
+                          ) : null}
+                          {alertLink(alert.params) !== null ? (
+                            <Link
+                              to={alertLink(alert.params) ?? "/"}
+                              onClick={() => onOpenChange(false)}
+                              className="font-semibold text-pri underline-offset-2 hover:underline"
+                            >
+                              {t("alerts.openGenset")}
                             </Link>
                           ) : null}
                           <span>

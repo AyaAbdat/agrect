@@ -16,6 +16,7 @@ import {
   type MaintenancePlanResponse,
   type PlanDeviationsResponse,
 } from "./types"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 function maintenancePath(farmId: string, blockId: string | null): string {
   if (blockId === null) return `/v1/farms/${farmId}/maintenance-plan`
@@ -165,9 +166,11 @@ export function MaintenanceTab({
             <h2 className="text-[16px] font-bold">{t("plans.maintenance.title")}</h2>
             <p className="mt-0.5 text-[13px] text-mut">{t("plans.maintenance.sub")}</p>
           </div>
-          <button type="button" className={primaryBtn} onClick={() => openEditor(null)}>
-            {t("plans.maintenance.item.add")}
-          </button>
+          <IfCanAdd part="pivots_gensets" action="add_logs">
+            <button type="button" className={primaryBtn} onClick={() => openEditor(null)}>
+              {t("plans.maintenance.item.add")}
+            </button>
+          </IfCanAdd>
         </div>
         {actionError !== null ? (
           <p className="mb-3 text-[12px] text-red">{t(actionError)}</p>

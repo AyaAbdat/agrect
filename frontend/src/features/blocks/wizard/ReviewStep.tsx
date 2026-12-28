@@ -15,6 +15,7 @@ import {
   type CatalogTrainingSystem,
   type CatalogVariety,
 } from "../types"
+import { PlantingFacts } from "../planting/PlantingFacts"
 import { useBlockVersion, type StepSaveProps } from "./blockWrite"
 import { REVIEW_FORM_ID } from "./steps"
 import { FactRow, InlineError } from "./wizardUi"
@@ -39,7 +40,10 @@ function missingItem(field: string, code: string): { step: number; key: string }
   if (field === "net_area_ha") return { step: 1, key: "blocks.missing.netArea" }
   if (field === "name") return { step: 1, key: "blocks.missing.name" }
   if (field === "crop_id") return { step: 2, key: "blocks.missing.crop" }
-  if (field === "planting") return { step: 2, key: "blocks.missing.planting" }
+  if (field === "planting") {
+    const year = code === "planting.year_required"
+    return { step: 2, key: year ? "blocks.missing.year" : "blocks.missing.planting" }
+  }
   if (field === "irrigation_layout") {
     return {
       step: 4,
@@ -100,6 +104,7 @@ export function ReviewStep({ block, onBusy }: StepSaveProps) {
   })
   const planting = block.plantings[0]
   const layout = block.irrigation_layout
+  const trees = block.crop === null || block.crop.group === "tree_vine"
   const edit = t("blocks.edit")
   const editTo = (step: number) => `/blocks/${block.id}/edit?step=${step}`
 
@@ -204,7 +209,7 @@ export function ReviewStep({ block, onBusy }: StepSaveProps) {
         </div>
       ) : null}
       {formError !== null ? <p className="mb-4 text-[13px] text-red">{t(formError)}</p> : null}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         <SummaryCard title={t("blocks.cards.outline")} editTo={editTo(1)} editLabel={edit}>
           <SatelliteMap
             height={170}
@@ -232,40 +237,39 @@ export function ReviewStep({ block, onBusy }: StepSaveProps) {
             tag="calculated"
           />
         </SummaryCard>
-        <SummaryCard title={t("blocks.cards.training")} editTo={editTo(3)} editLabel={edit}>
-          <FactRow label={t("blocks.system")} value={trainingLine} />
-          {trainingQuery.isError ? (
-            <InlineError onRetry={() => void trainingQuery.refetch()} />
-          ) : null}
-        </SummaryCard>
+        {trees ? (
+          <SummaryCard title={t("blocks.cards.training")} editTo={editTo(3)} editLabel={edit}>
+            <FactRow label={t("blocks.system")} value={trainingLine} />
+            {trainingQuery.isError ? (
+              <InlineError onRetry={() => void trainingQuery.refetch()} />
+            ) : null}
+          </SummaryCard>
+        ) : null}
         <SummaryCard title={t("blocks.cards.planting")} editTo={editTo(2)} editLabel={edit}>
           <FactRow label={t("blocks.crop")} value={cropLabel(block.crop, lang) ?? missing} />
-          <FactRow label={t("blocks.varietyAndRootstock")} value={varietyLine} />
-          <FactRow
-            label={t("blocks.plantingYear")}
-            value={
-              planting?.planting_year == null
-                ? missing
-                : formatNumber(planting.planting_year, 0, lang)
-            }
-          />
-          <FactRow label={t("blocks.spacing")} value={spacing} />
-          <FactRow
-            label={t("blocks.treesPerHa")}
-            value={
-              planting?.trees_per_ha == null
-                ? missing
-                : formatNumber(planting.trees_per_ha, 0, lang)
-            }
-            tag="calculated"
-          />
-          <FactRow
-            label={t("blocks.treesInBlock")}
-            value={
-              planting?.trees_count == null ? missing : formatNumber(planting.trees_count, 0, lang)
-            }
-            tag="calculated"
-          />
+          <FactRow label={t(trees ? "blocks.varietyAndRootstock" : "blocks.variety")} value={varietyLine} />
+          <PlantingFacts block={block} />
+          {trees ? (
+            <>
+              <FactRow label={t("blocks.spacing")} value={spacing} />
+              <FactRow
+                label={t("blocks.treesPerHa")}
+                value={
+                  planting?.trees_per_ha == null
+                    ? missing
+                    : formatNumber(planting.trees_per_ha, 0, lang)
+                }
+                tag="calculated"
+              />
+              <FactRow
+                label={t("blocks.treesInBlock")}
+                value={
+                  planting?.trees_count == null ? missing : formatNumber(planting.trees_count, 0, lang)
+                }
+                tag="calculated"
+              />
+            </>
+          ) : null}
           {varietiesQuery.isError ? (
             <InlineError onRetry={() => void varietiesQuery.refetch()} />
           ) : null}

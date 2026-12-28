@@ -169,6 +169,11 @@ export function formatAlertMessage(
         threshold: formatParamNumber(params.threshold, 2, lang),
         date: dateParam(params.date, lang),
       })
+    case "alert.genset_problem":
+      return t("alerts.messages.gensetProblem", {
+        machine: textParam(params.machine),
+        block: textParam(params.block),
+      })
     case "alert.weather_stale": {
       const staleHours = formatParamNumber(params.stale_hours, 0, lang)
       if (params.last_refresh === null || params.last_refresh === undefined || params.last_refresh === "") {
@@ -182,4 +187,10 @@ export function formatAlertMessage(
     default:
       return t("alerts.messages.unknown", { code: alert.message_code })
   }
+}
+
+/** An in-app link an alert carries in its params (genset problem -> the genset's history). */
+export function alertLink(params: Record<string, string | null | undefined>): string | null {
+  const link = params.link
+  return typeof link === "string" && link.startsWith("/team/machines/") ? link : null
 }

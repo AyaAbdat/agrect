@@ -15,13 +15,14 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.access import visible_blocks_clause
+from app.core.access import current_access, visible_blocks_clause
 from app.core.errors import AppError
 from app.modules.alerts.models import Alert
 from app.modules.catalog.models import StageDef
@@ -29,6 +30,8 @@ from app.modules.equipment.models import MachineUse
 from app.modules.farms.models import Farm
 from app.modules.harvest.models import HarvestEntry
 from app.modules.inputs.models import CostLine
+from app.modules.inputs.operation_rates import unrated_labour
+from app.modules.inputs.rates import RateBook, farm_switches
 from app.modules.inputs.service import PriceBook, load_price_book, scan_operations
 from app.modules.labour.models import LabourLog
 from app.modules.operations import calc as operations_calc
@@ -48,6 +51,7 @@ from app.modules.soilwater.models import (
     WaterBalanceDaily,
     WbStatus,
 )
+from app.modules.tasks.models import FarmTask
 from app.modules.weather.models import (
     EffectiveGddSetting,
     FarmThresholds,
@@ -118,10 +122,13 @@ class _Data:
     operations: list[Operation]
     safety_operations: list[Operation]
     labour_h: dict[uuid.UUID, Decimal]
+    unrated_labour_ids: set[uuid.UUID]
     machine_uses: dict[uuid.UUID, list[MachineUse]]
     harvest: list[HarvestEntry]
     costs: list[CostLine]
+    jobs: list[FarmTask]
     prices: PriceBook
+    switches: RateBook
     alerts: list[Alert]
 
 
@@ -339,6 +346,14 @@ def _machine_uses(db: Session, operation_ids: list[uuid.UUID]) -> dict[uuid.UUID
     return found
 
 
+def _in_blocks_or_farm(column: Any, ids: list[uuid.UUID]) -> Any:
+    """Rows of these blocks, plus jobs without a block for people who see every block."""
+    access = current_access()
+    if access is None or access.all_blocks:
+        return or_(column.in_(ids), column.is_(None))
+    return column.in_(ids)
+
+
 def _load(db: Session, farm: Farm, previous: _Week, current: _Week) -> _Data:
     blocks = list(
         db.scalars(
@@ -386,10 +401,13 @@ def _load(db: Session, farm: Farm, previous: _Week, current: _Week) -> _Data:
         operations=[],
         safety_operations=[],
         labour_h={},
+        unrated_labour_ids=set(),
         machine_uses={},
         harvest=[],
         costs=[],
+        jobs=[],
         prices=PriceBook([]),
+        switches=farm_switches(farm),
         alerts=alerts,
     )
     if not blocks:
@@ -403,6 +421,7 @@ def _load(db: Session, farm: Farm, previous: _Week, current: _Week) -> _Data:
     data.safety_operations = _safety_operations(db, ids, last)
     operation_ids = [row.id for row in data.operations]
     data.labour_h = _labour(db, operation_ids)
+    data.unrated_labour_ids = unrated_labour(db, operation_ids)
     data.machine_uses = _machine_uses(db, operation_ids)
     data.harvest = list(
         db.scalars(
@@ -413,12 +432,22 @@ def _load(db: Session, farm: Farm, previous: _Week, current: _Week) -> _Data:
             )
         ).all()
     )
-    data.costs = list(
+    lines = db.scalars(
+        select(CostLine).where(
+            CostLine.farm_id == farm.id,
+            _in_blocks_or_farm(CostLine.block_id, ids),
+            CostLine.date >= first,
+            CostLine.date <= last,
+        )
+    ).all()
+    data.costs = [line for line in lines if data.switches.counts(line.source)]
+    data.jobs = list(
         db.scalars(
-            select(CostLine).where(
-                CostLine.block_id.in_(ids),
-                CostLine.date >= first,
-                CostLine.date <= last,
+            select(FarmTask).where(
+                FarmTask.farm_id == farm.id,
+                _in_blocks_or_farm(FarmTask.block_id, ids),
+                FarmTask.job_date >= first,
+                FarmTask.job_date <= last,
             )
         ).all()
     )
@@ -596,13 +625,25 @@ def _operations_out(
     )
 
 
-def _work(data: _Data, operations: list[Operation]) -> WorkOut:
+def _work(data: _Data, operations: list[Operation], jobs: list[FarmTask]) -> WorkOut:
+    """Hours of operations and of jobs (a job's hours count for its tractor and implement)."""
+    job_h = [job.hours for job in jobs if job.hours is not None]
+    job_machine_h = [
+        job.hours
+        for job in jobs
+        for machine_id in (job.tractor_id, job.implement_id)
+        if job.hours is not None and machine_id is not None
+    ]
     uses = [use for row in operations for use in data.machine_uses.get(row.id, [])]
     return WorkOut(
         labour_h=_metric(
-            sum((data.labour_h.get(row.id, ZERO) for row in operations), ZERO), "h", "entered"
+            sum((data.labour_h.get(row.id, ZERO) for row in operations), ZERO) + sum(job_h, ZERO),
+            "h",
+            "entered",
         ),
-        machine_h=_metric(sum((use.hours for use in uses), ZERO), "h", "entered"),
+        machine_h=_metric(
+            sum((use.hours for use in uses), ZERO) + sum(job_machine_h, ZERO), "h", "entered"
+        ),
         fuel_l=_metric(
             sum((use.fuel_l for use in uses if use.fuel_l is not None), ZERO), "l", "entered"
         ),
@@ -614,18 +655,27 @@ def _cost(
     lines: list[CostLine],
     operations: list[Operation],
     block_names: dict[uuid.UUID, str],
+    jobs: list[FarmTask],
 ) -> CostOut:
     by_category: dict[str, Decimal] = defaultdict(lambda: ZERO)
     for line in lines:
         by_category[line.source.value] += line.dzd
     missing, mismatches = scan_operations(
-        operations, data.prices, data.labour_h.keys(), data.machine_uses, block_names
+        operations,
+        data.prices,
+        data.unrated_labour_ids,
+        data.machine_uses,
+        block_names,
+        data.switches,
+        jobs,
     )
     return CostOut(
         total_dzd=_metric(sum((line.dzd for line in lines), ZERO), "DZD", "calculated"),
         by_category={key: format(value, "f") for key, value in sorted(by_category.items())},
         missing_prices=missing,
         unit_mismatches=mismatches,
+        labour_counted=data.switches.count_labour,
+        equipment_counted=data.switches.count_equipment,
     )
 
 
@@ -666,10 +716,12 @@ def _review(data: _Data, week: _Week) -> WeekOut:
     operations = [row for row in data.operations if week.has(row.date)]
     harvest = [entry for entry in data.harvest if week.has(entry.date)]
     costs = [line for line in data.costs if week.has(line.date)]
+    jobs = [job for job in data.jobs if job.job_date is not None and week.has(job.job_date)]
     climate = _climate(data, week)
     blocks: list[BlockWeekOut] = []
     harvested_area = ZERO
     for block in data.blocks:
+        block_jobs = [job for job in jobs if job.block_id == block.id]
         block_ops = [row for row in operations if row.block_id == block.id]
         block_harvest = [entry for entry in harvest if entry.block_id == block.id]
         if block_harvest and block.net_area_ha is not None and block.net_area_ha > 0:
@@ -693,9 +745,13 @@ def _review(data: _Data, week: _Week) -> WeekOut:
                     week,
                 ),
                 harvest=_harvest(block_harvest, block.net_area_ha),
-                work=_work(data, block_ops),
+                work=_work(data, block_ops, block_jobs),
                 cost=_cost(
-                    data, [line for line in costs if line.block_id == block.id], block_ops, names
+                    data,
+                    [line for line in costs if line.block_id == block.id],
+                    block_ops,
+                    names,
+                    block_jobs,
                 ),
                 alerts=_alerts([row for row in data.alerts if row.block_id == block.id], week),
             )
@@ -719,8 +775,8 @@ def _review(data: _Data, week: _Week) -> WeekOut:
                 farm_kg / harvested_area if harvested_area > 0 else None, "kg_ha", "calculated"
             ),
         ),
-        work=_work(data, operations),
-        cost=_cost(data, costs, operations, names),
+        work=_work(data, operations, jobs),
+        cost=_cost(data, costs, operations, names, jobs),
         alerts=_alerts(data.alerts, week),
     )
     return WeekOut(week_start=week.start, week_end=week.end, blocks=blocks, farm=farm)

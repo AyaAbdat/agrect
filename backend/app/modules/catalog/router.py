@@ -6,7 +6,7 @@ from sqlalchemy import select
 from app.core.deps import CurrentFarm, CurrentUser, Db
 from app.core.errors import AppError
 from app.core.security import get_current_user
-from app.modules.catalog.models import Crop, SoilTextureClass, TrainingSystem, Variety
+from app.modules.catalog.models import Crop, CropGroup, SoilTextureClass, TrainingSystem, Variety
 from app.modules.catalog.schemas import (
     CropOut,
     CropStagesOut,
@@ -50,6 +50,7 @@ def list_crops(db: Db) -> list[CropOut]:
             id=row.id,
             code=row.code,
             kind=row.kind,
+            group=CropGroup(row.crop_group),
             name=LocalizedName(fr=row.name_fr, ar=row.name_ar, en=row.name_en),
         )
         for row in rows

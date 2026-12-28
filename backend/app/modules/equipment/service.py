@@ -13,12 +13,19 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.access import farm_allowed
+from app.core.access import farm_allowed, require_money
 from app.core.errors import AppError
 from app.modules.alerts.trigger import schedule_evaluation
 from app.modules.auth.models import AppUser
 from app.modules.equipment import calc
-from app.modules.equipment.models import Machine, MachineStatus, MachineUse, Maintenance
+from app.modules.equipment.models import (
+    Machine,
+    MachineCategory,
+    MachineStatus,
+    MachineUpkeep,
+    MachineUse,
+    Maintenance,
+)
 from app.modules.equipment.schemas import (
     MachineBriefOut,
     MachineDetailOut,
@@ -42,11 +49,32 @@ from app.modules.operations.schemas import (
     OperationMachineOut,
     OperationWarningOut,
 )
-from app.modules.registry.models import RecordVersion
+from app.modules.pivots.models import Pivot, PivotLog
+from app.modules.registry.models import Block, RecordVersion
+from app.modules.tasks.models import FarmTask
 
 _ENTITY_MACHINE = "machine"
 _ENTITY_MAINTENANCE = "maintenance"
-_MACHINE_FIELDS = ("type", "name", "status", "engine_hours_reading", "reading_date")
+_DETAIL_FIELDS = (
+    "fuel_type",
+    "assigned_block_id",
+    "working_width_m",
+    "wear_parts",
+    "next_service_h",
+    "purchase_dzd",
+    "purchase_date",
+)
+_MACHINE_FIELDS = (
+    "type",
+    "name",
+    "status",
+    "engine_hours_reading",
+    "reading_date",
+    "category",
+    *_DETAIL_FIELDS,
+)
+# An implement has no engine and no fuel tank (D-129).
+_ENGINE_FIELDS = ("engine_hours_reading", "reading_date", "fuel_type", "next_service_h")
 _MAINTENANCE_FIELDS = ("task", "interval_h", "interval_days", "last_done_date", "last_done_h")
 
 
@@ -117,6 +145,14 @@ def _machine_out(row: Machine) -> MachineOut:
         status=row.status,
         engine_hours_reading=row.engine_hours_reading,
         reading_date=row.reading_date,
+        category=MachineCategory(row.category),
+        fuel_type=row.fuel_type,  # type: ignore[arg-type]
+        assigned_block_id=row.assigned_block_id,
+        working_width_m=row.working_width_m,
+        wear_parts=row.wear_parts,
+        next_service_h=row.next_service_h,
+        purchase_dzd=row.purchase_dzd,
+        purchase_date=row.purchase_date,
         version=row.version,
         created_at=row.created_at,
         updated_at=row.updated_at,
@@ -151,8 +187,61 @@ def _checked_name(
     return cleaned
 
 
+def _check_details(db: Session, row: Machine) -> None:
+    """Fields that do not fit the category, and the assigned block's farm."""
+    errors: dict[str, str] = {}
+    if row.category == MachineCategory.implement:
+        for field in _ENGINE_FIELDS:
+            if getattr(row, field) is not None:
+                errors[field] = "equipment.implement_no_engine"
+    elif row.working_width_m is not None:
+        errors["working_width_m"] = "equipment.width_only_implement"
+    if row.assigned_block_id is not None:
+        block = db.get(Block, row.assigned_block_id)
+        if block is None or block.farm_id != row.farm_id:
+            errors["assigned_block_id"] = "equipment.block_not_in_farm"
+    if errors:
+        raise AppError("validation_error", 422, errors)
+
+
+def _check_category_change(db: Session, row: Machine) -> None:
+    """Records already made with the machine keep their meaning: a tractor stays powered."""
+    uses = (
+        select(FarmTask.id).where(
+            (FarmTask.tractor_id == row.id) | (FarmTask.implement_id == row.id)
+        ),
+        select(Pivot.id).where(Pivot.genset_machine_id == row.id),
+        select(MachineUse.id).where(
+            MachineUse.machine_id == row.id, MachineUse.fuel_l.is_not(None)
+        ),
+        select(MachineUpkeep.id).where(
+            MachineUpkeep.machine_id == row.id,
+            MachineUpkeep.fuel_l.is_not(None) | MachineUpkeep.engine_hours.is_not(None),
+        ),
+    )
+    if any(db.scalar(stmt.limit(1)) is not None for stmt in uses):
+        raise AppError("validation_error", 422, {"category": "equipment.category_in_use"})
+
+
+def _service_due(row: Machine, current: Decimal | None) -> bool | None:
+    if row.next_service_h is None or current is None:
+        return None
+    return current >= row.next_service_h
+
+
+def _job_hours(db: Session, farm_id: uuid.UUID) -> dict[uuid.UUID, list[FarmTask]]:
+    """Jobs by tractor: only the tractor has an hour meter."""
+    found: dict[uuid.UUID, list[FarmTask]] = {}
+    for job in db.scalars(
+        select(FarmTask).where(FarmTask.farm_id == farm_id, FarmTask.tractor_id.is_not(None))
+    ).all():
+        if job.tractor_id is not None:
+            found.setdefault(job.tractor_id, []).append(job)
+    return found
+
+
 def list_machines(db: Session, farm: Farm) -> MachineListOut:
-    """Machines with current engine hours and maintenance due, in three queries in total."""
+    """Machines with current engine hours and maintenance due, in four queries in total."""
     rows = db.scalars(
         select(Machine).where(Machine.farm_id == farm.id).order_by(Machine.name, Machine.id)
     ).all()
@@ -172,15 +261,17 @@ def list_machines(db: Session, farm: Farm) -> MachineListOut:
     tasks_by_machine: dict[uuid.UUID, list[Maintenance]] = {}
     for task in tasks:
         tasks_by_machine.setdefault(task.machine_id, []).append(task)
+    jobs = _job_hours(db, farm.id)
     today = _farm_today(farm)
     items: list[MachineListItemOut] = []
     for row in rows:
-        current = _engine_hours_from(row, hours_by_machine.get(row.id, []))
+        current = _engine_hours_from(row, hours_by_machine.get(row.id, []), jobs.get(row.id, []))
         items.append(
             MachineListItemOut(
                 **_machine_out(row).__dict__,
                 current_engine_hours=current,
                 current_engine_hours_source=None if current is None else "calculated",
+                next_service_due=_service_due(row, current),
                 maintenance=[
                     _maintenance_out(task, row, current, today)
                     for task in tasks_by_machine.get(row.id, [])
@@ -190,12 +281,26 @@ def list_machines(db: Session, farm: Farm) -> MachineListOut:
     return MachineListOut(machines=items)
 
 
-def _engine_hours_from(machine: Machine, uses: list[tuple[Decimal, date]]) -> Decimal | None:
-    """Same rule as ``_engine_hours`` on preloaded (hours, operation date) pairs."""
+def _engine_hours_from(
+    machine: Machine, uses: list[tuple[Decimal, date]], jobs: list[FarmTask]
+) -> Decimal | None:
+    """Last reading + hours of operations dated after it + hours of jobs done after it.
+
+    ``uses`` are (hours, operation date) pairs; jobs follow ``calc.job_after_reading`` (D-129).
+    """
     if machine.engine_hours_reading is None:
         return None
     after = [
         hours for hours, on in uses if machine.reading_date is None or on > machine.reading_date
+    ]
+    after += [
+        job.hours
+        for job in jobs
+        if job.hours is not None
+        and job.job_date is not None
+        and calc.job_after_reading(
+            job.job_date, job.done_at, machine.reading_date, machine.reading_set_at
+        )
     ]
     return calc.current_engine_hours(machine.engine_hours_reading, after)
 
@@ -210,9 +315,14 @@ def create_machine(db: Session, farm: Farm, user: AppUser, body: MachineIn) -> M
         status=body.status,
         engine_hours_reading=body.engine_hours_reading,
         reading_date=body.reading_date,
+        reading_set_at=datetime.now(UTC) if body.engine_hours_reading is not None else None,
+        category=body.category.value,
+        **{field: getattr(body, field) for field in _DETAIL_FIELDS},
         version=1,
         updated_at=datetime.now(UTC),
     )
+    row.wear_parts = _clean(row.wear_parts)
+    _check_details(db, row)
     db.add(row)
     db.flush()
     _add_history(
@@ -251,6 +361,21 @@ def update_machine(
         row.engine_hours_reading = body.engine_hours_reading
     if "reading_date" in body.model_fields_set:
         row.reading_date = body.reading_date
+    if body.category is not None and body.category.value != row.category:
+        _check_category_change(db, row)
+        row.category = body.category.value
+    if "purchase_dzd" in body.model_fields_set:
+        require_money("fuel_genset")
+    for field in _DETAIL_FIELDS:
+        if field in body.model_fields_set:
+            setattr(row, field, getattr(body, field))
+    row.wear_parts = _clean(row.wear_parts)
+    _check_details(db, row)
+    if (row.engine_hours_reading, row.reading_date) != (
+        before["engine_hours_reading"],
+        before["reading_date"],
+    ):
+        row.reading_set_at = datetime.now(UTC)
     changed = [field for field in _MACHINE_FIELDS if getattr(row, field) != before[field]]
     row.version += 1
     row.updated_at = datetime.now(UTC)
@@ -280,7 +405,14 @@ def delete_machine(
     row, _farm = _machine_or_404(db, user, machine_id)
     _require_if_match(row.version, if_match)
     in_use = db.scalar(select(MachineUse.id).where(MachineUse.machine_id == row.id).limit(1))
-    if in_use is not None:
+    in_job = db.scalar(
+        select(FarmTask.id)
+        .where((FarmTask.tractor_id == row.id) | (FarmTask.implement_id == row.id))
+        .limit(1)
+    )
+    # A genset that powered pivot runs: deleting it would take its refuels and past costs away.
+    in_run = db.scalar(select(PivotLog.id).where(PivotLog.genset_machine_id == row.id).limit(1))
+    if in_use is not None or in_job is not None or in_run is not None:
         raise AppError("equipment.machine_in_use", 409)
     row.version += 1
     _add_history(
@@ -298,17 +430,16 @@ def delete_machine(
 
 
 def _engine_hours(db: Session, machine: Machine) -> Decimal | None:
-    """Last reading + machine hours logged on operations dated after the reading."""
+    """``_engine_hours_from`` for one machine."""
     if machine.engine_hours_reading is None:
         return None
-    stmt = (
-        select(MachineUse.hours)
+    uses = db.execute(
+        select(MachineUse.hours, Operation.date)
         .join(Operation, Operation.id == MachineUse.operation_id)
         .where(MachineUse.machine_id == machine.id)
-    )
-    if machine.reading_date is not None:
-        stmt = stmt.where(Operation.date > machine.reading_date)
-    return calc.current_engine_hours(machine.engine_hours_reading, db.scalars(stmt).all())
+    ).all()
+    jobs = db.scalars(select(FarmTask).where(FarmTask.tractor_id == machine.id)).all()
+    return _engine_hours_from(machine, [(hours, on) for hours, on in uses], list(jobs))
 
 
 def _season_use(db: Session, machine: Machine, season: int) -> MachineSeasonUseOut:
@@ -324,6 +455,13 @@ def _season_use(db: Session, machine: Machine, season: int) -> MachineSeasonUseO
     hours = sum((row[0] for row in rows), Decimal(0))
     fuel = sum((row[1] for row in rows if row[1] is not None), Decimal(0))
     area = sum((row[2] for row in rows), Decimal(0))
+    job_hours = db.scalars(
+        select(FarmTask.hours).where(
+            (FarmTask.tractor_id == machine.id) | (FarmTask.implement_id == machine.id),
+            FarmTask.job_date >= date(season, 1, 1),
+            FarmTask.job_date <= date(season, 12, 31),
+        )
+    ).all()
     return MachineSeasonUseOut(
         season=season,
         uses_count=len(rows),
@@ -331,6 +469,8 @@ def _season_use(db: Session, machine: Machine, season: int) -> MachineSeasonUseO
         fuel_l=fuel,
         area_ha=area,
         avg_work_rate_ha_h=calc.work_rate_ha_h(area, hours),
+        jobs_count=len(job_hours),
+        job_hours=sum((value for value in job_hours if value is not None), Decimal(0)),
     )
 
 
@@ -350,6 +490,7 @@ def get_machine(
         **base.__dict__,
         current_engine_hours=current,
         current_engine_hours_source=None if current is None else "calculated",
+        next_service_due=_service_due(row, current),
         uses_this_season=_season_use(db, row, season if season is not None else today.year),
         maintenance=[_maintenance_out(task, row, current, today) for task in tasks],
     )
@@ -607,16 +748,21 @@ def farm_maintenance_due(db: Session, farm: Farm) -> MaintenanceListOut:
 def apply_operation_machines(
     db: Session, operation: Operation, lines: list[OperationMachineIn]
 ) -> None:
-    """Replace the operation's machine uses with ``lines`` (an empty list clears them)."""
+    """Make the operation's machine uses match ``lines`` (an empty list clears them)."""
     ids = [line.machine_id for line in lines]
     if len(set(ids)) != len(ids):
         raise AppError("validation_error", 422, {"machines": "equipment.machine_duplicate"})
     found = (
-        db.scalars(
-            select(Machine.id).where(Machine.id.in_(ids), Machine.farm_id == operation.farm_id)
-        ).all()
+        {
+            machine_id: category
+            for machine_id, category in db.execute(
+                select(Machine.id, Machine.category).where(
+                    Machine.id.in_(ids), Machine.farm_id == operation.farm_id
+                )
+            ).all()
+        }
         if ids
-        else []
+        else {}
     )
     if set(found) != set(ids):
         raise AppError("validation_error", 422, {"machines": "equipment.machine_not_in_farm"})
@@ -625,10 +771,23 @@ def apply_operation_machines(
             raise AppError("validation_error", 422, {"machines.hours": "equipment.hours_invalid"})
         if line.fuel_l is not None and line.fuel_l < 0:
             raise AppError("validation_error", 422, {"machines.fuel_l": "equipment.fuel_invalid"})
-    for old in db.scalars(select(MachineUse).where(MachineUse.operation_id == operation.id)):
-        db.delete(old)
-    db.flush()
+        if line.fuel_l is not None and found[line.machine_id] == MachineCategory.implement:
+            raise AppError(
+                "validation_error", 422, {"machines.fuel_l": "equipment.implement_no_engine"}
+            )
+    stored = {
+        use.machine_id: use
+        for use in db.scalars(select(MachineUse).where(MachineUse.operation_id == operation.id))
+    }
+    for machine_id, use in stored.items():
+        if machine_id not in found:
+            db.delete(use)
     for line in lines:
+        kept = stored.get(line.machine_id)
+        if kept is not None:
+            # The same machine keeps the rate it was valued with (D-131).
+            kept.hours, kept.fuel_l = line.hours, line.fuel_l
+            continue
         db.add(
             MachineUse(
                 farm_id=operation.farm_id,

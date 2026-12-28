@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
 import { useAuth } from "../../app/auth"
 import { apiGet } from "../../lib/api"
-import { FieldLabel, fieldClass } from "../weather/ui"
+import { inputClass } from "../pivots/ui"
+import { FieldLabel } from "../weather/ui"
 import type { DoneBy, WorkerList } from "./types"
 
 /**
@@ -25,7 +26,7 @@ export function DoneByField({ value, onChange }: { value: string | null; onChang
   return (
     <label className="block">
       <FieldLabel label={t("access.doneBy")} />
-      <select className={fieldClass} value={value ?? ""} onChange={(event) => onChange(event.target.value === "" ? null : event.target.value)}>
+      <select className={inputClass} value={value ?? ""} onChange={(event) => onChange(event.target.value === "" ? null : event.target.value)}>
         <option value="">{t("access.doneByMe")}</option>
         {people.map((worker) => (
           <option key={worker.id} value={worker.id}>

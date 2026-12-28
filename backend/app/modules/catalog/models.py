@@ -29,6 +29,16 @@ class CropKind(enum.StrEnum):
     annual = "annual"
 
 
+class CropGroup(enum.StrEnum):
+    """What the planting step asks for (D-134)."""
+
+    cereal = "cereal"
+    tree_vine = "tree_vine"
+    forage = "forage"
+    vegetable = "vegetable"
+    industrial = "industrial"
+
+
 class CropScaleCode(enum.StrEnum):
     el = "el"
     bbch = "bbch"
@@ -54,6 +64,12 @@ def _pg_enum(enum_cls: type[enum.StrEnum], name: str, *, create_type: bool = Tru
 
 class Crop(Base):
     __tablename__ = "crop"
+    __table_args__ = (
+        CheckConstraint(
+            "crop_group IN ('cereal', 'tree_vine', 'forage', 'vegetable', 'industrial')",
+            name="group_known",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     code: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
@@ -66,6 +82,8 @@ class Crop(Base):
         ),
         nullable=False,
     )
+    # "group" is a reserved SQL word, so the column is crop_group; the API says "group".
+    crop_group: Mapped[str] = mapped_column(String(12), nullable=False)
     sort: Mapped[int] = mapped_column(nullable=False)
     name_fr: Mapped[str] = mapped_column(String(255), nullable=False)
     name_ar: Mapped[str] = mapped_column(String(255), nullable=False)

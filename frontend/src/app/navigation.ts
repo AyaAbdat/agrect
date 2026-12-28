@@ -28,7 +28,9 @@ export const farmNav: NavItem[] = [
   { to: "/alerts", labelKey: "nav.alerts", phase: "mvp", part: null },
 ]
 
-export const blockNav: { segment: string; labelKey: string; phase: Phase; part: Part | null }[] = [
+export type BlockNavItem = { segment: string; labelKey: string; phase: Phase; part: Part | null }
+
+export const blockNav: BlockNavItem[] = [
   { segment: "overview", labelKey: "nav.overview", phase: "mvp", part: "blocks_maps" },
   { segment: "weather", labelKey: "nav.weather", phase: "mvp", part: null },
   { segment: "soil-water", labelKey: "nav.soilWater", phase: "mvp", part: "irrigation_fertigation" },
@@ -38,6 +40,22 @@ export const blockNav: { segment: string; labelKey: string; phase: Phase; part: 
   { segment: "journal", labelKey: "nav.journal", phase: "mvp", part: null },
   { segment: "setup", labelKey: "nav.setup", phase: "mvp", part: "blocks_maps" },
 ]
+
+/**
+ * Pivot blocks (D-127): no drip Soil-and-water pages and no drip Setup; Pivot logs (P2d),
+ * Pivot costs (P3b) and Pivot settings instead.
+ */
+const DRIP_ONLY = new Set(["soil-water", "setup"])
+export const pivotBlockNav: BlockNavItem[] = [
+  ...blockNav.filter((item) => !DRIP_ONLY.has(item.segment)),
+  { segment: "pivot-logs", labelKey: "nav.pivotLogs", phase: "phase2", part: "pivots_gensets" },
+  { segment: "pivot-costs", labelKey: "nav.pivotCosts", phase: "mvp", part: "pivots_gensets" },
+  { segment: "pivot-settings", labelKey: "nav.pivotSettings", phase: "mvp", part: "pivots_gensets" },
+]
+
+export function blockNavFor(kind: string | null | undefined): BlockNavItem[] {
+  return kind === "pivot" ? pivotBlockNav : blockNav
+}
 
 export const plansNav: NavItem[] = [
   { to: "/plans", labelKey: "nav.plans", phase: "mvp", part: "growth_harvest" },

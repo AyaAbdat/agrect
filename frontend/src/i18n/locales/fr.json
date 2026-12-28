@@ -34,7 +34,10 @@
     "records": "Registres",
     "compliance": "Conformité",
     "costs": "Coûts et stock",
-    "alerts": "Alertes et tâches"
+    "alerts": "Alertes et tâches",
+    "pivotLogs": "Journal du pivot",
+    "pivotCosts": "Coûts du pivot",
+    "pivotSettings": "Réglages du pivot"
   },
   "top": {
     "allBlocks": "Tous les blocs",
@@ -143,7 +146,7 @@
     "wizardEditCrumb": "Blocs › {{name}} › Modifier",
     "wizardLabel": "Nouveau bloc",
     "wizardEditLabel": "Modifier le bloc",
-    "stepOf": "Étape {{n}} sur 6 · {{name}}",
+    "stepOf": "Étape {{n}} sur {{total}} · {{name}}",
     "whereTitle": "Où se trouve le bloc ?",
     "comingNext": "À venir dans la prochaine tâche",
     "cancel": "Annuler",
@@ -299,7 +302,8 @@
       "irrigation": "Le dispositif d'irrigation est manquant.",
       "flow": "Le débit d'irrigation est manquant.",
       "rows": "Le nombre de rangs est manquant.",
-      "other": "Une information obligatoire est manquante ({{code}})."
+      "other": "Une information obligatoire est manquante ({{code}}).",
+      "year": "L'année de semis ou de plantation est manquante."
     },
     "cards": {
       "outline": "Contour du bloc",
@@ -362,7 +366,58 @@
       "reasonRequired": "Saisissez le motif de la modification.",
       "previewCalc": "Impossible de calculer ces valeurs.",
       "valveRowsInvalid": "Ces rangs sont en dehors du bloc.",
-      "valveRowsOverlap": "Ces rangs chevauchent une autre vanne."
+      "valveRowsOverlap": "Ces rangs chevauchent une autre vanne.",
+      "yearRequired": "Saisissez l'année.",
+      "notForGroup": "Ce champ ne s'applique pas à cette culture.",
+      "yearMismatch": "L'année ne correspond pas à la date.",
+      "dateRange": "Vérifiez l'année de cette date.",
+      "tooLarge": "Ce nombre est trop grand."
+    },
+    "group": {
+      "chooseCrop": "Choisissez une culture pour voir ses champs.",
+      "plantingDate": "Date de plantation",
+      "bySeason": "Par saison",
+      "exactDate": "Date exacte",
+      "sowingDate": "Date de semis",
+      "seedingRate": "Dose de semis",
+      "yearFromDate": "L'année est reprise de la date.",
+      "cycle": "Cycle",
+      "annual": "Annuel",
+      "perennial": "Pérenne",
+      "establishmentYear": "Année d'implantation",
+      "setting": "Lieu de culture",
+      "openField": "Plein champ",
+      "greenhouse": "Serre",
+      "establishment": "Mise en place",
+      "directSeeding": "Semis direct",
+      "transplanting": "Repiquage",
+      "transplantDate": "Date de repiquage",
+      "density": "Densité",
+      "bySpacing": "Par écartement",
+      "byPlants": "Plants par hectare",
+      "byKg": "Kilos par hectare",
+      "sownAs": "Quantité semée",
+      "plantsPerHa": "Plants par hectare",
+      "plantSpacing": "Espacement entre plants",
+      "plantDensity": "Densité de plantation",
+      "plantDensityHelp": "10 000 m² ÷ (écartement des rangs × espacement entre plants)",
+      "unitPlantsHa": "plants/ha"
+    },
+    "cuts": {
+      "title": "Coupes",
+      "add": "Ajouter une coupe",
+      "edit": "Modifier la coupe",
+      "date": "Date de la coupe",
+      "empty": "Aucune coupe enregistrée.",
+      "deleteTitle": "Supprimer la coupe ?",
+      "deleteText": "La coupe du {{date}} sera supprimée.",
+      "errors": {
+        "date": "Saisissez une date valide.",
+        "future": "La date de la coupe ne peut pas être dans le futur.",
+        "notPerennial": "Les coupes concernent seulement les fourrages pérennes.",
+        "conflict": "Cette coupe a été modifiée ailleurs. Rechargez la page et réessayez.",
+        "save": "Impossible d'enregistrer la coupe."
+      }
     }
   },
   "weather": {
@@ -908,7 +963,8 @@
       "duplicate": "Ce stade est en double.",
       "save": "Enregistrement impossible. Réessayez.",
       "delete": "Impossible de supprimer cette observation."
-    }
+    },
+    "noScale": "Pas encore de stades de croissance pour cette culture."
   },
   "overview": {
     "editSetup": "Modifier la configuration",
@@ -1199,7 +1255,8 @@
       "machineNotInFarm": "Cette machine n'appartient pas à cette ferme.",
       "machineHours": "Indiquez un nombre d'heures machine positif.",
       "machineFuel": "Indiquez un volume de carburant valide en litres (0 ou plus).",
-      "save": "Enregistrement impossible. Réessayez."
+      "save": "Enregistrement impossible. Réessayez.",
+      "density": "Saisissez une densité supérieure à 0."
     },
     "unitMismatch": "{{product}} : l'unité ne correspond pas au produit — non comptée en stock ni en coût",
     "workerInactive": "{{worker}} : cet ouvrier est marqué inactif.",
@@ -1270,7 +1327,9 @@
       "stageFallback": "{{title}} — observé",
       "empty": "Aucune entrée sur cette période.",
       "footerNote": "Les valeurs marquées Calculé sont calculées par AGRECT à partir des données saisies. Généré depuis https://app.agrect.com."
-    }
+    },
+    "density": "Densité (kg/L), selon l’étiquette",
+    "densityHint": "Laissez vide si l’étiquette ne l’indique pas : les valeurs par ha de ce produit affichent alors Données insuffisantes."
   },
   "station": {
     "sub": "Pompes qui irriguent vos blocs",
@@ -1415,7 +1474,7 @@
     "water": "Eau",
     "bySource": "Par source",
     "byOperation": "Par opération",
-    "missingTitle": "Produits utilisés sans prix",
+    "missingTitle": "Utilisés sans prix",
     "missingLink": "Définir les prix",
     "unitsTitle": "Unités à vérifier",
     "unitsRow": "{{product}} : saisi en {{op}}, le produit est en {{prod}}",
@@ -1428,7 +1487,9 @@
       "labour": "Main-d'œuvre",
       "machine": "Machine",
       "fuel": "Carburant",
-      "energy": "Énergie"
+      "energy": "Énergie",
+      "diesel": "Gasoil du groupe",
+      "genset": "Heures du groupe"
     },
     "missingResource": {
       "labour_h": "Main-d'œuvre (h)",
@@ -1437,7 +1498,14 @@
       "water_m3": "Eau (m³)",
       "energy_kwh": "Énergie (kWh)"
     },
-    "openStock": "Stock et prix"
+    "openStock": "Stock et prix",
+    "labourFixed": "Main-d'œuvre comptée en charge fixe",
+    "equipmentFixed": "Matériel en charge fixe",
+    "byJob": "Par tâche terminée",
+    "withoutBlock": "Sans parcelle",
+    "partial": "Partiel : {{items}} sans prix",
+    "openInPivotLogs": "Ouvrir dans le journal du pivot",
+    "gensetNotSplit": "Ce groupe électrogène alimente plusieurs pivots et son gasoil et son coût de marche ne peuvent pas être répartis, car des heures de marche manquent. Ce coût n’est pas dans ce total. Le total de l’exploitation le compte sans parcelle."
   },
   "inventories": {
     "sub": "Produits, stock et prix",
@@ -1447,7 +1515,8 @@
     "tabs": {
       "products": "Produits",
       "stock": "Stock",
-      "prices": "Prix"
+      "prices": "Prix",
+      "costs": "Réglages des coûts"
     },
     "kinds": {
       "purchase": "Achat",
@@ -1521,7 +1590,11 @@
       "conflict": "Cet enregistrement a changé ; rechargez et réessayez",
       "useDelete": "Les utilisations proviennent des opérations et ne peuvent pas être supprimées ici",
       "missing": "Introuvable",
-      "save": "Enregistrement impossible, réessayez"
+      "save": "Enregistrement impossible, réessayez",
+      "dateTaken": "Un tarif commence déjà à cette date.",
+      "personOrJob": "Choisissez une personne ou un poste.",
+      "machine": "Choisissez une machine.",
+      "moneyForbidden": "Vous n'avez pas accès à ces montants."
     }
   },
   "team": {
@@ -1675,8 +1748,39 @@
         "intervalRequired": "Indiquez un intervalle en heures ou en jours.",
         "intervalInvalid": "Indiquez un intervalle supérieur à zéro.",
         "notFound": "Machine introuvable.",
-        "maintenanceNotFound": "Tâche d'entretien introuvable."
-      }
+        "maintenanceNotFound": "Tâche d'entretien introuvable.",
+        "implementNoEngine": "Un outil attelé n'a ni moteur ni carburant.",
+        "widthOnlyImplement": "Seulement pour un outil attelé.",
+        "categoryInUse": "Déjà utilisée : la catégorie ne peut plus changer.",
+        "blockNotInFarm": "Cette parcelle n'est pas dans votre ferme.",
+        "widthInvalid": "Saisissez une largeur supérieure à zéro.",
+        "priceInvalid": "Saisissez un prix valide (0 ou plus).",
+        "moneyForbidden": "Vous n'avez pas accès à ces montants."
+      },
+      "category": "Catégorie",
+      "categories": {
+        "powered": "À moteur",
+        "implement": "Outil attelé"
+      },
+      "implementHint": "Pas de moteur : ni carburant ni heures moteur.",
+      "fuelType": "Carburant utilisé",
+      "fuelTypes": {
+        "diesel": "Gasoil",
+        "petrol": "Essence",
+        "gas": "Gaz",
+        "electric": "Électrique"
+      },
+      "nextService": "Prochaine révision à",
+      "serviceAt": "Révision à {{hours}} h",
+      "serviceDueAt": "Révision à faire ({{hours}} h)",
+      "workingWidth": "Largeur de travail",
+      "wearParts": "Pièces d'usure",
+      "assignedBlock": "Parcelle attribuée",
+      "noBlock": "Aucune",
+      "purchasePrice": "Prix d'achat",
+      "purchaseDate": "Date d'achat",
+      "details": "Fiche",
+      "jobsLine": "Tâches terminées : {{count}} ({{hours}} h)"
     },
     "errors": {
       "nameRequired": "Indiquez le nom de l'ouvrier.",
@@ -1810,7 +1914,8 @@
       "weatherStale": "Météo obsolète (dernière mise à jour {{lastRefresh}}, limite {{staleHours}} h)",
       "weatherStaleNever": "La météo n'a pas encore été mise à jour (limite {{staleHours}} h)",
       "unknown": "Alerte ({{code}})",
-      "pestAboveThreshold": "{{pest}} au piège {{trap}} : {{count}} captures le {{date}}, au seuil de {{threshold}} ou au-dessus"
+      "pestAboveThreshold": "{{pest}} au piège {{trap}} : {{count}} captures le {{date}}, au seuil de {{threshold}} ou au-dessus",
+      "gensetProblem": "Problème de groupe électrogène : {{machine}} sur {{block}}"
     },
     "settings": {
       "sub": "Seuils et limites déclenchant les alertes de l'exploitation",
@@ -1829,7 +1934,8 @@
       "acknowledge": "Impossible d'acquitter cette alerte. Réessayez.",
       "save": "Impossible d'enregistrer les réglages d'alertes. Réessayez.",
       "staleRange": "Indiquez un nombre entier d'heures entre 1 et 168."
-    }
+    },
+    "openGenset": "Ouvrir le groupe"
   },
   "weekReview": {
     "crumb": "Analyses",
@@ -2066,7 +2172,8 @@
       "weather": "Météo",
       "equipment": "Équipement",
       "labour": "Main-d'œuvre",
-      "harvest": "Récolte"
+      "harvest": "Récolte",
+      "genset_problem": "Problème de groupe"
     },
     "reviewNote": "Les notes issues d'une photo ou d'un enregistrement vocal attendent une révision.",
     "cancel": "Annuler",
@@ -2089,7 +2196,8 @@
       "notFound": "Cette saisie a déjà été supprimée.",
       "conflict": "Cette saisie a été modifiée ailleurs. Rechargez et réessayez.",
       "save": "Impossible d'enregistrer la saisie. Réessayez.",
-      "delete": "Impossible de supprimer la saisie. Réessayez."
+      "delete": "Impossible de supprimer la saisie. Réessayez.",
+      "gensetNeedsGenset": "Un problème de groupe demande un bloc pivot avec un groupe lié."
     }
   },
   "weatherAlerts": {
@@ -2569,7 +2677,9 @@
       "title": "Registre de fertilisation",
       "colMethod": "Méthode",
       "emptyTitle": "Aucune fertilisation enregistrée",
-      "emptyText": "Enregistrez chaque apport. AGRECT calcule les éléments apportés à partir de l'analyse du produit."
+      "emptyText": "Enregistrez chaque apport. AGRECT calcule les éléments apportés à partir de l'analyse du produit.",
+      "pivotFertigation": "Fertigation pivot",
+      "needsNetArea": "Une parcelle fertilisée n’a pas de surface nette."
     },
     "irr": {
       "count": "Irrigations",
@@ -2599,7 +2709,8 @@
       },
       "days": "{{count}} j",
       "hours": "{{count}} h"
-    }
+    },
+    "notEnoughData": "Données insuffisantes"
   },
   "record": {
     "missing": {
@@ -2609,7 +2720,8 @@
       "applicator": "Applicateur",
       "equipment": "Matériel",
       "phi": "Délai avant récolte",
-      "nutrient_content": "Analyse du produit (N, P₂O₅, K₂O)"
+      "nutrient_content": "Analyse du produit (N, P₂O₅, K₂O)",
+      "net_area": "Surface nette de la parcelle"
     },
     "warning": {
       "applicator_not_trained": "L'applicateur n'a pas de formation valide à cette date"
@@ -2710,6 +2822,25 @@
       "titleRequired": "Saisissez la tâche.",
       "conflict": "Quelqu'un d'autre a modifié cette tâche. Rechargez et réessayez.",
       "save": "Enregistrement impossible."
+    },
+    "job": {
+      "finishTitle": "Terminer la tâche",
+      "hours": "Heures",
+      "date": "Date du travail",
+      "tractor": "Tracteur ou engin",
+      "implement": "Outil attelé",
+      "none": "Aucun",
+      "hint": "Sans date, c'est aujourd'hui. Les heures avancent le compteur du tracteur.",
+      "cost": "Coût :",
+      "missing": "Sans prix : {{names}}",
+      "errors": {
+        "hours": "Saisissez des heures supérieures à zéro.",
+        "onlyWhenDone": "Seulement pour une tâche terminée.",
+        "dateInFuture": "La date ne peut pas être dans le futur.",
+        "notPowered": "Choisissez une machine à moteur.",
+        "notImplement": "Choisissez un outil attelé.",
+        "machines": "Impossible de charger les machines."
+      }
     }
   },
   "maps": {
@@ -3386,6 +3517,7 @@
     "hiddenHint": "Montant masqué : demandez l'accès au propriétaire.",
     "doneBy": "Fait par",
     "doneByMe": "Moi",
+    "doneByText": "Fait par : {{name}}",
     "enteredBy": "{{name}} · saisi par {{by}}"
   },
   "invite": {
@@ -3490,5 +3622,467 @@
       "client_phone_invalid": "Format international, ex. +213550000000.",
       "client_email_is_admin": "C'est l'e-mail du compte admin."
     }
+  },
+  "farmBorder": {
+    "title": "Limite de l'exploitation",
+    "cardSub": "Tracez une fois la limite de l'exploitation pour voir sa surface et son périmètre.",
+    "edit": "Modifier",
+    "draw": "Tracer la limite",
+    "empty": "Pas encore de limite",
+    "area": "Surface",
+    "perimeter": "Périmètre",
+    "updated": "modifiée le {{date}} par {{name}}",
+    "subPoints": "Ajoutez les coins de l'exploitation dans l'ordre : touchez la carte, utilisez votre position en marchant le long de la limite ou saisissez des coordonnées.",
+    "subReview": "Vérifiez la surface et le périmètre avant d'enregistrer.",
+    "back": "Retour aux détails",
+    "mapHint": "Touchez ou cliquez la carte pour ajouter un point.",
+    "addMyLocation": "Ajouter ma position",
+    "locating": "Recherche de votre position…",
+    "typeCoordinates": "Saisir des coordonnées",
+    "addTyped": "Ajouter le point",
+    "noPoints": "Aucun point",
+    "dragToReorder": "Glisser pour réordonner",
+    "deletePoint": "Supprimer le point {{number}}",
+    "accuracy": "±{{value}} m",
+    "source": {
+      "walk": "Ma position",
+      "map": "Carte",
+      "typed": "Saisi"
+    },
+    "review": "Vérifier",
+    "measuring": "Mesure…",
+    "needThree": "Ajoutez au moins 3 points.",
+    "reason": "Motif de la modification",
+    "editPoints": "Modifier les points",
+    "save": "Enregistrer la limite",
+    "noAccess": "Vous pouvez voir la limite mais pas la modifier.",
+    "errors": {
+      "invalidPolygon": "La limite se croise. Réordonnez ou supprimez des points pour que les lignes ne se croisent pas.",
+      "tooFew": "Ajoutez au moins 3 points.",
+      "tooMany": "Une limite peut avoir au plus 500 points.",
+      "outOfRange": "Un point est hors de la plage de coordonnées valide.",
+      "save": "La limite n'a pas pu être enregistrée. Réessayez.",
+      "conflict": "Quelqu'un d'autre a modifié l'exploitation. Rechargez la page et réessayez.",
+      "lat": "La latitude doit être un nombre entre -90 et 90.",
+      "lon": "La longitude doit être un nombre entre -180 et 180.",
+      "noGeolocation": "Cet appareil ne peut pas partager sa position.",
+      "locationDenied": "L'accès à la position a été refusé. Autorisez-le dans les réglages du navigateur.",
+      "locationUnavailable": "Votre position est introuvable. Réessayez à l'extérieur.",
+      "remove": "La limite n'a pas pu être supprimée. Réessayez."
+    },
+    "points_zero": "{{count}} point",
+    "points_one": "{{count}} point",
+    "points_two": "{{count}} points",
+    "points_few": "{{count}} points",
+    "points_many": "{{count}} points",
+    "points_other": "{{count}} points",
+    "pointsCount_zero": "{{count}} point",
+    "pointsCount_one": "{{count}} point",
+    "pointsCount_two": "{{count}} points",
+    "pointsCount_few": "{{count}} points",
+    "pointsCount_many": "{{count}} points",
+    "pointsCount_other": "{{count}} points",
+    "measuredBy_zero": "Mesuré sur la carte à partir de {{count}} point",
+    "measuredBy_one": "Mesuré sur la carte à partir de {{count}} point",
+    "measuredBy_two": "Mesuré sur la carte à partir de {{count}} points",
+    "measuredBy_few": "Mesuré sur la carte à partir de {{count}} points",
+    "measuredBy_many": "Mesuré sur la carte à partir de {{count}} points",
+    "measuredBy_other": "Mesuré sur la carte à partir de {{count}} points",
+    "remove": "Supprimer la limite",
+    "removeTitle": "Supprimer la limite de l'exploitation ?",
+    "removeText": "La limite, sa surface et son périmètre sont retirés de l'exploitation. Vous pourrez la tracer à nouveau.",
+    "removeConfirm": "Supprimer",
+    "removing": "Suppression…",
+    "removeDetail_zero": "La limite compte {{count}} point.",
+    "removeDetail_one": "La limite compte {{count}} point.",
+    "removeDetail_two": "La limite compte {{count}} points.",
+    "removeDetail_few": "La limite compte {{count}} points.",
+    "removeDetail_many": "La limite compte {{count}} points.",
+    "removeDetail_other": "La limite compte {{count}} points."
+  },
+  "pivots": {
+    "add": {
+      "title": "Ajouter une parcelle",
+      "sub": "Choisissez comment cette parcelle est irriguée.",
+      "drip": "Parcelle au goutte-à-goutte",
+      "dripText": "Arbres ou vignes en rangs, avec rampes et vannes.",
+      "pivot": "Pivot",
+      "pivotText": "Un cercle de pivot : vitesses, semis et asperseurs."
+    },
+    "steps": {
+      "circle": "Cercle",
+      "pivot": "Pivot",
+      "speeds": "Vitesses",
+      "sowing": "Semis",
+      "sprinklers": "Asperseurs"
+    },
+    "wizard": {
+      "label": "Nouvelle parcelle pivot",
+      "crumbNew": "Parcelles › Nouvelle parcelle pivot",
+      "crumbEdit": "Parcelles › {{name}} › Réglage du pivot",
+      "stepOf": "Étape {{n}} sur {{total}} · {{name}}",
+      "titles": {
+        "circle": "Tracer le cercle du pivot",
+        "pivot": "Le pivot",
+        "speeds": "Étalonnage des vitesses",
+        "sowing": "Ce qui est semé",
+        "sprinklers": "Asperseurs, cuve et groupe électrogène"
+      },
+      "skip": "Passer",
+      "finish": "Enregistrer et terminer",
+      "flowHint": "Laissez le débit vide si vous ne le connaissez pas : l’eau par tour affichera alors Données insuffisantes.",
+      "hourMeterReason": "Compteur horaire à la mise en service",
+      "incomplete": "La parcelle n’est pas encore complète. À remplir :"
+    },
+    "circle": {
+      "name": "Nom de la parcelle",
+      "center": "Point central",
+      "edge": "Point du bord",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "useMyPosition": "Utiliser ma position pour le centre",
+      "locating": "Recherche de votre position…",
+      "tapHere": "Placer sur la carte",
+      "tapping": "Touchez la carte",
+      "tapCenter": "Touchez la carte pour placer le point central.",
+      "tapEdge": "Touchez la carte sur le bord du cercle.",
+      "edgeKeep": "Laissez le bord vide pour garder le cercle enregistré.",
+      "radius": "Rayon",
+      "area": "Surface",
+      "measure": "Mesurer le cercle",
+      "measureHint": "Agrect mesure le rayon et la surface à partir des deux points une fois enregistrés."
+    },
+    "fields": {
+      "name": "Nom du pivot",
+      "default_direction": "Sens par défaut",
+      "flow_l_s": "Débit",
+      "hour_meter_start": "Compteur horaire actuel",
+      "hour_meter_h": "Compteur horaire",
+      "nozzle_count": "Nombre d’asperseurs",
+      "nozzle_type": "Type d’asperseur",
+      "pressure_bar": "Pression",
+      "end_gun": "Canon d’extrémité",
+      "overhang_m": "Porte-à-faux",
+      "fertigation_tank_l": "Cuve de fertigation",
+      "genset_machine_id": "Groupe électrogène"
+    },
+    "direction": {
+      "forward": "Avant",
+      "reverse": "Arrière"
+    },
+    "endGun": {
+      "yes": "Oui",
+      "no": "Non",
+      "unknown": "Inconnu"
+    },
+    "speeds": {
+      "intro": "Mesurez la durée d’un tour complet à un réglage de vitesse. Les vitesses absentes du tableau sont estimées à partir de la ligne la plus proche.",
+      "empty": "Aucune vitesse. Ajoutez au moins une vitesse mesurée pour qu’Agrect donne les heures par tour.",
+      "speed": "Vitesse",
+      "hours": "Heures par tour",
+      "speedRow": "Vitesse, ligne {{n}}",
+      "hoursRow": "Heures par tour, ligne {{n}}",
+      "add": "Ajouter une vitesse",
+      "remove": "Supprimer la ligne {{n}}"
+    },
+    "sowing": {
+      "crop": "Culture",
+      "variety": "Variété",
+      "varietyName": "Nom de la variété",
+      "year": "Année de semis",
+      "netArea": "Surface cultivée",
+      "grossArea": "Surface du cercle : {{area}} {{unit}}"
+    },
+    "sprinklers": {
+      "title": "Asperseurs",
+      "intro": "Tout est facultatif. L’eau par tour ne dépend pas de ces champs."
+    },
+    "calc": {
+      "title": "Calcul de vitesse",
+      "speed": "Vitesse",
+      "placeholder": "1 à 100",
+      "hoursPerCircle": "Durée par tour",
+      "pluviometry": "Pluviométrie",
+      "perCircle": "Par tour",
+      "rate": "Débit",
+      "pluvioNote": "D’après le débit du pivot et la surface du cercle.",
+      "chooseSpeed": "Saisissez une vitesse pour voir l’eau par tour.",
+      "noCalibration": "Aucune vitesse étalonnée : ajoutez-en une dans les réglages.",
+      "noFlow": "Saisissez le débit du pivot dans les réglages pour voir l’eau par tour.",
+      "add": "Ajouter {{pct}} % à l’étalonnage",
+      "addTitle": "Ajouter {{pct}} % à l’étalonnage",
+      "addText": "Les heures estimées sont pré-remplies. Remplacez-les par votre mesure, puis enregistrez.",
+      "addConfirm": "Enregistrer dans l’étalonnage",
+      "calibrationLink": "Étalonnage des vitesses ›"
+    },
+    "tags": {
+      "calibrated": "Étalonné",
+      "estimated": "Estimé",
+      "not_enough_data": "Données insuffisantes",
+      "entered": "Saisi",
+      "calculated": "Calculé"
+    },
+    "hourMeter": {
+      "title": "Compteur horaire",
+      "setAt": "Réglé à la main le {{date}}",
+      "notSet": "Pas encore réglé.",
+      "correct": "Corriger la lecture",
+      "correctTitle": "Corriger le compteur horaire",
+      "correctText": "Saisissez la valeur lue sur le pivot. L’ancienne et la nouvelle valeur restent dans l’historique.",
+      "reading": "Valeur lue sur le pivot"
+    },
+    "logs": {
+      "title": "Journal du pivot",
+      "add": "Ajouter un relevé",
+      "all": "Tous les relevés",
+      "addTitle": "Ajouter un relevé du pivot",
+      "editTitle": "Modifier le relevé du pivot",
+      "chooseKind": "Qu’a fait le pivot ?",
+      "kind": {
+        "irrigation": "Irrigation",
+        "fertigation": "Fertigation"
+      },
+      "kindHint": {
+        "irrigation": "Eau seule : vitesse, sens, heures ou tours.",
+        "fertigation": "Eau avec des produits du stock : ajoute le remplissage de la cuve et les produits."
+      },
+      "date": "Date",
+      "start": "Heure de début",
+      "speed": "Vitesse",
+      "direction": "Sens",
+      "enter": "Je saisis",
+      "hours": "Heures",
+      "circles": "Tours",
+      "circlesCount": "{{count}} tours",
+      "hoursPerCircle": "Heures par tour utilisées",
+      "mm": "Eau apportée",
+      "mmUnknown": "mm inconnus",
+      "concentration": "Concentration de la cuve",
+      "npkPerHa": "N · P₂O₅ · K₂O par ha",
+      "npkTotal": "Total par ha ({{area}} {{unit}})",
+      "tank": "Remplissage de la cuve",
+      "tankFill": "Cuve {{value}} {{unit}}",
+      "products": "Produits",
+      "product": "Produit",
+      "pickProduct": "Choisir un produit",
+      "quantity": "Quantité",
+      "addProduct": "Ajouter un produit",
+      "removeProduct": "Retirer ce produit",
+      "productsDenied": "Votre accès ne comprend pas la liste des produits. Demandez au propriétaire.",
+      "noProducts": "Aucun produit en kg ou L pour l’instant. Ajoutez des produits dans Stocks.",
+      "notes": "Notes",
+      "preview": "Calculé par le serveur",
+      "previewHint": "Saisissez la vitesse et les heures ou les tours pour voir le résultat.",
+      "previewError": "L’aperçu n’a pas pu être calculé.",
+      "doneBy": "Fait par {{name}}",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "deleteTitle": "Supprimer ce relevé ?",
+      "deleteText": "Le relevé est supprimé définitivement.",
+      "deleteTextFertigation": "Le relevé est supprimé définitivement et ses produits reviennent en stock.",
+      "deleteMeter": "Ses heures sont retirées du compteur horaire, avec une ligne dans l’historique.",
+      "emptyTitle": "Aucun relevé du pivot",
+      "emptyText": "Notez chaque passage d’irrigation ou de fertigation : le compteur horaire suit.",
+      "meterNote": "Chaque relevé ajoute ses heures au compteur.",
+      "needsSettings": "Enregistrez les réglages du pivot avant de noter des passages.",
+      "errors": {
+        "kind": "Choisissez irrigation ou fertigation.",
+        "date": "Saisissez une date valide.",
+        "hoursOrCircles": "Saisissez soit des heures, soit des tours.",
+        "productsRequired": "Ajoutez au moins un produit.",
+        "productPick": "Choisissez un produit.",
+        "productsOnlyFertigation": "Les produits vont sur un relevé de fertigation.",
+        "tankOnlyFertigation": "Le remplissage de cuve va sur un relevé de fertigation.",
+        "productUnknown": "Ce produit n’est pas sur cette ferme.",
+        "unitMismatch": "Ce produit ne se compte pas dans cette unité.",
+        "meterBelowZero": "Le compteur horaire passerait sous zéro. Corrigez d’abord le compteur.",
+        "notFound": "Ce relevé n’existe plus.",
+        "doneBy": "Cette personne n’est pas sur la ferme."
+      },
+      "needsDensity": "Un produit en litres a besoin de sa densité (étiquette, fiche produit) pour donner des kg.",
+      "needsNetArea": "La parcelle n’a pas encore de surface nette : saisissez-la dans la configuration pour obtenir les éléments par ha."
+    },
+    "genset": {
+      "title": "Groupe électrogène",
+      "titleNamed": "Groupe · {{name}}",
+      "notLinked": "Aucun groupe électrogène lié à ce pivot.",
+      "link": "Lier un groupe",
+      "lastRefuel": "Dernier plein",
+      "hours": "Heures de marche",
+      "nextService": "Prochain entretien",
+      "open": "Ouvrir le groupe",
+      "overdue": "Entretien dû",
+      "none": "Aucun groupe",
+      "linked": "Machine liée",
+      "listError": "La liste des machines n’a pas pu être chargée."
+    },
+    "tank": {
+      "title": "Cuve de fertigation",
+      "volume": "Volume",
+      "dosePerHa": "Dose par ha",
+      "note": "La dose par ha vient des relevés de fertigation."
+    },
+    "overview": {
+      "crumb": "Parcelles › {{name}}",
+      "radius": "rayon {{radius}} {{unit}}",
+      "settings": "Réglages du pivot",
+      "editSetup": "Modifier la configuration",
+      "draft": "Cette parcelle pivot est un brouillon : terminez la configuration pour la compléter.",
+      "emptyTitle": "Aucun réglage de pivot",
+      "emptyText": "Renseignez le nom, le débit et les vitesses du pivot pour utiliser le calcul de vitesse.",
+      "setUp": "Configurer le pivot",
+      "noPart": "Vous n’avez pas accès aux pivots et groupes électrogènes."
+    },
+    "settings": {
+      "title": "Réglages du pivot",
+      "fieldsTitle": "Réglages",
+      "calibrationTitle": "Étalonnage des vitesses",
+      "saveCalibration": "Enregistrer l’étalonnage",
+      "saved": "Enregistré",
+      "readOnly": "Vous pouvez voir ces réglages mais pas les modifier."
+    },
+    "history": {
+      "title": "Historique des modifications",
+      "empty": "Aucune modification.",
+      "link": "Historique des modifications ›",
+      "speedRow": "Vitesse {{pct}} %",
+      "to": "devient",
+      "reason": "Motif : {{reason}}",
+      "entity": {
+        "pivot": "Réglages",
+        "pivot_calibration": "Étalonnage",
+        "pivot_hour_meter": "Compteur horaire",
+        "pivot_hour_meter_log": "Compteur horaire (relevé)"
+      }
+    },
+    "errors": {
+      "save": "Enregistrement impossible. Réessayez.",
+      "conflict": "Quelqu’un a modifié ceci entre-temps. Rechargez la page et réessayez.",
+      "denied": "Vous n’avez pas le droit de modifier ceci.",
+      "noDrip": "Une parcelle pivot ne peut pas avoir de goutte-à-goutte.",
+      "notAPivot": "Cette parcelle n’est pas un pivot.",
+      "gensetNotFound": "Ce groupe n’est pas sur cette ferme.",
+      "duplicateSpeed": "Cette vitesse est déjà dans le tableau.",
+      "speedRange": "Saisissez un nombre entier de 1 à 100.",
+      "hoursPositive": "Saisissez des heures supérieures à 0.",
+      "settingsRequired": "Réglages du pivot (étape 2)",
+      "circleRequired": "Le cercle (étape 1)",
+      "notSet": "Enregistrez d’abord les réglages du pivot (étape 2).",
+      "centerRequired": "Saisissez ou touchez le point central.",
+      "edgeRequired": "Saisissez ou touchez un point du bord.",
+      "radiusZero": "Le point du bord doit être éloigné du centre.",
+      "reasonRequired": "Indiquez un motif pour cette modification.",
+      "netAreaRequired": "Surface cultivée (étape 4)",
+      "cropRequired": "Choisissez la culture.",
+      "varietyText": "Saisissez le nom de la variété.",
+      "nameRequired": "Saisissez un nom.",
+      "hourMeterInvalid": "Saisissez 0 heure ou plus.",
+      "noGeolocation": "Cet appareil ne peut pas donner sa position.",
+      "locationFailed": "Votre position est introuvable.",
+      "sowingYear": "Année de semis (étape 4)",
+      "yearRequired": "Saisissez l’année de semis."
+    },
+    "noAccess": "Créer un pivot demande Parcelles et cartes et Pivots et groupes électrogènes avec droit d’ajout.",
+    "notEnoughData": "Données insuffisantes",
+    "reason": "Motif",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "upkeep": {
+      "title": "Carnet d’entretien",
+      "sub": "Ce qui a été fait sur le groupe électrogène, et par qui.",
+      "empty": "Rien de noté pour l’instant.",
+      "fuel": "Carburant",
+      "engineHours": "Heures moteur",
+      "parts": "Pièces",
+      "kind": {
+        "refuel": "Plein de carburant",
+        "oil_change": "Vidange",
+        "parts": "Pièces",
+        "repair": "Réparation"
+      },
+      "action": {
+        "refuel": "Plein",
+        "oil_change": "Vidange",
+        "parts": "Pièces",
+        "repair": "Réparation"
+      },
+      "errors": {
+        "fuelRequired": "Saisissez les litres ajoutés.",
+        "fuelOnlyRefuel": "Les litres vont sur un plein."
+      }
+    }
+  },
+  "costSettings": {
+    "reasonHint": "Les opérations passées et les tâches terminées gardent le tarif enregistré avec elles. Un motif est requis.",
+    "rateDeleteText": "Les opérations passées et les tâches terminées gardent ce tarif.",
+    "countTitle": "Ce qui compte dans les coûts",
+    "countHint": "Le changement s'applique tout de suite à toutes les périodes. Les tarifs sont conservés.",
+    "countLabour": "Compter la main-d'œuvre",
+    "countLabourHint": "Heures × salaire horaire. Les heures restent enregistrées dans tous les cas.",
+    "countEquipment": "Compter le matériel",
+    "countEquipmentHint": "Heures × coût horaire de la machine. Le gasoil et les pièces sont toujours comptés à part.",
+    "products": "Prix des produits",
+    "diesel": "Gasoil",
+    "dieselPrice": "Prix du gasoil",
+    "wages": "Salaires horaires",
+    "wagesHint": "Le tarif de la personne passe avant celui de son poste. Sans aucun des deux, le travail est signalé sans prix. Les opérations du journal utilisent alors le prix de la main-d'œuvre de l'onglet Prix.",
+    "running": "Coût horaire des machines",
+    "runningHint": "Par heure de travail, sans le gasoil ni les pièces.",
+    "noMachines": "Ajoutez d'abord une machine dans Équipe › Machines.",
+    "empty": "Aucun tarif pour l'instant",
+    "today": "Aujourd'hui",
+    "everyJob": "Poste : {{job}}",
+    "noAccess": "Vous n'avez pas accès à cette partie.",
+    "choose": "Choisir",
+    "wageFor": "Tarif pour",
+    "aJob": "Un poste",
+    "aPerson": "Une personne",
+    "machine": "Machine",
+    "perHour": "DZD par heure",
+    "wageAdd": "Ajouter un salaire horaire",
+    "wageEdit": "Modifier le salaire horaire",
+    "machineAdd": "Ajouter un coût horaire",
+    "machineEdit": "Modifier le coût horaire"
+  },
+  "pivotCosts": {
+    "period": "Période",
+    "seasonYear": "Saison {{year}}",
+    "customDates": "Choisir les dates",
+    "from": "Du",
+    "to": "Au",
+    "toBeforeFrom": "La date de fin est avant la date de début.",
+    "chooseDates": "Choisissez une date de début et une date de fin.",
+    "total": "Coût total",
+    "perHa": "Coût par hectare",
+    "perMm": "Coût de marche par mm d’eau",
+    "dieselPerHour": "Gasoil par heure",
+    "breakdown": "Répartition des coûts",
+    "empty": "Aucun coût sur cette période.",
+    "barHidden": "La barre n’est pas affichée car certains montants vous sont masqués.",
+    "basis": "Base du calcul",
+    "facts": {
+      "water": "Eau apportée",
+      "hours": "Heures de marche du pivot",
+      "diesel": "Gasoil (pleins du groupe)",
+      "area": "Surface nette"
+    },
+    "perMmNote": "Le coût par mm ne compte que la marche : gasoil, groupe électrogène et main-d’œuvre. Semences, engrais, traitements et travail du tracteur sont exclus.",
+    "sharedNote": "Ce groupe électrogène alimente plusieurs pivots. Son gasoil et son coût de marche sont répartis selon les heures de marche, et le temps où ils tournent ensemble compte une seule fois. Une marche sans heure de début est comptée depuis le début de sa journée.",
+    "needsSettings": "Réglez d’abord le pivot. Ses coûts apparaîtront ici dès les premiers relevés.",
+    "compare": "Comparer les pivots",
+    "compareNote": "Montants en {{unit}}",
+    "pivot": "Pivot",
+    "noPivots": "Aucun pivot pour l’instant.",
+    "sources": {
+      "diesel": "Gasoil du groupe",
+      "genset": "Heures du groupe",
+      "labour": "Main-d’œuvre",
+      "inputs": "Semences, engrais et autres produits",
+      "sprays": "Traitements",
+      "equipment": "Tracteurs et outils",
+      "fuel": "Carburant des tracteurs",
+      "water": "Eau"
+    },
+    "rowGenset": "Coût du groupe non compté"
   }
 }

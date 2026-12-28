@@ -7,6 +7,7 @@ from app.modules.registry.calc import (
     emitters_per_ha,
     floor_trees,
     lateral_length_m_per_ha,
+    plant_density_from_spacing,
     q_block_from_typed_m3h,
     q_block_m3h,
     q_ha_from_block_m3h,
@@ -32,6 +33,9 @@ def test_registry_vector(case: VectorCase) -> None:
     if case["id"] == "registry.density":
         actual = trees_per_ha_from_spacing(D(raw["row_spacing_m"]), D(raw["tree_spacing_m"]))
         assert_matches(actual, expected["trees_per_ha"])
+    elif case["id"] == "registry.plant_density":
+        density = plant_density_from_spacing(D(raw["row_spacing_m"]), D(raw["plant_spacing_m"]))
+        assert_matches(density, expected["plant_density_plants_ha"])
     elif case["id"] == "registry.round_down":
         assert_matches(floor_trees(D(raw["raw_trees_per_ha"])), expected["trees_per_ha"])
     elif case["id"] == "registry.drip_flow":

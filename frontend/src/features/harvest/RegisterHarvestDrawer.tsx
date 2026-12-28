@@ -3,6 +3,7 @@ import { useEffect, useId, useState, type FormEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { Drawer } from "../../components/Drawer"
 import { apiGet, apiSend } from "../../lib/api"
+import { DoneByField } from "../team/DoneByField"
 import type { OperationList } from "../journal/types"
 import { varietyName } from "../blocks/display"
 import {
@@ -129,6 +130,7 @@ export function RegisterHarvestDrawer({
   const [basisCount, setBasisCount] = useState("")
   const [qualityValues, setQualityValues] = useState<Record<string, string>>({})
   const [grades, setGrades] = useState<GradeRow[]>([emptyGrade()])
+  const [doneBy, setDoneBy] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [preview, setPreview] = useState<HarvestPreview | null>(null)
@@ -184,6 +186,7 @@ export function RegisterHarvestDrawer({
       setBasisCount("")
       setQualityValues({})
       setGrades([emptyGrade()])
+      setDoneBy(null)
     } else {
       setBlockId(entry.block_id)
       setDate(entry.date)
@@ -202,6 +205,7 @@ export function RegisterHarvestDrawer({
         test_weight_kg_hl: decimalInput(entry.quality?.test_weight_kg_hl),
       })
       setGrades(gradesFromQuality(entry.quality))
+      setDoneBy(entry.done_by?.worker_id ?? null)
     }
     setErrors({})
     setFormError(null)
@@ -281,6 +285,7 @@ export function RegisterHarvestDrawer({
       valve_id: basis === "valve" ? valveId : null,
       basis_count: basisNeedsCount(basis) ? countWire : null,
       quality: qualityPayload(qualityFields, qualityValues, grades),
+      done_by_worker_id: doneBy,
     }
     try {
       if (entry === null) {
@@ -330,6 +335,7 @@ export function RegisterHarvestDrawer({
         className="flex flex-col gap-4"
         onSubmit={(submitEvent) => void onSubmit(submitEvent)}
       >
+        <DoneByField value={doneBy} onChange={setDoneBy} />
         <label className="block">
           <FieldLabel label={t("harvest.block")} tag="required" />
           <select

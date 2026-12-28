@@ -30,6 +30,7 @@ import type {
   SoilProfile,
 } from "./types"
 import { useWaterLeftNow } from "./waterLeft"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 export function SoilWaterPage() {
   const { t, i18n } = useTranslation()
@@ -156,9 +157,11 @@ export function SoilWaterPage() {
             <Link to={`${base}/settings`} className={`inline-flex items-center ${outlineBtn}`}>
               {t("soil.settingsButton")}
             </Link>
-            <button type="button" className={primaryBtn} onClick={() => setLogOpen(true)}>
-              {t("soil.logButton")}
-            </button>
+            <IfCanAdd part="irrigation_fertigation" action="add_logs">
+              <button type="button" className={primaryBtn} onClick={() => setLogOpen(true)}>
+                {t("soil.logButton")}
+              </button>
+            </IfCanAdd>
           </>
         }
       />
@@ -280,9 +283,11 @@ export function SoilWaterPage() {
                   })}
             </p>
           </div>
-          <button type="button" className={outlineBtn} onClick={() => setLogOpen(true)}>
-            {t("soil.logButton")}
-          </button>
+          <IfCanAdd part="irrigation_fertigation" action="add_logs">
+            <button type="button" className={outlineBtn} onClick={() => setLogOpen(true)}>
+              {t("soil.logButton")}
+            </button>
+          </IfCanAdd>
         </section>
         <LinkCard
           title={t("soil.logTitle")}

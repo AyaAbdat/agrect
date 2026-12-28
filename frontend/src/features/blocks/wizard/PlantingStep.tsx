@@ -5,13 +5,23 @@ import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { z } from "zod"
 import { Button } from "@/components/ui/button"
-import { apiGet } from "../../../lib/api"
+import { ApiError, apiGet } from "../../../lib/api"
 import { decimalInput } from "../errors"
+import { GroupPlantingFields } from "../planting/GroupPlantingFields"
+import {
+  groupErrors,
+  groupPayload,
+  initialGroupValues,
+  serverGroupErrors,
+  valuesForGroup,
+  type GroupValues,
+} from "../planting/groupValues"
 import {
   activeLang,
   localizedName,
   type CatalogCrop,
   type CatalogVariety,
+  type CropGroup,
   type DensityInput,
 } from "../types"
 import {
@@ -29,8 +39,6 @@ import {
   liveIntegerMessage,
   submitDecimalMessage,
   submitIntegerMessage,
-  submitYearMessage,
-  yearPayload,
 } from "./numbers"
 import { PLANTING_FORM_ID } from "./steps"
 import { useCalcPreview } from "./useCalcPreview"
@@ -52,10 +60,10 @@ import {
 const plantingSchema = z
   .object({
     crop_id: z.string().min(1, "blocks.errors.cropRequired"),
+    group: z.string(),
     variety: z.string(),
     variety_text: z.string(),
     rootstock: z.string(),
-    planting_year: z.string(),
     density_input: z.enum(["spacing", "density", "count"]),
     row_spacing_m: z.string(),
     tree_spacing_m: z.string(),
@@ -63,9 +71,9 @@ const plantingSchema = z
     trees_count: z.string(),
   })
   .superRefine((values, ctx) => {
-    const yearNow = new Date().getFullYear()
+    // The spacing fields are only shown for trees and vines.
+    if (values.group !== "tree_vine") return
     const checks: Array<[string, string | null]> = [
-      ["planting_year", submitYearMessage(values.planting_year, yearNow)],
       ["row_spacing_m", submitDecimalMessage(values.row_spacing_m)],
     ]
     if (values.density_input === "spacing") {
@@ -101,36 +109,41 @@ function initialValues(block: StepSaveProps["block"]): PlantingValues {
         ? "other"
         : ""
   const mode = planting?.density_input ?? "spacing"
+  // A vegetable's row spacing is not a tree row spacing.
+  const treeRows = block.crop === null || block.crop.group === "tree_vine"
   return {
     crop_id: block.crop?.id ?? "",
+    group: block.crop?.group ?? "",
     variety,
     variety_text: planting?.variety_text ?? "",
     rootstock: planting?.rootstock ?? "",
-    planting_year: planting?.planting_year != null ? String(planting.planting_year) : "",
     density_input: mode,
-    row_spacing_m: decimalInput(planting?.row_spacing_m ?? null),
+    row_spacing_m: decimalInput(treeRows ? (planting?.row_spacing_m ?? null) : null),
     tree_spacing_m: decimalInput(planting?.tree_spacing_m ?? null),
     trees_per_ha: planting?.trees_per_ha != null ? String(planting.trees_per_ha) : "",
     trees_count: planting?.trees_count != null ? String(planting.trees_count) : "",
   }
 }
 
-function plantingBody(values: PlantingValues) {
+function plantingBody(values: PlantingValues, group: CropGroup, groupValues: GroupValues) {
   const mode = values.density_input
-  return {
+  const common = {
     variety_id: values.variety !== "" && values.variety !== "other" ? values.variety : null,
     variety_text:
       values.variety === "other" && values.variety_text.trim() !== ""
         ? values.variety_text.trim()
         : null,
+    ...groupPayload(group, groupValues),
+  }
+  if (group !== "tree_vine") return common
+  return {
+    ...common,
     rootstock: values.rootstock.trim() === "" ? null : values.rootstock.trim(),
-    planting_year: yearPayload(values.planting_year),
     density_input: mode,
     row_spacing_m: decimalWire(values.row_spacing_m),
     tree_spacing_m: mode === "spacing" ? decimalWire(values.tree_spacing_m) : null,
     trees_per_ha: mode === "density" ? integerWire(values.trees_per_ha) : null,
     trees_count: mode === "count" ? integerWire(values.trees_count) : null,
-    area_ha: null,
   }
 }
 
@@ -139,6 +152,10 @@ export function PlantingStep({ block, reason, onReasonError, onBusy }: StepSaveP
   const lang = activeLang(i18n.resolvedLanguage ?? i18n.language)
   const { write, finish } = useBlockVersion(block)
   const [formError, setFormError] = useState<string | null>(null)
+  const [groupValues, setGroupValues] = useState(() =>
+    initialGroupValues(block.plantings[0], block.crop?.group ?? null),
+  )
+  const [groupMessages, setGroupMessages] = useState<Record<string, string>>({})
   const cropsQuery = useQuery({
     queryKey: ["catalog", "crops"],
     queryFn: () => apiGet<CatalogCrop[]>("/v1/catalog/crops"),
@@ -148,6 +165,7 @@ export function PlantingStep({ block, reason, onReasonError, onBusy }: StepSaveP
     defaultValues: initialValues(block),
   })
   const cropId = form.watch("crop_id")
+  const group = form.watch("group") as CropGroup | ""
   const variety = form.watch("variety")
   const mode = form.watch("density_input")
   const row = form.watch("row_spacing_m")
@@ -194,9 +212,16 @@ export function PlantingStep({ block, reason, onReasonError, onBusy }: StepSaveP
     return form.formState.errors[name]?.message ?? live[name] ?? preview.fieldErrors[name]
   }
 
-  function chooseCrop(id: string) {
+  function chooseCrop({ id, group: next }: CatalogCrop) {
     if (form.getValues("crop_id") === id) return
     form.setValue("crop_id", id, { shouldValidate: form.formState.isSubmitted })
+    if (form.getValues("group") !== next) {
+      form.setValue("group", next)
+      setGroupValues((current) =>
+        valuesForGroup(current, next, block.plantings[0], block.crop?.group ?? null),
+      )
+      setGroupMessages({})
+    }
     form.setValue("variety", "")
     form.setValue("variety_text", "")
     form.clearErrors("crop_id")
@@ -207,6 +232,7 @@ export function PlantingStep({ block, reason, onReasonError, onBusy }: StepSaveP
   }
 
   async function persist(values: PlantingValues, event: { nativeEvent?: Event }) {
+    if (group === "") return
     const action = submitAction(event)
     onBusy(true)
     try {
@@ -222,12 +248,15 @@ export function PlantingStep({ block, reason, onReasonError, onBusy }: StepSaveP
       }
       await write("PATCH", `/v1/blocks/${block.id}`, patch)
       const saved = await write("PUT", `/v1/blocks/${block.id}/plantings`, {
-        plantings: [plantingBody(values)],
+        plantings: [plantingBody(values, group, groupValues)],
         ...reasonPayload(block, reason),
       })
-      await finish(saved, action, 3)
+      await finish(saved, action, group === "tree_vine" ? 3 : 4)
     } catch (error) {
-      const outcome = reportErrors(error, (field, key) => {
+      const placed = error instanceof ApiError ? serverGroupErrors(error.fields) : {}
+      setGroupMessages(placed)
+      const outcome = reportErrors(error, (path, key) => {
+        const field = path.replace(/^plantings\.0\./, "")
         if (field === "reason") {
           onReasonError(key)
           return true
@@ -236,7 +265,7 @@ export function PlantingStep({ block, reason, onReasonError, onBusy }: StepSaveP
           form.setError("crop_id", { message: key })
           return true
         }
-        if (field === "plantings.0.variety_id") {
+        if (field === "variety_id") {
           form.setError("variety", { message: key })
           return true
         }
@@ -244,13 +273,12 @@ export function PlantingStep({ block, reason, onReasonError, onBusy }: StepSaveP
           field === "row_spacing_m" ||
           field === "tree_spacing_m" ||
           field === "trees_per_ha" ||
-          field === "trees_count" ||
-          field === "planting_year"
+          field === "trees_count"
         ) {
           form.setError(field, { message: key })
           return true
         }
-        return false
+        return field in placed
       })
       if (outcome === "version") setFormError("blocks.errors.version")
       else if (outcome === "save" || outcome === "partial") setFormError("blocks.errors.save")
@@ -305,8 +333,10 @@ export function PlantingStep({ block, reason, onReasonError, onBusy }: StepSaveP
         onSubmit={(event) => {
           setFormError(null)
           const reasonOk = requireReason(block, reason, onReasonError)
+          const messages = group === "" ? {} : groupErrors(group, groupValues)
+          setGroupMessages(messages)
           void form.handleSubmit((values) => {
-            if (!reasonOk) return
+            if (!reasonOk || Object.keys(messages).length > 0) return
             void persist(values, event)
           })(event)
         }}
@@ -328,7 +358,7 @@ export function PlantingStep({ block, reason, onReasonError, onBusy }: StepSaveP
                 <Chip
                   key={crop.id}
                   selected={cropId === crop.id}
-                  onClick={() => chooseCrop(crop.id)}
+                  onClick={() => chooseCrop(crop)}
                 >
                   {localizedName(crop.name, lang)}
                 </Chip>
@@ -337,136 +367,145 @@ export function PlantingStep({ block, reason, onReasonError, onBusy }: StepSaveP
           ) : null}
           <FieldError message={message("crop_id")} />
         </div>
-        <section className="rounded-xl border border-line p-4">
-          <h2 className="text-[15px] font-bold">{t("blocks.plantingCard", { n: 1 })}</h2>
-          <div className="mt-3 grid grid-cols-3 gap-3">
-            <div className="min-w-0">
-              <FieldLabel label={t("blocks.variety")} />
-              <select
-                className={fieldClass}
-                disabled={cropId === "" || varietiesPending}
-                {...form.register("variety")}
-              >
-                <option value="">
-                  {varietiesPending ? t("common.loading") : t("blocks.choose")}
-                </option>
-                {varieties.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
+        {group === "" ? (
+          <p className="text-[13px] text-mut">{t("blocks.group.chooseCrop")}</p>
+        ) : (
+          <section className="rounded-xl border border-line p-4">
+            <h2 className="text-[15px] font-bold">{t("blocks.plantingCard", { n: 1 })}</h2>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="min-w-0">
+                <FieldLabel label={t("blocks.variety")} />
+                <select
+                  className={fieldClass}
+                  disabled={cropId === "" || varietiesPending}
+                  {...form.register("variety")}
+                >
+                  <option value="">
+                    {varietiesPending ? t("common.loading") : t("blocks.choose")}
                   </option>
-                ))}
-                <option value="other">{t("blocks.varietyOther")}</option>
-              </select>
-              <FieldError message={message("variety")} />
-              {cropId !== "" && varietiesQuery.isError ? (
-                <InlineError onRetry={() => void varietiesQuery.refetch()} />
-              ) : null}
-              {cropId !== "" && varietiesQuery.isSuccess && varieties.length === 0 ? (
-                <p className="mt-1 text-[12px] text-mut">{t("blocks.emptyVarieties")}</p>
-              ) : null}
-              {variety === "other" ? (
-                <input
-                  className={`${fieldClass} mt-2`}
-                  placeholder={t("blocks.varietyText")}
-                  autoComplete="off"
-                  {...form.register("variety_text")}
+                  {varieties.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                  <option value="other">{t("blocks.varietyOther")}</option>
+                </select>
+                <FieldError message={message("variety")} />
+                {cropId !== "" && varietiesQuery.isError ? (
+                  <InlineError onRetry={() => void varietiesQuery.refetch()} />
+                ) : null}
+                {cropId !== "" && varietiesQuery.isSuccess && varieties.length === 0 ? (
+                  <p className="mt-1 text-[12px] text-mut">{t("blocks.emptyVarieties")}</p>
+                ) : null}
+                {variety === "other" ? (
+                  <input
+                    className={`${fieldClass} mt-2`}
+                    placeholder={t("blocks.varietyText")}
+                    autoComplete="off"
+                    {...form.register("variety_text")}
+                  />
+                ) : null}
+              </div>
+              {group === "tree_vine" ? (
+                <TextField
+                  label={t("blocks.rootstock")}
+                  placeholder={t("blocks.rootstockPlaceholder")}
+                  inputMode="text"
+                  registration={form.register("rootstock")}
                 />
               ) : null}
             </div>
-            <TextField
-              label={t("blocks.rootstock")}
-              placeholder={t("blocks.rootstockPlaceholder")}
-              inputMode="text"
-              registration={form.register("rootstock")}
-            />
-            <TextField
-              label={t("blocks.plantingYear")}
-              placeholder={t("blocks.yearPlaceholder")}
-              inputMode="numeric"
-              error={message("planting_year")}
-              registration={form.register("planting_year")}
-            />
-          </div>
-          <div className="mt-4">
-            <h3 className="text-[13px] font-semibold">{t("blocks.spacingTitle")}</h3>
-            <p className="mt-1 text-[12px] text-mut">{t("blocks.spacingHelp")}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Chip selected={mode === "spacing"} onClick={() => chooseMode("spacing")}>
-                {t("blocks.density.spacing")}
-              </Chip>
-              <Chip selected={mode === "density"} onClick={() => chooseMode("density")}>
-                {t("blocks.density.density")}
-              </Chip>
-              <Chip selected={mode === "count"} onClick={() => chooseMode("count")}>
-                {t("blocks.density.count")}
-              </Chip>
-            </div>
-            <div className="mt-3 grid grid-cols-3 gap-3">
-              <TextField
-                label={t("blocks.rowSpacing")}
-                unit={t("blocks.unitM")}
-                placeholder={t("blocks.placeholderDecimal")}
-                inputMode="decimal"
-                error={message("row_spacing_m")}
-                registration={form.register("row_spacing_m")}
-              />
-              {mode === "spacing" ? (
-                <TextField
-                  label={t("blocks.treeSpacing")}
-                  unit={t("blocks.unitM")}
-                  placeholder={t("blocks.placeholderDecimal")}
-                  inputMode="decimal"
-                  error={message("tree_spacing_m")}
-                  registration={form.register("tree_spacing_m")}
-                />
-              ) : null}
-              {mode === "density" ? (
-                <TextField
-                  label={t("blocks.treesPerHa")}
-                  unit={t("blocks.unitTreesHa")}
-                  placeholder={t("blocks.placeholderInt")}
-                  inputMode="numeric"
-                  error={message("trees_per_ha")}
-                  registration={form.register("trees_per_ha")}
-                />
-              ) : null}
-              {mode === "count" ? (
-                <TextField
-                  label={t("blocks.density.count")}
-                  unit={t("blocks.unitTrees")}
-                  placeholder={t("blocks.placeholderInt")}
-                  inputMode="numeric"
-                  error={message("trees_count")}
-                  registration={form.register("trees_count")}
-                />
-              ) : null}
-              {mode === "density" ? (
-                <CalculatedField
-                  label={t("blocks.treeSpacing")}
-                  value={treeSpacing}
-                  unit={t("blocks.unitM")}
-                />
-              ) : (
-                <CalculatedField
-                  label={t("blocks.treesPerHa")}
-                  value={treesPerHa}
-                  unit={t("blocks.unitTreesHa")}
-                />
-              )}
-            </div>
-            <div className="mt-3">
-              <CalculatedField
-                label={t("blocks.treesInBlock")}
-                value={treesInBlock}
-                unit={t("blocks.unitTrees")}
-                help={t("blocks.treesInBlockHelp")}
-                error={preview.fieldErrors.net_area_ha}
+            <div className="mt-4">
+              <GroupPlantingFields
+                group={group}
+                values={groupValues}
+                errors={groupMessages}
+                onChange={(changes) => setGroupValues((current) => ({ ...current, ...changes }))}
               />
             </div>
-          </div>
-        </section>
+            {group === "tree_vine" ? (
+              <div className="mt-4">
+                <h3 className="text-[13px] font-semibold">{t("blocks.spacingTitle")}</h3>
+                <p className="mt-1 text-[12px] text-mut">{t("blocks.spacingHelp")}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Chip selected={mode === "spacing"} onClick={() => chooseMode("spacing")}>
+                    {t("blocks.density.spacing")}
+                  </Chip>
+                  <Chip selected={mode === "density"} onClick={() => chooseMode("density")}>
+                    {t("blocks.density.density")}
+                  </Chip>
+                  <Chip selected={mode === "count"} onClick={() => chooseMode("count")}>
+                    {t("blocks.density.count")}
+                  </Chip>
+                </div>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  <TextField
+                    label={t("blocks.rowSpacing")}
+                    unit={t("blocks.unitM")}
+                    placeholder={t("blocks.placeholderDecimal")}
+                    inputMode="decimal"
+                    error={message("row_spacing_m")}
+                    registration={form.register("row_spacing_m")}
+                  />
+                  {mode === "spacing" ? (
+                    <TextField
+                      label={t("blocks.treeSpacing")}
+                      unit={t("blocks.unitM")}
+                      placeholder={t("blocks.placeholderDecimal")}
+                      inputMode="decimal"
+                      error={message("tree_spacing_m")}
+                      registration={form.register("tree_spacing_m")}
+                    />
+                  ) : null}
+                  {mode === "density" ? (
+                    <TextField
+                      label={t("blocks.treesPerHa")}
+                      unit={t("blocks.unitTreesHa")}
+                      placeholder={t("blocks.placeholderInt")}
+                      inputMode="numeric"
+                      error={message("trees_per_ha")}
+                      registration={form.register("trees_per_ha")}
+                    />
+                  ) : null}
+                  {mode === "count" ? (
+                    <TextField
+                      label={t("blocks.density.count")}
+                      unit={t("blocks.unitTrees")}
+                      placeholder={t("blocks.placeholderInt")}
+                      inputMode="numeric"
+                      error={message("trees_count")}
+                      registration={form.register("trees_count")}
+                    />
+                  ) : null}
+                  {mode === "density" ? (
+                    <CalculatedField
+                      label={t("blocks.treeSpacing")}
+                      value={treeSpacing}
+                      unit={t("blocks.unitM")}
+                    />
+                  ) : (
+                    <CalculatedField
+                      label={t("blocks.treesPerHa")}
+                      value={treesPerHa}
+                      unit={t("blocks.unitTreesHa")}
+                    />
+                  )}
+                </div>
+                <div className="mt-3">
+                  <CalculatedField
+                    label={t("blocks.treesInBlock")}
+                    value={treesInBlock}
+                    unit={t("blocks.unitTrees")}
+                    help={t("blocks.treesInBlockHelp")}
+                    error={preview.fieldErrors.net_area_ha}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </section>
+        )}
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" variant="outline" disabled className="h-9 rounded-full px-4">
+          <Button type="button" variant="outline" disabled className="h-11 sm:h-9 rounded-full px-4">
             {t("blocks.addPlanting")}
           </Button>
           <p className="text-[12px] text-mut">{t("blocks.addPlantingHelp")}</p>
@@ -474,7 +513,9 @@ export function PlantingStep({ block, reason, onReasonError, onBusy }: StepSaveP
         {preview.error !== null ? <p className="text-[12px] text-red">{t(preview.error)}</p> : null}
         {formError !== null ? <p className="text-[12px] text-red">{t(formError)}</p> : null}
       </form>
-      <ExplainerCard title={t("blocks.treesExplainerTitle")} lines={lines} />
+      {group === "tree_vine" ? (
+        <ExplainerCard title={t("blocks.treesExplainerTitle")} lines={lines} />
+      ) : null}
     </>
   )
 }

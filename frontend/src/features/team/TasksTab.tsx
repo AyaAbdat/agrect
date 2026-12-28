@@ -3,7 +3,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "../../app/auth"
 import { Drawer } from "../../components/Drawer"
-import { ApiError, apiGet, apiSend } from "../../lib/api"
+import { apiGet, apiSend } from "../../lib/api"
 import { activeLang, type BlockListItem } from "../blocks/types"
 import { formatMediumDate } from "../weather/format"
 import {
@@ -16,7 +16,10 @@ import {
   outlineBtn,
   primaryBtn,
 } from "../weather/ui"
-import type { WorkerList } from "./types"
+import { DoneByField, doneByText } from "./DoneByField"
+import { FinishTaskModal, JobFields, JobSummary, jobBody, jobDraft, type Job } from "./JobFields"
+import { teamErrorState } from "./errors"
+import type { DoneBy, WorkerList } from "./types"
 
 type Status = "todo" | "doing" | "done"
 type Task = {
@@ -31,6 +34,8 @@ type Task = {
   overdue: boolean
   status: Status
   version: number
+  done_by: DoneBy | null
+  job: Job | null
 }
 
 const COLUMNS: Status[] = ["todo", "doing", "done"]
@@ -56,6 +61,10 @@ function TaskForm({
   const [blockId, setBlockId] = useState(task?.block_id ?? "")
   const [workerId, setWorkerId] = useState(task?.worker_id ?? "")
   const [due, setDue] = useState(task?.due_on ?? "")
+  const [doneBy, setDoneBy] = useState<string | null>(task?.done_by?.worker_id ?? null)
+  const isDone = task?.status === "done"
+  const [job, setJob] = useState(() => jobDraft(task?.job))
+  const [jobErrors, setJobErrors] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | undefined>()
   const [saving, setSaving] = useState(false)
 
@@ -63,6 +72,11 @@ function TaskForm({
     if (title.trim() === "") {
       setError("tasks.errors.titleRequired")
       return
+    }
+    const jobPart = jobBody(job)
+    if (isDone) {
+      setJobErrors(jobPart.errors)
+      if (Object.keys(jobPart.errors).length > 0) return
     }
     setSaving(true)
     setError(undefined)
@@ -72,6 +86,7 @@ function TaskForm({
       block_id: blockId === "" ? null : blockId,
       worker_id: workerId === "" ? null : workerId,
       due_on: due === "" ? null : due,
+      ...(isDone ? { done_by_worker_id: doneBy, ...jobPart.body } : {}),
     }
     try {
       if (task === null) {
@@ -84,9 +99,9 @@ function TaskForm({
       onSaved()
       onClose()
     } catch (err: unknown) {
-      setError(
-        err instanceof ApiError && err.status === 409 ? "tasks.errors.conflict" : "tasks.errors.save",
-      )
+      const parsed = teamErrorState(err)
+      setJobErrors(parsed.fields)
+      setError(parsed.fields.title ?? parsed.form ?? undefined)
     } finally {
       setSaving(false)
     }
@@ -100,6 +115,12 @@ function TaskForm({
         void submit()
       }}
     >
+      {isDone ? (
+        <>
+          <DoneByField value={doneBy} onChange={setDoneBy} />
+          <JobFields farmId={farmId} draft={job} onChange={setJob} errors={jobErrors} />
+        </>
+      ) : null}
       <label className="block">
         <FieldLabel label={t("tasks.fields.title")} tag="required" />
         <input className={fieldClass} value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -164,6 +185,7 @@ export function TasksTab() {
   const [personFilter, setPersonFilter] = useState("")
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editing, setEditing] = useState<Task | null>(null)
+  const [finishing, setFinishing] = useState<Task | null>(null)
   const [moveError, setMoveError] = useState<string | null>(null)
 
   const params = new URLSearchParams()
@@ -189,6 +211,10 @@ export function TasksTab() {
 
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: ["tasks", farmId] })
+    // A finished job moves the hour meter and the costs.
+    for (const key of ["machines", "machine", "maintenance-due", "farm-costs", "block-costs"]) {
+      void queryClient.invalidateQueries({ queryKey: [key] })
+    }
   }
 
   async function move(task: Task, status: Status) {
@@ -237,20 +263,26 @@ export function TasksTab() {
           {t("tasks.due", { date: formatMediumDate(task.due_on, lang) })}
         </p>
       ) : null}
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      {task.status === "done" && doneByText(task.done_by, t) !== null ? (
+        <p className="mt-1 text-[11px] text-mut">
+          {t("access.doneByText", { name: doneByText(task.done_by, t) })}
+        </p>
+      ) : null}
+      {task.job !== null ? <JobSummary job={task.job} /> : null}
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {COLUMNS.filter((status) => status !== task.status).map((status) => (
           <button
             key={status}
             type="button"
-            className="rounded-full border border-line px-2 py-0.5 text-[11px] font-semibold text-pri"
-            onClick={() => void move(task, status)}
+            className="min-h-11 rounded-full border border-line px-3 text-[12px] font-semibold text-pri sm:min-h-8"
+            onClick={() => (status === "done" ? setFinishing(task) : void move(task, status))}
           >
             {t(`tasks.moveTo.${status}`)}
           </button>
         ))}
         <button
           type="button"
-          className="ms-auto text-[11px] font-semibold text-red hover:underline"
+          className="ms-auto min-h-11 px-1 text-[12px] font-semibold text-red hover:underline sm:min-h-8"
           onClick={() => void remove(task)}
         >
           {t("people.delete")}
@@ -356,6 +388,15 @@ export function TasksTab() {
         </section>
       )}
 
+      {finishing !== null ? (
+        <FinishTaskModal
+          key={finishing.id}
+          farmId={farmId}
+          task={finishing}
+          onClose={() => setFinishing(null)}
+          onSaved={refresh}
+        />
+      ) : null}
       <Drawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}

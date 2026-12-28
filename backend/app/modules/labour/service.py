@@ -43,6 +43,7 @@ from app.modules.operations.schemas import (
     OperationWarningOut,
 )
 from app.modules.registry.models import Block, RecordVersion
+from app.modules.tasks.models import FarmTask
 
 _ENTITY_WORKER = "worker"
 _WORKER_FIELDS = ("name", "role", "kind", "phone", "active")
@@ -213,7 +214,12 @@ def delete_worker(
     row = _worker_or_404(db, user, worker_id)
     _require_if_match(row.version, if_match)
     in_use = db.scalar(select(LabourLog.id).where(row.id == any_(LabourLog.worker_ids)).limit(1))
-    if in_use is not None:
+    in_job = db.scalar(
+        select(FarmTask.id)
+        .where(FarmTask.done_by_worker_id == row.id, FarmTask.hours.is_not(None))
+        .limit(1)
+    )
+    if in_use is not None or in_job is not None:
         raise AppError("labour.worker_in_use", 409)
     row.version += 1
     _add_history(db, row=row, user=user, changed=["deleted"], reason=_clean(reason))

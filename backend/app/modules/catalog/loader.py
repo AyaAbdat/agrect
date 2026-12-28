@@ -16,6 +16,7 @@ from app.core.config import REPO_ROOT
 from app.core.db import SessionLocal
 from app.modules.catalog.models import (
     Crop,
+    CropGroup,
     CropKind,
     CropScale,
     CropScaleCode,
@@ -78,6 +79,7 @@ class _CropEntry(BaseModel):
 
     code: str = Field(min_length=1)
     kind: CropKind
+    group: CropGroup
     sort: int
     name: _Localized
 
@@ -439,7 +441,14 @@ def _read_catalog(directory: Path) -> _Catalog:
         if not entry.stages:
             _fail(stages_path, entry.crop, "crop has no stages")
         stage_codes[entry.crop] = {stage.code for stage in entry.stages}
-    missing_crops = sorted(crop_codes - set(stage_codes))
+    # Forage, vegetable and industrial crops may come with names only (D-134): no stages means
+    # "Not enough data". Tree and cereal crops always have their scale.
+    need_stages = {
+        entry.code
+        for entry in crops.crops
+        if entry.group in (CropGroup.tree_vine, CropGroup.cereal)
+    }
+    missing_crops = sorted(need_stages - set(stage_codes))
     if missing_crops:
         _fail(stages_path, missing_crops[0], "crop has no stages")
     variety_codes: dict[str, set[str]] = {}
@@ -491,6 +500,7 @@ def _upsert_crops(db: Session, entries: list[_CropEntry]) -> dict[str, Crop]:
     for entry in entries:
         values: dict[str, object] = {
             "kind": entry.kind,
+            "crop_group": entry.group.value,
             "sort": entry.sort,
             "name_fr": entry.name.fr,
             "name_ar": entry.name.ar,
@@ -501,6 +511,7 @@ def _upsert_crops(db: Session, entries: list[_CropEntry]) -> dict[str, Crop]:
             row = Crop(
                 code=entry.code,
                 kind=entry.kind,
+                crop_group=entry.group.value,
                 sort=entry.sort,
                 name_fr=entry.name.fr,
                 name_ar=entry.name.ar,

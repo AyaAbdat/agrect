@@ -46,6 +46,7 @@ def test_draft_with_only_a_name(
         "gross_area_ha": "calculated",
         "row_bearing_deg": "calculated",
         "net_area_ha": "entered",
+        "radius_m": "calculated",
     }
     history = client.get(f"/v1/blocks/{body['id']}/history", headers=headers)
     assert history.status_code == 200
@@ -278,5 +279,6 @@ def test_crop_and_training_system(
     assert listed.json()[0]["crop"] == {
         "id": grape["id"],
         "code": "table_grape",
+        "group": "tree_vine",
         "name": grape["name"],
     }

@@ -34,7 +34,10 @@
     "records": "Records",
     "compliance": "Compliance",
     "costs": "Costs and stock",
-    "alerts": "Alerts and tasks"
+    "alerts": "Alerts and tasks",
+    "pivotLogs": "Pivot logs",
+    "pivotCosts": "Pivot costs",
+    "pivotSettings": "Pivot settings"
   },
   "top": {
     "allBlocks": "All blocks",
@@ -143,7 +146,7 @@
     "wizardEditCrumb": "Blocks › {{name}} › Edit",
     "wizardLabel": "New block",
     "wizardEditLabel": "Edit block",
-    "stepOf": "Step {{n}} of 6 · {{name}}",
+    "stepOf": "Step {{n}} of {{total}} · {{name}}",
     "whereTitle": "Where is the block?",
     "comingNext": "Coming in the next task",
     "cancel": "Cancel",
@@ -299,7 +302,8 @@
       "irrigation": "The irrigation layout is missing.",
       "flow": "The irrigation flow is missing.",
       "rows": "The number of rows is missing.",
-      "other": "Required information is missing ({{code}})."
+      "other": "Required information is missing ({{code}}).",
+      "year": "The sowing or planting year is missing."
     },
     "cards": {
       "outline": "Block outline",
@@ -362,7 +366,58 @@
       "reasonRequired": "Enter the reason for the change.",
       "previewCalc": "Could not calculate these values.",
       "valveRowsInvalid": "Those rows are outside the block.",
-      "valveRowsOverlap": "These rows overlap another valve."
+      "valveRowsOverlap": "These rows overlap another valve.",
+      "yearRequired": "Enter the year.",
+      "notForGroup": "This field does not apply to this crop.",
+      "yearMismatch": "The year does not match the date.",
+      "dateRange": "Check the year of this date.",
+      "tooLarge": "This number is too large."
+    },
+    "group": {
+      "chooseCrop": "Choose a crop to see its fields.",
+      "plantingDate": "Planting date",
+      "bySeason": "By season",
+      "exactDate": "Exact date",
+      "sowingDate": "Sowing date",
+      "seedingRate": "Seeding rate",
+      "yearFromDate": "The year is taken from the date.",
+      "cycle": "Cycle",
+      "annual": "Annual",
+      "perennial": "Perennial",
+      "establishmentYear": "Establishment year",
+      "setting": "Growing place",
+      "openField": "Open field",
+      "greenhouse": "Greenhouse",
+      "establishment": "Establishment",
+      "directSeeding": "Direct seeding",
+      "transplanting": "Transplanting",
+      "transplantDate": "Transplanting date",
+      "density": "Density",
+      "bySpacing": "By spacing",
+      "byPlants": "Plants per hectare",
+      "byKg": "Kilos per hectare",
+      "sownAs": "Amount sown",
+      "plantsPerHa": "Plants per hectare",
+      "plantSpacing": "Spacing between plants",
+      "plantDensity": "Plant density",
+      "plantDensityHelp": "10,000 m² ÷ (row spacing × spacing between plants)",
+      "unitPlantsHa": "plants/ha"
+    },
+    "cuts": {
+      "title": "Cuts",
+      "add": "Add a cut",
+      "edit": "Edit the cut",
+      "date": "Cut date",
+      "empty": "No cuts recorded.",
+      "deleteTitle": "Delete the cut?",
+      "deleteText": "The cut of {{date}} will be deleted.",
+      "errors": {
+        "date": "Enter a valid date.",
+        "future": "The cut date cannot be in the future.",
+        "notPerennial": "Cuts are only for perennial forage.",
+        "conflict": "This cut was changed elsewhere. Reload the page and try again.",
+        "save": "The cut could not be saved."
+      }
     }
   },
   "weather": {
@@ -908,7 +963,8 @@
       "duplicate": "This stage is listed twice.",
       "save": "Could not save. Try again.",
       "delete": "Could not delete this observation."
-    }
+    },
+    "noScale": "No growth stages for this crop yet."
   },
   "overview": {
     "editSetup": "Edit setup",
@@ -1199,7 +1255,8 @@
       "machineNotInFarm": "Selected machine is not on this farm.",
       "machineHours": "Enter positive machine hours.",
       "machineFuel": "Enter valid fuel in litres (0 or more).",
-      "save": "Could not save. Try again."
+      "save": "Could not save. Try again.",
+      "density": "Enter a density above 0."
     },
     "unitMismatch": "{{product}}: unit does not match the product — not counted in stock or cost",
     "workerInactive": "{{worker}}: this worker is marked inactive.",
@@ -1270,7 +1327,9 @@
       "stageFallback": "{{title}} — observed",
       "empty": "No entries in this period.",
       "footerNote": "Values labelled Calculated are computed by AGRECT from the entered data. Generated from https://app.agrect.com."
-    }
+    },
+    "density": "Density (kg/L), from the label",
+    "densityHint": "Leave empty if the label does not give it: per-ha values for this product then show Not enough data."
   },
   "station": {
     "sub": "Pumps that irrigate your blocks",
@@ -1415,7 +1474,7 @@
     "water": "Water",
     "bySource": "By source",
     "byOperation": "By operation",
-    "missingTitle": "Products used without a price",
+    "missingTitle": "Used without a price",
     "missingLink": "Set prices",
     "unitsTitle": "Units to check",
     "unitsRow": "{{product}}: entered in {{op}}, product is in {{prod}}",
@@ -1428,7 +1487,9 @@
       "labour": "Labour",
       "machine": "Machine",
       "fuel": "Fuel",
-      "energy": "Energy"
+      "energy": "Energy",
+      "diesel": "Genset diesel",
+      "genset": "Genset hours"
     },
     "missingResource": {
       "labour_h": "Labour (h)",
@@ -1437,7 +1498,14 @@
       "water_m3": "Water (m³)",
       "energy_kwh": "Energy (kWh)"
     },
-    "openStock": "Stock and prices"
+    "openStock": "Stock and prices",
+    "labourFixed": "Labour counted as fixed cost",
+    "equipmentFixed": "Equipment as fixed cost",
+    "byJob": "By finished task",
+    "withoutBlock": "Without a block",
+    "partial": "Partial: {{items}} without a price",
+    "openInPivotLogs": "Open in pivot logs",
+    "gensetNotSplit": "This genset powers several pivots and its diesel and running cost cannot be split, because run hours are missing. That cost is not in this total. The farm total counts it without a block."
   },
   "inventories": {
     "sub": "Products, stock and prices",
@@ -1447,7 +1515,8 @@
     "tabs": {
       "products": "Products",
       "stock": "Stock",
-      "prices": "Prices"
+      "prices": "Prices",
+      "costs": "Cost settings"
     },
     "kinds": {
       "purchase": "Purchase",
@@ -1521,7 +1590,11 @@
       "conflict": "This record changed; reload and try again",
       "useDelete": "Uses come from operations and cannot be deleted here",
       "missing": "Not found",
-      "save": "Could not save, try again"
+      "save": "Could not save, try again",
+      "dateTaken": "A rate already starts on this date.",
+      "personOrJob": "Choose a person or a job.",
+      "machine": "Choose a machine.",
+      "moneyForbidden": "You do not have access to these amounts."
     }
   },
   "team": {
@@ -1675,8 +1748,39 @@
         "intervalRequired": "Enter an interval in hours or days.",
         "intervalInvalid": "Enter an interval above zero.",
         "notFound": "Machine not found.",
-        "maintenanceNotFound": "Maintenance task not found."
-      }
+        "maintenanceNotFound": "Maintenance task not found.",
+        "implementNoEngine": "An implement has no engine or fuel.",
+        "widthOnlyImplement": "Only for an implement.",
+        "categoryInUse": "Already used: the category can no longer change.",
+        "blockNotInFarm": "This block is not in your farm.",
+        "widthInvalid": "Enter a width above zero.",
+        "priceInvalid": "Enter a valid price (0 or more).",
+        "moneyForbidden": "You do not have access to these amounts."
+      },
+      "category": "Category",
+      "categories": {
+        "powered": "Powered",
+        "implement": "Implement"
+      },
+      "implementHint": "No engine: no fuel or engine hours.",
+      "fuelType": "Fuel type",
+      "fuelTypes": {
+        "diesel": "Diesel",
+        "petrol": "Petrol",
+        "gas": "Gas",
+        "electric": "Electric"
+      },
+      "nextService": "Next service at",
+      "serviceAt": "Service at {{hours}} h",
+      "serviceDueAt": "Service due ({{hours}} h)",
+      "workingWidth": "Working width",
+      "wearParts": "Wear parts",
+      "assignedBlock": "Assigned block",
+      "noBlock": "None",
+      "purchasePrice": "Purchase price",
+      "purchaseDate": "Purchase date",
+      "details": "Details",
+      "jobsLine": "Finished tasks: {{count}} ({{hours}} h)"
     },
     "errors": {
       "nameRequired": "Enter a worker name.",
@@ -1810,7 +1914,8 @@
       "weatherStale": "Weather data is stale (last refresh {{lastRefresh}}, limit {{staleHours}} h)",
       "weatherStaleNever": "Weather data has not refreshed yet (limit {{staleHours}} h)",
       "unknown": "Alert ({{code}})",
-      "pestAboveThreshold": "{{pest}} at {{trap}}: {{count}} captures on {{date}}, at or above your threshold of {{threshold}}"
+      "pestAboveThreshold": "{{pest}} at {{trap}}: {{count}} captures on {{date}}, at or above your threshold of {{threshold}}",
+      "gensetProblem": "Genset problem: {{machine}} on {{block}}"
     },
     "settings": {
       "sub": "Thresholds and limits that raise farm alerts",
@@ -1829,7 +1934,8 @@
       "acknowledge": "Could not acknowledge this alert. Try again.",
       "save": "Could not save alert settings. Try again.",
       "staleRange": "Enter a whole number of hours between 1 and 168."
-    }
+    },
+    "openGenset": "Open the genset"
   },
   "weekReview": {
     "crumb": "Insights",
@@ -2066,7 +2172,8 @@
       "weather": "Weather",
       "equipment": "Equipment",
       "labour": "Labour",
-      "harvest": "Harvest"
+      "harvest": "Harvest",
+      "genset_problem": "Genset problem"
     },
     "reviewNote": "Notes made from a photo or voice wait for review.",
     "cancel": "Cancel",
@@ -2089,7 +2196,8 @@
       "notFound": "This capture was already removed.",
       "conflict": "This capture changed elsewhere. Reload and try again.",
       "save": "Could not save capture. Try again.",
-      "delete": "Could not delete capture. Try again."
+      "delete": "Could not delete capture. Try again.",
+      "gensetNeedsGenset": "Genset problem needs a pivot block with a linked genset."
     }
   },
   "weatherAlerts": {
@@ -2569,7 +2677,9 @@
       "title": "Fertiliser records",
       "colMethod": "Method",
       "emptyTitle": "No fertiliser records yet",
-      "emptyText": "Record each application. AGRECT calculates the nutrients applied from the product analysis."
+      "emptyText": "Record each application. AGRECT calculates the nutrients applied from the product analysis.",
+      "pivotFertigation": "Pivot fertigation",
+      "needsNetArea": "A block that received nutrients has no net area."
     },
     "irr": {
       "count": "Irrigations",
@@ -2599,7 +2709,8 @@
       },
       "days": "{{count}} d",
       "hours": "{{count}} h"
-    }
+    },
+    "notEnoughData": "Not enough data"
   },
   "record": {
     "missing": {
@@ -2609,7 +2720,8 @@
       "applicator": "Applicator",
       "equipment": "Equipment",
       "phi": "Pre-harvest interval",
-      "nutrient_content": "Product analysis (N, P₂O₅, K₂O)"
+      "nutrient_content": "Product analysis (N, P₂O₅, K₂O)",
+      "net_area": "Net area of the block"
     },
     "warning": {
       "applicator_not_trained": "Applicator has no valid spray training on that date"
@@ -2710,6 +2822,25 @@
       "titleRequired": "Enter the task.",
       "conflict": "Someone else changed this task. Reload and try again.",
       "save": "Could not save."
+    },
+    "job": {
+      "finishTitle": "Finish the task",
+      "hours": "Hours",
+      "date": "Work date",
+      "tractor": "Tractor or powered machine",
+      "implement": "Implement",
+      "none": "None",
+      "hint": "No date means today. The hours move the tractor’s hour meter.",
+      "cost": "Cost:",
+      "missing": "No price: {{names}}",
+      "errors": {
+        "hours": "Enter hours above zero.",
+        "onlyWhenDone": "Only for a finished task.",
+        "dateInFuture": "The date cannot be in the future.",
+        "notPowered": "Choose a powered machine.",
+        "notImplement": "Choose an implement.",
+        "machines": "Could not load the machines."
+      }
     }
   },
   "maps": {
@@ -3386,6 +3517,7 @@
     "hiddenHint": "Amount hidden: ask the owner for access.",
     "doneBy": "Done by",
     "doneByMe": "Me",
+    "doneByText": "Done by: {{name}}",
     "enteredBy": "{{name}} · entered by {{by}}"
   },
   "invite": {
@@ -3490,5 +3622,467 @@
       "client_phone_invalid": "International format, e.g. +213550000000.",
       "client_email_is_admin": "That is the admin account's email."
     }
+  },
+  "farmBorder": {
+    "title": "Farm border",
+    "cardSub": "Draw the farm's border once to see its area and perimeter.",
+    "edit": "Edit",
+    "draw": "Draw border",
+    "empty": "No border yet",
+    "area": "Area",
+    "perimeter": "Perimeter",
+    "updated": "updated {{date}} by {{name}}",
+    "subPoints": "Add the corners of the farm in order: tap the map, use your location while you walk the border, or type coordinates.",
+    "subReview": "Check the area and perimeter before saving.",
+    "back": "Back to farm details",
+    "mapHint": "Tap or click the map to add a point.",
+    "addMyLocation": "Add my location",
+    "locating": "Finding your location…",
+    "typeCoordinates": "Type coordinates",
+    "addTyped": "Add point",
+    "noPoints": "No points yet",
+    "dragToReorder": "Drag to reorder",
+    "deletePoint": "Delete point {{number}}",
+    "accuracy": "±{{value}} m",
+    "source": {
+      "walk": "My location",
+      "map": "Map",
+      "typed": "Typed"
+    },
+    "review": "Review",
+    "measuring": "Measuring…",
+    "needThree": "Add at least 3 points.",
+    "reason": "Reason for the change",
+    "editPoints": "Edit points",
+    "save": "Save border",
+    "noAccess": "You can view the farm border but not change it.",
+    "errors": {
+      "invalidPolygon": "The border crosses itself. Reorder or delete points so the lines do not cross.",
+      "tooFew": "Add at least 3 points.",
+      "tooMany": "A border can have at most 500 points.",
+      "outOfRange": "A point is outside the valid range of coordinates.",
+      "save": "The border could not be saved. Try again.",
+      "conflict": "Someone else changed the farm. Reload the page and try again.",
+      "lat": "Latitude must be a number between -90 and 90.",
+      "lon": "Longitude must be a number between -180 and 180.",
+      "noGeolocation": "This device cannot share its location.",
+      "locationDenied": "Location access was refused. Allow it in the browser settings.",
+      "locationUnavailable": "Your location could not be found. Try again outside.",
+      "remove": "The border could not be removed. Try again."
+    },
+    "points_zero": "{{count}} points",
+    "points_one": "{{count}} point",
+    "points_two": "{{count}} points",
+    "points_few": "{{count}} points",
+    "points_many": "{{count}} points",
+    "points_other": "{{count}} points",
+    "pointsCount_zero": "{{count}} points",
+    "pointsCount_one": "{{count}} point",
+    "pointsCount_two": "{{count}} points",
+    "pointsCount_few": "{{count}} points",
+    "pointsCount_many": "{{count}} points",
+    "pointsCount_other": "{{count}} points",
+    "measuredBy_zero": "Measured on the map from {{count}} points",
+    "measuredBy_one": "Measured on the map from {{count}} point",
+    "measuredBy_two": "Measured on the map from {{count}} points",
+    "measuredBy_few": "Measured on the map from {{count}} points",
+    "measuredBy_many": "Measured on the map from {{count}} points",
+    "measuredBy_other": "Measured on the map from {{count}} points",
+    "remove": "Remove border",
+    "removeTitle": "Remove the farm border?",
+    "removeText": "The border, its area and perimeter are removed from the farm. You can draw it again later.",
+    "removeConfirm": "Remove",
+    "removing": "Removing…",
+    "removeDetail_zero": "The border has {{count}} points.",
+    "removeDetail_one": "The border has {{count}} point.",
+    "removeDetail_two": "The border has {{count}} points.",
+    "removeDetail_few": "The border has {{count}} points.",
+    "removeDetail_many": "The border has {{count}} points.",
+    "removeDetail_other": "The border has {{count}} points."
+  },
+  "pivots": {
+    "add": {
+      "title": "Add a block",
+      "sub": "Choose how this block is irrigated.",
+      "drip": "Drip block",
+      "dripText": "Trees or vines in rows, with drip lines and valves.",
+      "pivot": "Pivot",
+      "pivotText": "A center pivot circle: speeds, sowing and sprinklers."
+    },
+    "steps": {
+      "circle": "Circle",
+      "pivot": "Pivot",
+      "speeds": "Speeds",
+      "sowing": "Sowing",
+      "sprinklers": "Sprinklers"
+    },
+    "wizard": {
+      "label": "New pivot block",
+      "crumbNew": "Blocks › New pivot block",
+      "crumbEdit": "Blocks › {{name}} › Pivot setup",
+      "stepOf": "Step {{n}} of {{total}} · {{name}}",
+      "titles": {
+        "circle": "Draw the pivot circle",
+        "pivot": "The pivot",
+        "speeds": "Speed calibration",
+        "sowing": "What is sown",
+        "sprinklers": "Sprinklers, tank and genset"
+      },
+      "skip": "Skip",
+      "finish": "Save and finish",
+      "flowHint": "Leave the flow empty if you do not know it: water per circle then shows Not enough data.",
+      "hourMeterReason": "Hour meter at setup",
+      "incomplete": "The block is not complete yet. Fill in:"
+    },
+    "circle": {
+      "name": "Block name",
+      "center": "Center point",
+      "edge": "Edge point",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "useMyPosition": "Use my position for the center",
+      "locating": "Finding your position…",
+      "tapHere": "Place on the map",
+      "tapping": "Tap the map",
+      "tapCenter": "Tap the map to place the center point.",
+      "tapEdge": "Tap the map on the edge of the circle.",
+      "edgeKeep": "Leave the edge empty to keep the saved circle.",
+      "radius": "Radius",
+      "area": "Area",
+      "measure": "Measure the circle",
+      "measureHint": "Agrect measures the radius and area from the two points once you save them."
+    },
+    "fields": {
+      "name": "Pivot name",
+      "default_direction": "Default direction",
+      "flow_l_s": "Flow",
+      "hour_meter_start": "Hour meter now",
+      "hour_meter_h": "Hour meter",
+      "nozzle_count": "Number of sprinklers",
+      "nozzle_type": "Sprinkler type",
+      "pressure_bar": "Pressure",
+      "end_gun": "End gun",
+      "overhang_m": "Overhang",
+      "fertigation_tank_l": "Fertigation tank",
+      "genset_machine_id": "Genset"
+    },
+    "direction": {
+      "forward": "Forward",
+      "reverse": "Reverse"
+    },
+    "endGun": {
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "Not known"
+    },
+    "speeds": {
+      "intro": "Measure how long one full circle takes at a speed setting. Speeds not in the table are estimated from the nearest row.",
+      "empty": "No speeds yet. Add at least one measured speed so Agrect can give hours per circle.",
+      "speed": "Speed",
+      "hours": "Hours per circle",
+      "speedRow": "Speed, row {{n}}",
+      "hoursRow": "Hours per circle, row {{n}}",
+      "add": "Add a speed",
+      "remove": "Remove row {{n}}"
+    },
+    "sowing": {
+      "crop": "Crop",
+      "variety": "Variety",
+      "varietyName": "Variety name",
+      "year": "Sowing year",
+      "netArea": "Cropped area",
+      "grossArea": "Circle area: {{area}} {{unit}}"
+    },
+    "sprinklers": {
+      "title": "Sprinklers",
+      "intro": "All optional. Water per circle does not depend on these fields."
+    },
+    "calc": {
+      "title": "Speed calculator",
+      "speed": "Speed",
+      "placeholder": "1 to 100",
+      "hoursPerCircle": "Time per circle",
+      "pluviometry": "Pluviometry",
+      "perCircle": "Per circle",
+      "rate": "Rate",
+      "pluvioNote": "From the pivot flow and the circle area.",
+      "chooseSpeed": "Enter a speed to see the water per circle.",
+      "noCalibration": "No calibrated speed yet: add one in the settings.",
+      "noFlow": "Enter the pivot flow in the settings to see the water per circle.",
+      "add": "Add {{pct}} % to calibration",
+      "addTitle": "Add {{pct}} % to calibration",
+      "addText": "The estimated hours are filled in. Change them to what you measured, then save.",
+      "addConfirm": "Save to calibration",
+      "calibrationLink": "Speed calibration ›"
+    },
+    "tags": {
+      "calibrated": "Calibrated",
+      "estimated": "Estimated",
+      "not_enough_data": "Not enough data",
+      "entered": "Entered",
+      "calculated": "Calculated"
+    },
+    "hourMeter": {
+      "title": "Hour meter",
+      "setAt": "Set by hand on {{date}}",
+      "notSet": "Not set yet.",
+      "correct": "Correct reading",
+      "correctTitle": "Correct the hour meter",
+      "correctText": "Type the reading on the pivot. The old and new values are kept in the history.",
+      "reading": "Reading on the pivot"
+    },
+    "logs": {
+      "title": "Pivot logs",
+      "add": "Add log",
+      "all": "All logs",
+      "addTitle": "Add a pivot log",
+      "editTitle": "Edit the pivot log",
+      "chooseKind": "What did the pivot do?",
+      "kind": {
+        "irrigation": "Irrigation",
+        "fertigation": "Fertigation"
+      },
+      "kindHint": {
+        "irrigation": "Water only: speed, direction, hours or circles.",
+        "fertigation": "Water with products from your stock: adds the tank fill and products."
+      },
+      "date": "Date",
+      "start": "Start time",
+      "speed": "Speed",
+      "direction": "Direction",
+      "enter": "I enter",
+      "hours": "Hours",
+      "circles": "Circles",
+      "circlesCount": "{{count}} circles",
+      "hoursPerCircle": "Hours per circle used",
+      "mm": "Water applied",
+      "mmUnknown": "mm unknown",
+      "concentration": "Tank concentration",
+      "npkPerHa": "N · P₂O₅ · K₂O per ha",
+      "npkTotal": "Total per ha ({{area}} {{unit}})",
+      "tank": "Tank fill",
+      "tankFill": "Tank {{value}} {{unit}}",
+      "products": "Products",
+      "product": "Product",
+      "pickProduct": "Choose a product",
+      "quantity": "Quantity",
+      "addProduct": "Add a product",
+      "removeProduct": "Remove this product",
+      "productsDenied": "Your access does not include the product list. Ask the owner.",
+      "noProducts": "No product in kg or L yet. Add products in Inventories.",
+      "notes": "Notes",
+      "preview": "Calculated by the server",
+      "previewHint": "Fill the speed and the hours or circles to see the result.",
+      "previewError": "The preview could not be calculated.",
+      "doneBy": "Done by {{name}}",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteTitle": "Delete this log?",
+      "deleteText": "The log is removed for good.",
+      "deleteTextFertigation": "The log is removed for good and its products go back into stock.",
+      "deleteMeter": "Its hours are taken off the hour meter, with a line in the change history.",
+      "emptyTitle": "No pivot logs yet",
+      "emptyText": "Log each irrigation or fertigation run: the hour meter follows.",
+      "meterNote": "Each log adds its hours to the meter.",
+      "needsSettings": "Save the pivot settings before logging runs.",
+      "errors": {
+        "kind": "Choose irrigation or fertigation.",
+        "date": "Enter a valid date.",
+        "hoursOrCircles": "Enter either hours or circles.",
+        "productsRequired": "Add at least one product.",
+        "productPick": "Choose a product.",
+        "productsOnlyFertigation": "Products go on a fertigation log.",
+        "tankOnlyFertigation": "The tank fill goes on a fertigation log.",
+        "productUnknown": "This product is not on this farm.",
+        "unitMismatch": "This product is not counted in this unit.",
+        "meterBelowZero": "The hour meter would go below zero. Correct the meter first.",
+        "notFound": "This log no longer exists.",
+        "doneBy": "This person is not on the farm."
+      },
+      "needsDensity": "A product in litres needs its density from the label (product settings) to give kg.",
+      "needsNetArea": "The block has no net area yet: enter it in the block setup to get nutrients per ha."
+    },
+    "genset": {
+      "title": "Genset",
+      "titleNamed": "Genset · {{name}}",
+      "notLinked": "No genset linked to this pivot.",
+      "link": "Link a genset",
+      "lastRefuel": "Last refuel",
+      "hours": "Running hours",
+      "nextService": "Next service",
+      "open": "Open genset",
+      "overdue": "Service due",
+      "none": "No genset",
+      "linked": "Linked machine",
+      "listError": "The machine list could not be loaded."
+    },
+    "tank": {
+      "title": "Fertigation tank",
+      "volume": "Volume",
+      "dosePerHa": "Dose per ha",
+      "note": "The dose per ha comes from fertigation logs."
+    },
+    "overview": {
+      "crumb": "Blocks › {{name}}",
+      "radius": "radius {{radius}} {{unit}}",
+      "settings": "Pivot settings",
+      "editSetup": "Edit setup",
+      "draft": "This pivot block is a draft: finish the setup to complete it.",
+      "emptyTitle": "No pivot settings yet",
+      "emptyText": "Set the pivot name, flow and speeds to use the speed calculator.",
+      "setUp": "Set up the pivot",
+      "noPart": "You do not have access to pivots and gensets."
+    },
+    "settings": {
+      "title": "Pivot settings",
+      "fieldsTitle": "Settings",
+      "calibrationTitle": "Speed calibration",
+      "saveCalibration": "Save calibration",
+      "saved": "Saved",
+      "readOnly": "You can view these settings but not change them."
+    },
+    "history": {
+      "title": "Change history",
+      "empty": "No changes yet.",
+      "link": "Change history ›",
+      "speedRow": "Speed {{pct}} %",
+      "to": "changed to",
+      "reason": "Reason: {{reason}}",
+      "entity": {
+        "pivot": "Settings",
+        "pivot_calibration": "Calibration",
+        "pivot_hour_meter": "Hour meter",
+        "pivot_hour_meter_log": "Hour meter (log)"
+      }
+    },
+    "errors": {
+      "save": "Could not save. Try again.",
+      "conflict": "Someone changed this in the meantime. Reload the page and try again.",
+      "denied": "You are not allowed to change this.",
+      "noDrip": "A pivot block cannot have drip lines.",
+      "notAPivot": "This block is not a pivot.",
+      "gensetNotFound": "This genset is not on this farm.",
+      "duplicateSpeed": "This speed is already in the table.",
+      "speedRange": "Enter a whole number from 1 to 100.",
+      "hoursPositive": "Enter hours above 0.",
+      "settingsRequired": "Pivot settings (step 2)",
+      "circleRequired": "The circle (step 1)",
+      "notSet": "Save the pivot settings first (step 2).",
+      "centerRequired": "Enter or tap the center point.",
+      "edgeRequired": "Enter or tap a point on the edge.",
+      "radiusZero": "The edge point must be away from the center.",
+      "reasonRequired": "Write a reason for this change.",
+      "netAreaRequired": "Cropped area (step 4)",
+      "cropRequired": "Choose the crop.",
+      "varietyText": "Write the variety name.",
+      "nameRequired": "Enter a name.",
+      "hourMeterInvalid": "Enter 0 or more hours.",
+      "noGeolocation": "This device cannot give its position.",
+      "locationFailed": "Your position could not be found.",
+      "sowingYear": "Sowing year (step 4)",
+      "yearRequired": "Enter the sowing year."
+    },
+    "noAccess": "Creating a pivot needs Blocks and maps and Pivots and gensets with add access.",
+    "notEnoughData": "Not enough data",
+    "reason": "Reason",
+    "save": "Save",
+    "saving": "Saving…",
+    "upkeep": {
+      "title": "Upkeep log",
+      "sub": "What was done on the genset, and by whom.",
+      "empty": "Nothing logged yet.",
+      "fuel": "Fuel",
+      "engineHours": "Engine hours",
+      "parts": "Parts",
+      "kind": {
+        "refuel": "Refuel",
+        "oil_change": "Oil change",
+        "parts": "Parts",
+        "repair": "Repair"
+      },
+      "action": {
+        "refuel": "Refuel",
+        "oil_change": "Oil change",
+        "parts": "Parts",
+        "repair": "Repair"
+      },
+      "errors": {
+        "fuelRequired": "Enter the litres added.",
+        "fuelOnlyRefuel": "Litres go on a refuel."
+      }
+    }
+  },
+  "costSettings": {
+    "reasonHint": "Past operations and finished tasks keep the rate they were saved with. A reason is required.",
+    "rateDeleteText": "Past operations and finished tasks keep this rate.",
+    "countTitle": "What counts in costs",
+    "countHint": "A change applies at once to every period. Rates are kept.",
+    "countLabour": "Count labour",
+    "countLabourHint": "Hours × hourly wage. Hours are still recorded either way.",
+    "countEquipment": "Count equipment",
+    "countEquipmentHint": "Hours × running cost of the machine. Diesel and parts are always recorded separately.",
+    "products": "Product prices",
+    "diesel": "Diesel",
+    "dieselPrice": "Diesel price",
+    "wages": "Wage rates",
+    "wagesHint": "A person’s own rate comes before the rate of their job. With neither, the job is listed without a price. Journal operations then use the labour price in the Prices tab.",
+    "running": "Running cost per machine",
+    "runningHint": "Per hour of work, without diesel and parts.",
+    "noMachines": "Add a machine first in Team › Machines.",
+    "empty": "No rates yet",
+    "today": "Today",
+    "everyJob": "Job: {{job}}",
+    "noAccess": "You do not have access to this part.",
+    "choose": "Choose",
+    "wageFor": "Rate for",
+    "aJob": "A job",
+    "aPerson": "A person",
+    "machine": "Machine",
+    "perHour": "DZD per hour",
+    "wageAdd": "Add a wage rate",
+    "wageEdit": "Edit wage rate",
+    "machineAdd": "Add a running cost",
+    "machineEdit": "Edit running cost"
+  },
+  "pivotCosts": {
+    "period": "Period",
+    "seasonYear": "Season {{year}}",
+    "customDates": "Choose dates",
+    "from": "From",
+    "to": "To",
+    "toBeforeFrom": "The end date is before the start date.",
+    "chooseDates": "Choose a start date and an end date.",
+    "total": "Total cost",
+    "perHa": "Cost per hectare",
+    "perMm": "Running cost per mm of water",
+    "dieselPerHour": "Diesel per hour",
+    "breakdown": "Where the money went",
+    "empty": "No costs in this period.",
+    "barHidden": "The bar is not shown because some amounts are hidden for you.",
+    "basis": "What it is based on",
+    "facts": {
+      "water": "Water applied",
+      "hours": "Pivot run hours",
+      "diesel": "Diesel (genset refuels)",
+      "area": "Net area"
+    },
+    "perMmNote": "Per mm counts running costs only: diesel, genset and labour. Seed, fertiliser, sprays and tractor work are left out.",
+    "sharedNote": "This genset powers several pivots. Its diesel and running cost are split by run hours, and time when they run together counts once. A run without a start time is taken from the start of its day.",
+    "needsSettings": "Set up the pivot first. Its costs appear here once runs are logged.",
+    "compare": "Compare pivots",
+    "compareNote": "Amounts in {{unit}}",
+    "pivot": "Pivot",
+    "noPivots": "No pivots yet.",
+    "sources": {
+      "diesel": "Genset diesel",
+      "genset": "Genset hours",
+      "labour": "Labour",
+      "inputs": "Seed, fertiliser and other products",
+      "sprays": "Sprays",
+      "equipment": "Tractors and implements",
+      "fuel": "Tractor fuel",
+      "water": "Water"
+    },
+    "rowGenset": "Genset cost not counted"
   }
 }

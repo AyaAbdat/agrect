@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useNavigate, useParams, useSearchParams } from "react-router"
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router"
 import { Button } from "@/components/ui/button"
 import { apiGet } from "../../../lib/api"
 import { crumbClass } from "../../../lib/navStyles"
@@ -19,6 +19,7 @@ import {
   TRAINING_FORM_ID,
   VALVES_FORM_ID,
   WIZARD_STEPS,
+  stepsFor,
   wizardStep,
 } from "./steps"
 import { ValvesStep } from "./ValvesStep"
@@ -42,6 +43,8 @@ export function BlockWizardPage() {
   })
   const current = WIZARD_STEPS[step - 1] ?? WIZARD_STEPS[0]
   const block = blockQuery.data
+  const steps = stepsFor(block?.crop?.group)
+  const position = steps.findIndex((item) => item.id === step)
   const locationReady = blockId === undefined || blockQuery.isSuccess
   const showReason = block?.status === "complete" && step >= 1 && step <= 5
   const formId =
@@ -57,6 +60,10 @@ export function BlockWizardPage() {
               ? VALVES_FORM_ID
               : REVIEW_FORM_ID
   const actionsReady = step === 1 ? locationReady : blockQuery.isSuccess
+  if (block?.irrigation_kind === "pivot") {
+    // Pivot blocks are set up in their own flow (D-127); the drip wizard does not apply.
+    return <Navigate to={`/blocks/${block.id}/pivot-setup`} replace />
+  }
 
   function goStep(next: number) {
     if (blockId === undefined) return
@@ -68,7 +75,8 @@ export function BlockWizardPage() {
       void navigate("/blocks")
       return
     }
-    goStep(step - 1)
+    const previous = [...steps].reverse().find((item) => item.id < step)
+    goStep(previous?.id ?? 1)
   }
 
   let body = (
@@ -135,11 +143,15 @@ export function BlockWizardPage() {
         </p>
         <h1 className="text-[24px] font-bold leading-tight">{t(current.titleKey)}</h1>
         <p className="mt-1 text-mut">
-          {t("blocks.stepOf", { n: step, name: t(current.labelKey) })}
+          {t("blocks.stepOf", {
+            n: position < 0 ? step : position + 1,
+            total: steps.length,
+            name: t(current.labelKey),
+          })}
         </p>
       </header>
-      <div className="flex items-start gap-4">
-        <WizardStepper step={step} editing={blockId !== undefined} onStep={goStep} />
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+        <WizardStepper step={step} steps={steps} editing={blockId !== undefined} onStep={goStep} />
         {body}
       </div>
       {showReason ? (
@@ -157,8 +169,8 @@ export function BlockWizardPage() {
           <FieldError message={reasonError ?? undefined} />
         </label>
       ) : null}
-      <footer className="flex items-center justify-between gap-3 border-t border-line pt-4">
-        <Button type="button" variant="outline" className="h-9 rounded-full px-4" onClick={goBack}>
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        <Button type="button" variant="outline" className="h-11 sm:h-9 rounded-full px-4" onClick={goBack}>
           {step === 1 ? t("blocks.cancel") : t("blocks.back")}
         </Button>
         <div className="flex items-center gap-2">
@@ -167,7 +179,7 @@ export function BlockWizardPage() {
               type="submit"
               form={REVIEW_FORM_ID}
               disabled={busy || !actionsReady}
-              className="h-9 rounded-full bg-pri px-4 text-white"
+              className="h-11 sm:h-9 rounded-full bg-pri px-4 text-white"
             >
               {t("blocks.saveBlock")}
             </Button>
@@ -179,7 +191,7 @@ export function BlockWizardPage() {
                 variant="ghost"
                 data-action="draft"
                 disabled={busy || !actionsReady}
-                className="h-9 rounded-full px-4"
+                className="h-11 sm:h-9 rounded-full px-4"
               >
                 {t("blocks.saveDraft")}
               </Button>
@@ -188,7 +200,7 @@ export function BlockWizardPage() {
                 form={formId}
                 data-action="next"
                 disabled={busy || !actionsReady}
-                className="h-9 rounded-full bg-pri px-4 text-white"
+                className="h-11 sm:h-9 rounded-full bg-pri px-4 text-white"
               >
                 {t("blocks.next")}
               </Button>

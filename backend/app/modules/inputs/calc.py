@@ -3,6 +3,8 @@
 Source: AGRECT system design — Inputs and cost.
 """
 
+from collections.abc import Iterable
+from datetime import date
 from decimal import Decimal
 
 # Unit families: a quantity converts only inside its family. The factor is the
@@ -77,6 +79,21 @@ def line_cost(qty: Decimal, price_per_unit: Decimal) -> Decimal:
     amount = _require_finite(qty, "qty", "inputs.qty_invalid")
     price = _require_finite(price_per_unit, "price_per_unit", "inputs.price_invalid")
     return amount * price
+
+
+def rate_on(rates: Iterable[tuple[date, Decimal]], on: date) -> Decimal | None:
+    """The rate valid on a day = the one with the latest valid_from <= that day.
+
+    ``rates`` are (valid_from, amount) pairs in any order. ``None`` before the first rate:
+    a missing rate is reported as missing, never priced at 0.
+
+    Source: D-129 (price on a date), same rule as D-072.
+    """
+    best: tuple[date, Decimal] | None = None
+    for valid_from, amount in rates:
+        if valid_from <= on and (best is None or valid_from > best[0]):
+            best = (valid_from, amount)
+    return None if best is None else best[1]
 
 
 def cost_per_ha(total_dzd: Decimal, net_area_ha: Decimal) -> Decimal:

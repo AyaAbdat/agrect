@@ -17,6 +17,7 @@ import { LoadError, PageSkeleton, SourceTag, cardClass, outlineBtn, primaryBtn }
 import { teamErrorKey } from "./errors"
 import { MachineDrawer } from "./MachineDrawer"
 import type { Machine, MachineList, MaintenanceItem } from "./types"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 function pickNextMaintenance(items: MaintenanceItem[]): MaintenanceItem | null {
   const candidates = items.filter(
@@ -139,9 +140,11 @@ export function MachinesTab() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex justify-end">
-        <button type="button" className={primaryBtn} onClick={openCreate}>
-          {t("team.machines.add")}
-        </button>
+        <IfCanAdd part="pivots_gensets">
+          <button type="button" className={primaryBtn} onClick={openCreate}>
+            {t("team.machines.add")}
+          </button>
+        </IfCanAdd>
       </div>
 
       <section className={cardClass}>
@@ -149,12 +152,14 @@ export function MachinesTab() {
           <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
             <p className="text-[16px] font-bold">{t("team.machines.emptyTitle")}</p>
             <p className="max-w-[420px] text-[13px] text-mut">{t("team.machines.emptyText")}</p>
-            <button type="button" className={outlineBtn} onClick={openCreate}>
-              {t("team.machines.add")}
-            </button>
+            <IfCanAdd part="pivots_gensets">
+              <button type="button" className={outlineBtn} onClick={openCreate}>
+                {t("team.machines.add")}
+              </button>
+            </IfCanAdd>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[720px] text-start text-[13px]">
               <thead className="text-[11px] uppercase tracking-wide text-mut">
                 <tr className="border-b border-line">
@@ -185,7 +190,12 @@ export function MachinesTab() {
                           {row.name}
                         </Link>
                       </td>
-                      <td className="py-3">{t(`team.machines.types.${row.type}`)}</td>
+                      <td className="py-3">
+                        {t(`team.machines.types.${row.type}`)}
+                        <span className="block text-[12px] text-mut">
+                          {t(`team.machines.categories.${row.category}`)}
+                        </span>
+                      </td>
                       <td className="py-3">
                         <span
                           className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
@@ -218,8 +228,22 @@ export function MachinesTab() {
                         )}
                       </td>
                       <td className="py-3">
+                        {row.next_service_h !== null ? (
+                          <span
+                            className={`block ${row.next_service_due === true ? "font-semibold text-red" : ""}`}
+                          >
+                            {t(
+                              row.next_service_due === true
+                                ? "team.machines.serviceDueAt"
+                                : "team.machines.serviceAt",
+                              { hours: formatNumber(asNumber(row.next_service_h), 0, lang) },
+                            )}
+                          </span>
+                        ) : null}
                         {nextTask === null ? (
-                          <span className="text-mut">{t("common.missing")}</span>
+                          row.next_service_h === null ? (
+                            <span className="text-mut">{t("common.missing")}</span>
+                          ) : null
                         ) : (
                           <span
                             className={

@@ -27,8 +27,11 @@ import {
 } from "../weather/ui"
 import { teamErrorKey, teamErrorState } from "./errors"
 import { MachineDrawer } from "./MachineDrawer"
+import { MachineFacts } from "./MachineFacts"
 import { MaintenanceDrawer } from "./MaintenanceDrawer"
+import { UpkeepSection } from "../pivots/GensetUpkeep"
 import type { MachineDetail, MaintenanceItem } from "./types"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 function seasonYears(): number[] {
   const current = new Date().getFullYear()
@@ -262,6 +265,9 @@ export function MachineDetailPage() {
             <span className="inline-flex rounded-full border border-line px-2.5 py-0.5 text-[11px] font-semibold text-mut">
               {t(`team.machines.types.${machine.type}`)}
             </span>
+            <span className="inline-flex rounded-full border border-line px-2.5 py-0.5 text-[12px] font-semibold text-mut">
+              {t(`team.machines.categories.${machine.category}`)}
+            </span>
             <span
               className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                 machine.status === "ok" ? "bg-mint text-pri" : "bg-[#FEF3C7] text-amb"
@@ -323,6 +329,18 @@ export function MachineDetailPage() {
               })}
             </p>
           ) : null}
+          {machine.next_service_h !== null ? (
+            <p
+              className={`mt-1 text-[12px] ${machine.next_service_due === true ? "font-semibold text-red" : "text-mut"}`}
+            >
+              {t(
+                machine.next_service_due === true
+                  ? "team.machines.serviceDueAt"
+                  : "team.machines.serviceAt",
+                { hours: formatNumber(asNumber(machine.next_service_h), 0, lang) },
+              )}
+            </p>
+          ) : null}
         </section>
 
         <section className={cardClass}>
@@ -368,22 +386,34 @@ export function MachineDetailPage() {
               </p>
             </div>
           </div>
+          {uses.jobs_count > 0 ? (
+            <p className="mt-2 text-[12px] text-mut">
+              {t("team.machines.jobsLine", {
+                count: uses.jobs_count,
+                hours: formatNumber(asNumber(uses.job_hours), 1, lang),
+              })}
+            </p>
+          ) : null}
         </section>
       </div>
+
+      <MachineFacts machine={machine} />
 
       <section className={cardClass}>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[15px] font-bold">{t("team.machines.maintenance.title")}</h2>
-          <button
-            type="button"
-            className={primaryBtn}
-            onClick={() => {
-              setEditingMaint(null)
-              setMaintDrawerOpen(true)
-            }}
-          >
-            {t("team.machines.maintenance.add")}
-          </button>
+          <IfCanAdd part="pivots_gensets" action="add_logs">
+            <button
+              type="button"
+              className={primaryBtn}
+              onClick={() => {
+                setEditingMaint(null)
+                setMaintDrawerOpen(true)
+              }}
+            >
+              {t("team.machines.maintenance.add")}
+            </button>
+          </IfCanAdd>
         </div>
 
         {machine.maintenance.length === 0 ? (
@@ -392,16 +422,18 @@ export function MachineDetailPage() {
             <p className="max-w-[420px] text-[13px] text-mut">
               {t("team.machines.maintenance.emptyText")}
             </p>
-            <button
-              type="button"
-              className={outlineBtn}
-              onClick={() => {
-                setEditingMaint(null)
-                setMaintDrawerOpen(true)
-              }}
-            >
-              {t("team.machines.maintenance.add")}
-            </button>
+            <IfCanAdd part="pivots_gensets" action="add_logs">
+              <button
+                type="button"
+                className={outlineBtn}
+                onClick={() => {
+                  setEditingMaint(null)
+                  setMaintDrawerOpen(true)
+                }}
+              >
+                {t("team.machines.maintenance.add")}
+              </button>
+            </IfCanAdd>
           </div>
         ) : (
           <div className="mt-3 overflow-x-auto">
@@ -494,6 +526,8 @@ export function MachineDetailPage() {
           </div>
         )}
       </section>
+
+      <UpkeepSection machineId={machine.id} hasEngine={machine.category !== "implement"} />
 
       <MachineDrawer
         open={editMachineOpen}

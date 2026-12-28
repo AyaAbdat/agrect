@@ -17,11 +17,18 @@ from app.modules.catalog.models import (
 )
 from app.modules.compliance.models import ComplianceRecord, FarmFeature, WaterPermit
 from app.modules.dashboards.models import DashboardChart
-from app.modules.equipment.models import Machine, MachineUse, Maintenance
+from app.modules.equipment.models import (
+    Machine,
+    MachineRate,
+    MachineUpkeep,
+    MachineUse,
+    Maintenance,
+)
 from app.modules.farms.models import Farm
+from app.modules.forage.models import ForageCut
 from app.modules.harvest.models import HarvestEntry, HarvestQuality
 from app.modules.inputs.models import CostLine, Price, StockMove
-from app.modules.labour.models import Attendance, LabourLog, Worker, WorkerInvite
+from app.modules.labour.models import Attendance, LabourLog, Worker, WorkerInvite, WorkerRate
 from app.modules.maps.models import MapPatch
 from app.modules.operations.models import (
     Operation,
@@ -32,6 +39,7 @@ from app.modules.operations.models import (
 from app.modules.people.models import Qualification
 from app.modules.pests.models import Trap, TrapCount
 from app.modules.phenology.models import BlockSeason, StageObservation, StagePrediction
+from app.modules.pivots.models import Pivot, PivotLog, PivotLogProduct, PivotSpeedCalibration
 from app.modules.plans.models import (
     AssetMaintenance,
     CropPlan,
@@ -70,6 +78,7 @@ from app.modules.weather.models import (
 __all__ = [
     "PasswordReset",
     "WorkerInvite",
+    "WorkerRate",
     "AssetMaintenance",
     "CropPlan",
     "CropPlanWeek",
@@ -100,6 +109,7 @@ __all__ = [
     "FarmThresholds",
     "GddSetting",
     "GddSettingBlock",
+    "ForageCut",
     "HarvestEntry",
     "HarvestQuality",
     "HistoryDaily",
@@ -112,9 +122,15 @@ __all__ = [
     "MapPatch",
     "Trap",
     "TrapCount",
+    "MachineRate",
     "MachineUse",
     "Maintenance",
+    "MachineUpkeep",
     "Operation",
+    "Pivot",
+    "PivotLog",
+    "PivotLogProduct",
+    "PivotSpeedCalibration",
     "OperationProduct",
     "OperationSafety",
     "Planting",

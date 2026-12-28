@@ -19,6 +19,7 @@ from sqlalchemy import case, func, or_, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.access import current_access
 from app.core.errors import AppError
 from app.core.events import subscribe
 from app.modules.alerts import calc, rules
@@ -211,6 +212,36 @@ def _traps(db: Session, farm: Farm) -> list[calc.TrapLevel]:
     ]
 
 
+def _gensets(db: Session, farm: Farm) -> list[calc.GensetProblem]:
+    """Unreviewed genset_problem notes on pivot blocks whose pivot has a genset (D-128)."""
+    from app.modules.captures.models import Capture, CaptureCategory, CaptureReviewStatus
+    from app.modules.equipment.models import Machine
+    from app.modules.pivots.models import Pivot
+
+    rows = db.execute(
+        select(Capture.id, Block.id, Block.name, Machine.id, Machine.name)
+        .join(Block, Block.id == Capture.block_id)
+        .join(Pivot, Pivot.block_id == Block.id)
+        .join(Machine, Machine.id == Pivot.genset_machine_id)
+        .where(
+            Capture.farm_id == farm.id,
+            Capture.category == CaptureCategory.genset_problem,
+            Capture.review_status == CaptureReviewStatus.pending,
+        )
+        .order_by(Capture.created_at, Capture.id)
+    ).all()
+    return [
+        calc.GensetProblem(
+            capture_id=capture_id,
+            block_id=block_id,
+            block=block_name,
+            machine_id=machine_id,
+            machine=machine_name,
+        )
+        for capture_id, block_id, block_name, machine_id, machine_name in rows
+    ]
+
+
 def _inputs(db: Session, farm: Farm, now: datetime) -> calc.AlertInputs:
     thresholds = db.get(FarmThresholds, farm.id)
     latitude, longitude = read_lat_lon(db, farm)
@@ -232,6 +263,7 @@ def _inputs(db: Session, farm: Farm, now: datetime) -> calc.AlertInputs:
         safety=_safety(db, farm.id),
         stock=_stock(db, farm),
         traps=_traps(db, farm),
+        gensets=_gensets(db, farm),
     )
 
 
@@ -375,6 +407,17 @@ def _on_stock_moved(payload: dict[str, Any]) -> None:
 # --- API -------------------------------------------------------------------------
 
 
+# Alert kinds only people with a part receive (D-128); every other kind goes to all members.
+KIND_PARTS: dict[str, str] = {"genset_problem": "pivots_gensets"}
+
+
+def _hidden_kinds() -> list[str]:
+    access = current_access()
+    if access is None or access.is_owner or access.kind == "admin":
+        return []
+    return [kind for kind, part in KIND_PARTS.items() if part not in access.parts]
+
+
 def _alert_out(row: Alert) -> AlertOut:
     return AlertOut(
         id=row.id,
@@ -399,6 +442,9 @@ def list_alerts(
     db: Session, farm: Farm, state: AlertState | None, block_id: uuid.UUID | None
 ) -> AlertListOut:
     stmt = select(Alert).where(Alert.farm_id == farm.id)
+    hidden = _hidden_kinds()
+    if hidden:
+        stmt = stmt.where(Alert.kind.not_in(hidden))
     if state is None:
         stmt = stmt.where(Alert.state != AlertState.resolved)
     else:
@@ -438,7 +484,11 @@ def list_fired(
 def count_alerts(db: Session, farm: Farm) -> AlertCountOut:
     rows = db.execute(
         select(Alert.severity, func.count())
-        .where(Alert.farm_id == farm.id, Alert.state == AlertState.open)
+        .where(
+            Alert.farm_id == farm.id,
+            Alert.state == AlertState.open,
+            Alert.kind.not_in(_hidden_kinds() or [""]),
+        )
         .group_by(Alert.severity)
     ).all()
     counts = {severity.value: 0 for severity in AlertSeverity}
@@ -456,7 +506,7 @@ def acknowledge(
     db: Session, farm: Farm, user: AppUser, alert_id: uuid.UUID, if_match: str | None
 ) -> AlertOut:
     row = db.get(Alert, alert_id)
-    if row is None or row.farm_id != farm.id:
+    if row is None or row.farm_id != farm.id or row.kind in _hidden_kinds():
         raise AppError("alert.not_found", 404)
     _require_if_match(row.version, if_match)
     if row.state != AlertState.open:

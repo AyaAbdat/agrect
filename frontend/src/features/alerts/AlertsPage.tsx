@@ -7,7 +7,7 @@ import { ApiError, apiGet, apiSend } from "../../lib/api"
 import { activeLang, type BlockListItem } from "../blocks/types"
 import { farmToday, formatMediumDate } from "../weather/format"
 import { LoadError, PageHeader, PageSkeleton, cardClass, outlineBtn } from "../weather/ui"
-import { formatAlertMessage, formatDateTime } from "./format"
+import { alertLink, formatAlertMessage, formatDateTime } from "./format"
 import type { AlertItem, AlertList } from "./types"
 
 type FarmBrief = { timezone: string }
@@ -114,6 +114,11 @@ export function AlertsPage() {
           {alert.block_id !== null && blockName !== undefined ? (
             <Link to={`/blocks/${alert.block_id}/overview`} className="font-semibold text-pri hover:underline">
               {blockName}
+            </Link>
+          ) : null}
+          {alertLink(alert.params) !== null ? (
+            <Link to={alertLink(alert.params) ?? "/"} className="font-semibold text-pri hover:underline">
+              {t("alerts.openGenset")}
             </Link>
           ) : null}
           <span>{t("alerts.firstSeen", { time: formatDateTime(alert.first_seen, timeZone, lang) })}</span>

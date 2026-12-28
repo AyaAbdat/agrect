@@ -53,6 +53,19 @@ def trees_per_ha_from_spacing(row_spacing_m: Decimal, tree_spacing_m: Decimal) -
     return floor_trees(Decimal(10000) / (row * tree))
 
 
+def plant_density_from_spacing(row_spacing_m: Decimal, plant_spacing_m: Decimal) -> Decimal:
+    """Plants per hectare from row spacing and spacing between plants on the row.
+
+    plant_density_plants_ha = 10000 / (row_spacing_m × plant_spacing_m)
+
+    1 ha = 10 000 m² and each plant occupies row × plant spacing. Not rounded here.
+    Source: 12 Dec update, task P4 (D-134).
+    """
+    row = _require_positive_decimal(row_spacing_m, "row_spacing_m")
+    plant = _require_positive_decimal(plant_spacing_m, "plant_spacing_m")
+    return Decimal(10000) / (row * plant)
+
+
 def tree_spacing_from_density(row_spacing_m: Decimal, trees_per_ha: int) -> Decimal:
     """In-row spacing from row spacing and trees per hectare.
 

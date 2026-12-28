@@ -1,24 +1,26 @@
 import { useTranslation } from "react-i18next"
 import { sectionLabelClass } from "../../../lib/navStyles"
-import { WIZARD_STEPS } from "./steps"
+import type { stepsFor } from "./steps"
 
 export function WizardStepper({
   step,
+  steps,
   editing,
   onStep,
 }: {
   step: number
+  steps: ReturnType<typeof stepsFor>
   editing: boolean
   onStep: (step: number) => void
 }) {
   const { t } = useTranslation()
   return (
-    <nav className="w-[220px] shrink-0 rounded-2xl border border-line bg-white p-3">
+    <nav className="hidden w-[220px] shrink-0 rounded-2xl border border-line bg-white p-3 lg:block">
       <p className={sectionLabelClass}>
         {t(editing ? "blocks.wizardEditLabel" : "blocks.wizardLabel")}
       </p>
       <ol className="flex flex-col gap-1">
-        {WIZARD_STEPS.map((item) => {
+        {steps.map((item, index) => {
           const state = item.id === step ? "current" : item.id < step ? "done" : "future"
           const row =
             state === "current"
@@ -35,7 +37,7 @@ export function WizardStepper({
               <span
                 className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${badge}`}
               >
-                {item.id}
+                {index + 1}
               </span>
               <span>{t(item.labelKey)}</span>
             </>

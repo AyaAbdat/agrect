@@ -71,6 +71,8 @@ export type Product = {
   nutrient_n_pct: string | null
   nutrient_p2o5_pct: string | null
   nutrient_k2o_pct: string | null
+  /** From the product label, for L/ml products; null = unknown (D-128). */
+  density_kg_l: string | null
   preharvest_interval_days: number | null
   reentry_h: number | null
   min_stock: string | null

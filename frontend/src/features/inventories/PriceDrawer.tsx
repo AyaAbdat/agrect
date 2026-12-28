@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next"
 import { Drawer } from "../../components/Drawer"
 import { ApiError, apiSend } from "../../lib/api"
 import type { Product } from "../journal/types"
-import { FieldError, FieldLabel, fieldClass, outlineBtn, primaryBtn } from "../weather/ui"
+import { inputClass, outlineButton, primaryButton } from "../pivots/ui"
+import { FieldError, FieldLabel } from "../weather/ui"
 import { inventoryErrorState } from "./errors"
+import { isHourPrice } from "./costSettings"
 import type { Price, PriceResource } from "./types"
 
 const FORM_ID = "inventory-price"
@@ -122,10 +124,10 @@ export function PriceDrawer({
       title={title}
       footer={
         <div className="flex justify-end gap-2">
-          <button type="button" className={outlineBtn} onClick={() => onOpenChange(false)}>
+          <button type="button" className={outlineButton} onClick={() => onOpenChange(false)}>
             {t("journal.cancel")}
           </button>
-          <button type="submit" form={FORM_ID} className={primaryBtn} disabled={saving}>
+          <button type="submit" form={FORM_ID} className={primaryButton} disabled={saving}>
             {t("journal.save")}
           </button>
         </div>
@@ -140,7 +142,7 @@ export function PriceDrawer({
           <label className="block">
             <FieldLabel label={t("inventories.stock.product")} tag="required" />
             <select
-              className={fieldClass}
+              className={inputClass}
               value={productId}
               disabled={isEdit}
               onChange={(change) => setProductId(change.target.value)}
@@ -160,7 +162,7 @@ export function PriceDrawer({
         <label className="block">
           <FieldLabel label={t("inventories.prices.perUnit")} tag="required" />
           <input
-            className={fieldClass}
+            className={inputClass}
             inputMode="decimal"
             dir="ltr"
             lang="en"
@@ -174,7 +176,7 @@ export function PriceDrawer({
           <FieldLabel label={t("inventories.prices.validFrom")} tag="required" />
           <input
             type="date"
-            className={fieldClass}
+            className={inputClass}
             dir="ltr"
             value={validFrom}
             onChange={(change) => setValidFrom(change.target.value)}
@@ -183,7 +185,7 @@ export function PriceDrawer({
         <label className="block">
           <FieldLabel label={t("inventories.prices.note")} />
           <input
-            className={fieldClass}
+            className={inputClass}
             value={note}
             onChange={(change) => setNote(change.target.value)}
           />
@@ -192,13 +194,13 @@ export function PriceDrawer({
           <label className="block">
             <FieldLabel label={t("inventories.prices.reason")} tag="required" />
             <textarea
-              className={fieldClass}
+              className={inputClass}
               rows={2}
               value={reason}
               aria-invalid={errors.reason !== undefined}
               onChange={(change) => setReason(change.target.value)}
             />
-            <p className="mt-1 text-[12px] text-mut">{t("inventories.prices.reasonHint")}</p>
+            <p className="mt-1 text-[12px] text-mut">{t(isHourPrice(resource) ? "costSettings.reasonHint" : "inventories.prices.reasonHint")}</p>
             <FieldError message={errors.reason} />
           </label>
         ) : null}

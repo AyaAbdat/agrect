@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Header, Query, Response
 
 from app.core.deps import CurrentFarm, CurrentUser, Db
+from app.modules.equipment import upkeep
 from app.modules.equipment.schemas import (
     MachineDetailOut,
     MachineIn,
@@ -15,6 +16,9 @@ from app.modules.equipment.schemas import (
     MaintenanceListOut,
     MaintenanceOut,
     MaintenancePatch,
+    UpkeepIn,
+    UpkeepListOut,
+    UpkeepOut,
 )
 from app.modules.equipment.service import (
     create_machine,
@@ -155,3 +159,15 @@ def remove_maintenance(
 ) -> Response:
     delete_maintenance(db, user, maintenance_id, if_match, reason)
     return Response(status_code=204)
+
+
+@machine_router.get("/{machine_id}/upkeep", response_model=UpkeepListOut)
+def get_machine_upkeep(machine_id: uuid.UUID, user: CurrentUser, db: Db) -> UpkeepListOut:
+    return upkeep.list_upkeep(db, user, machine_id)
+
+
+@machine_router.post("/{machine_id}/upkeep", response_model=UpkeepOut, status_code=201)
+def post_machine_upkeep(
+    machine_id: uuid.UUID, body: UpkeepIn, user: CurrentUser, db: Db
+) -> UpkeepOut:
+    return upkeep.create_upkeep(db, user, machine_id, body)

@@ -23,7 +23,7 @@ from app.modules.catalog.models import (
 
 # varieties.yaml lists 22 names (barley has two). Stages are 9+9+9+11+11.
 _OK = (
-    "catalog ok: 5 crops, 22 varieties, 10 training systems, 12 soil classes, "
+    "catalog ok: 12 crops, 22 varieties, 10 training systems, 12 soil classes, "
     "49 stages, 0 stage dd, 0 variety chill"
 )
 
@@ -93,7 +93,7 @@ def _scales(session: Session) -> dict[str, CropScaleCode]:
 def test_load_twice(capsys: pytest.CaptureFixture[str]) -> None:
     load_catalog()
     with SessionLocal() as session:
-        assert _counts(session) == (5, 22, 10, 12)
+        assert _counts(session) == (12, 22, 10, 12)
         assert _stage_counts(session) == {
             "table_grape": 9,
             "apple": 9,
@@ -114,7 +114,7 @@ def test_load_twice(capsys: pytest.CaptureFixture[str]) -> None:
         first = _snapshot(session)
     load_catalog()
     with SessionLocal() as session:
-        assert _counts(session) == (5, 22, 10, 12)
+        assert _counts(session) == (12, 22, 10, 12)
         assert sum(_stage_counts(session).values()) == 49
         assert len(_scales(session)) == 5
         assert _snapshot(session) == first
@@ -283,3 +283,24 @@ def test_unknown_stage_code_writes_nothing(
     with SessionLocal() as session:
         assert _counts(session) == (0, 0, 0, 0)
         assert len(session.scalars(select(StageDef)).all()) == 0
+
+
+def test_cereal_without_stages_writes_nothing(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Only forage, vegetable and industrial crops may come without stages (D-134)."""
+    catalog = _copy_catalog(tmp_path)
+
+    def drop_barley(raw: dict[str, object]) -> None:
+        rows = raw["crops"]
+        assert isinstance(rows, list)
+        raw["crops"] = [row for row in rows if row["crop"] != "barley"]
+
+    _rewrite(catalog / "stages.yaml", drop_barley)
+    with pytest.raises(SystemExit) as exc:
+        load_catalog(catalog)
+    assert exc.value.code == 1
+    assert "stages.yaml: barley: crop has no stages" in capsys.readouterr().out
+    with SessionLocal() as session:
+        assert _counts(session) == (0, 0, 0, 0)

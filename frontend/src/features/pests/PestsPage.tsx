@@ -11,6 +11,7 @@ import { asNumber } from "../weather/format"
 import { LoadError, PageHeader, PageSkeleton, cardClass, outlineBtn, primaryBtn } from "../weather/ui"
 import { TrapForm } from "./TrapForm"
 import { STATUS_COLOR, STATUS_PILL, type TrapList } from "./types"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 export function PestsPage() {
   const { t, i18n } = useTranslation()
@@ -63,9 +64,11 @@ export function PestsPage() {
         title={t("pests.title")}
         sub={t("pests.sub")}
         actions={
-          <button type="button" className={primaryBtn} onClick={() => setAdding(true)}>
-            {t("pests.addTrap")}
-          </button>
+          <IfCanAdd part="pests_spraying" action="add_logs">
+            <button type="button" className={primaryBtn} onClick={() => setAdding(true)}>
+              {t("pests.addTrap")}
+            </button>
+          </IfCanAdd>
         }
       />
       <div className="grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-4">
@@ -86,9 +89,11 @@ export function PestsPage() {
             <div className="flex flex-col items-center gap-2 py-8 text-center">
               <p className="font-bold">{t("pests.noTraps")}</p>
               <p className="text-mut">{t("pests.noTrapsHint")}</p>
-              <button type="button" className={outlineBtn} onClick={() => setAdding(true)}>
-                {t("pests.addTrap")}
-              </button>
+              <IfCanAdd part="pests_spraying" action="add_logs">
+                <button type="button" className={outlineBtn} onClick={() => setAdding(true)}>
+                  {t("pests.addTrap")}
+                </button>
+              </IfCanAdd>
             </div>
           ) : (
             <ul className="flex flex-col divide-y divide-line">

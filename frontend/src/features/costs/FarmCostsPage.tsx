@@ -5,10 +5,10 @@ import { Link } from "react-router";
 import { useAuth } from "../../app/auth";
 import { apiGet } from "../../lib/api";
 import { activeLang } from "../blocks/types";
-import { money, shownMoney } from "../inventories/money";
+import { shownMoney } from "../inventories/money";
 import type { FarmCosts } from "../inventories/types";
 import { LoadError, PageSkeleton, cardClass, outlineBtn } from "../weather/ui";
-import { MissingPricesPanel, UnitMismatchesPanel } from "./panels";
+import { FixedCostNotes, MissingPricesPanel, PartialTag, UnitMismatchesPanel } from "./panels";
 
 function seasonYears(): number[] {
   const current = new Date().getFullYear();
@@ -28,6 +28,10 @@ export function FarmCostsPage() {
       apiGet<FarmCosts>(`/v1/farms/${farmId}/costs?season=${season}`),
     enabled: farmId !== null,
   });
+
+  /** No line of this source is 0; an amount the server hid stays "Hidden". */
+  const sourceMoney = (block: FarmCosts["blocks"][number], source: string) =>
+    shownMoney(block, source in block.by_source ? block.by_source[source] : "0", lang, t);
 
   if (farmId === null) return null;
 
@@ -81,14 +85,21 @@ export function FarmCostsPage() {
               <p className="mt-2 text-[22px] font-bold" dir="ltr">
                 {shownMoney(costsQuery.data, costsQuery.data.total_dzd, lang, t)} {t("common.dzd")}
               </p>
+              <PartialTag items={costsQuery.data.unpriced_count} />
             </div>
             <div className={cardClass}>
               <p className="text-[12px] text-mut">{t("costs.perHa")}</p>
               <p className="mt-2 text-[22px] font-bold" dir="ltr">
                 {shownMoney(costsQuery.data, costsQuery.data.per_ha_dzd, lang, t)} {t("common.dzd")}
               </p>
+              <PartialTag items={costsQuery.data.unpriced_count} />
             </div>
           </div>
+
+          <FixedCostNotes
+            labourCounted={costsQuery.data.labour_counted}
+            equipmentCounted={costsQuery.data.equipment_counted}
+          />
 
           <section className={cardClass}>
             {costsQuery.data.blocks.length === 0 ? (
@@ -132,19 +143,48 @@ export function FarmCostsPage() {
                           </Link>
                         </td>
                         <td className="py-3 text-end" dir="ltr">
-                          {shownMoney(block, block.total_dzd, lang, t)}
+                          <span className="flex flex-col items-end gap-1">
+                            {shownMoney(block, block.total_dzd, lang, t)}
+                            <PartialTag items={block.unpriced_count} />
+                          </span>
                         </td>
                         <td className="py-3 text-end" dir="ltr">
-                          {shownMoney(block, block.per_ha_dzd, lang, t)}
+                          <span className="flex flex-col items-end gap-1">
+                            {shownMoney(block, block.per_ha_dzd, lang, t)}
+                            {block.per_ha_dzd !== null || block.money_hidden === true ? (
+                              <PartialTag items={block.unpriced_count} />
+                            ) : null}
+                          </span>
                         </td>
                         <td className="py-3 text-end" dir="ltr">
-                          {money(block.by_source.product ?? "0", lang)}
+                          {sourceMoney(block, "product")}
                         </td>
                         <td className="py-3 text-end" dir="ltr">
-                          {money(block.by_source.water ?? "0", lang)}
+                          {sourceMoney(block, "water")}
                         </td>
                       </tr>
                     ))}
+                    {costsQuery.data.without_block !== null &&
+                    (Object.keys(costsQuery.data.without_block.by_source).length > 0 ||
+                      costsQuery.data.without_block.unpriced_count > 0) ? (
+                      <tr className="border-b border-line last:border-b-0">
+                        <td className="py-3 font-semibold">{t("costs.withoutBlock")}</td>
+                        <td className="py-3 text-end" dir="ltr">
+                          <span className="flex flex-col items-end gap-1">
+                            {shownMoney(
+                              costsQuery.data.without_block,
+                              costsQuery.data.without_block.total_dzd,
+                              lang,
+                              t,
+                            )}
+                            <PartialTag items={costsQuery.data.without_block.unpriced_count} />
+                          </span>
+                        </td>
+                        <td className="py-3 text-end">{t("common.missing")}</td>
+                        <td className="py-3 text-end">{t("common.missing")}</td>
+                        <td className="py-3 text-end">{t("common.missing")}</td>
+                      </tr>
+                    ) : null}
                   </tbody>
                 </table>
               </div>

@@ -35,6 +35,7 @@ export function ProductDrawer({
   const [phi, setPhi] = useState("")
   const [reentry, setReentry] = useState("")
   const [minStock, setMinStock] = useState("")
+  const [density, setDensity] = useState("")
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -49,6 +50,7 @@ export function ProductDrawer({
       setPhi("")
       setReentry("")
       setMinStock("")
+      setDensity("")
     } else {
       setName(product.name)
       setKind(product.kind)
@@ -57,6 +59,7 @@ export function ProductDrawer({
       setPhi(product.preharvest_interval_days === null ? "" : String(product.preharvest_interval_days))
       setReentry(product.reentry_h === null ? "" : String(product.reentry_h))
       setMinStock(decimalInput(product.min_stock))
+      setDensity(decimalInput(product.density_kg_l))
     }
     setErrors({})
     setFormError(null)
@@ -78,6 +81,12 @@ export function ProductDrawer({
     if (minStockWire !== null && (!isDecimal(minStock) || Number(minStockWire) < 0)) {
       next.min_stock = "journal.errors.minStock"
     }
+    // Only liquids carry a density; it comes from the label and is never assumed (D-128).
+    const liquid = unit === "l" || unit === "ml"
+    const densityWire = liquid ? wireDecimal(density) : null
+    if (densityWire !== null && (!isDecimal(density) || Number(densityWire) <= 0)) {
+      next.density_kg_l = "journal.errors.density"
+    }
     setErrors(next)
     setFormError(null)
     if (Object.keys(next).length > 0) return
@@ -90,6 +99,7 @@ export function ProductDrawer({
       preharvest_interval_days: phiWire,
       reentry_h: reWire,
       min_stock: minStockWire,
+      density_kg_l: densityWire,
     }
     try {
       let saved: Product
@@ -221,6 +231,26 @@ export function ProductDrawer({
           </span>
           <FieldError message={errors.min_stock} />
         </label>
+        {unit === "l" || unit === "ml" ? (
+          <label className="block">
+            <FieldLabel label={t("journal.density")} tag="optional" />
+            <span className="flex h-11 items-center rounded-[10px] border border-[#C7D2C9] pe-3 focus-within:ring-2 focus-within:ring-mint sm:h-10">
+              <input
+                className="h-full min-w-0 flex-1 bg-transparent px-3 text-[16px] outline-none sm:text-[13px]"
+                inputMode="decimal"
+                dir="ltr"
+                lang="en"
+                autoComplete="off"
+                value={density}
+                aria-invalid={errors.density_kg_l !== undefined}
+                onChange={(change) => setDensity(change.target.value)}
+              />
+              <span className="text-mut" dir="ltr">kg/L</span>
+            </span>
+            <p className="mt-1 text-[12px] text-mut">{t("journal.densityHint")}</p>
+            <FieldError message={errors.density_kg_l} />
+          </label>
+        ) : null}
         {formError !== null ? <FieldError message={formError} /> : null}
       </form>
     </Drawer>

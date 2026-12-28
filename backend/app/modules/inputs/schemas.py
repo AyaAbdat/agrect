@@ -5,11 +5,12 @@ import uuid
 from datetime import date as Date
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, BeforeValidator, field_serializer
+from pydantic import BaseModel, BeforeValidator, Field, field_serializer
 
 from app.modules.inputs.models import PriceResource, StockMoveKind
+from app.modules.labour.models import WorkerRole
 from app.modules.operations.models import OperationType
 
 
@@ -100,6 +101,7 @@ class StockMoveOut(ApiModel):
     qty: Decimal
     kind: StockMoveKind
     operation_id: uuid.UUID | None
+    pivot_log_id: uuid.UUID | None = None
     note: str | None
     created_at: datetime
 
@@ -129,8 +131,19 @@ class CostByOperationOut(ApiModel):
     dzd: Decimal
 
 
+class CostByJobOut(ApiModel):
+    """A finished task with hours (D-129)."""
+
+    task_id: uuid.UUID
+    date: Date
+    title: str
+    dzd: Decimal
+
+
 class UnitMismatchOut(ApiModel):
-    operation_id: uuid.UUID
+    # The record with the line: an operation, or a pivot log (D-133).
+    operation_id: uuid.UUID | None = None
+    pivot_log_id: uuid.UUID | None = None
     block_id: uuid.UUID
     block_name: str
     date: Date
@@ -145,8 +158,16 @@ class BlockCostsOut(ApiModel):
     per_ha_dzd: Decimal | None
     by_source: dict[str, str]
     by_operation: list[CostByOperationOut]
+    by_job: list[CostByJobOut]
+    # False: a fixed cost, left out of the totals (D-129).
+    labour_counted: bool
+    equipment_counted: bool
     missing_prices: list[str]
+    # Above 0 the total and per ha are partial: this many items have no price (D-133).
+    unpriced_count: int
     unit_mismatches: list[UnitMismatchOut]
+    # False: a genset cost that cannot be split between its pivots is not in this total.
+    genset_counted: bool
 
 
 class FarmCostBlockOut(ApiModel):
@@ -155,12 +176,97 @@ class FarmCostBlockOut(ApiModel):
     total_dzd: Decimal
     per_ha_dzd: Decimal | None
     by_source: dict[str, str]
+    unpriced_count: int
+
+
+class FarmLevelCostsOut(ApiModel):
+    """In the farm total, in no block: jobs done without a block, and the cost of a shared
+    genset that cannot be split between its pivots (D-133)."""
+
+    total_dzd: Decimal
+    by_source: dict[str, str]
+    unpriced_count: int
 
 
 class FarmCostsOut(ApiModel):
     season: int
     blocks: list[FarmCostBlockOut]
+    without_block: FarmLevelCostsOut | None
+    labour_counted: bool
+    equipment_counted: bool
     total_dzd: Decimal
     per_ha_dzd: Decimal | None
     missing_prices: list[str]
+    unpriced_count: int
     unit_mismatches: list[UnitMismatchOut]
+
+
+# --- cost settings (D-129) ---
+RateAmount = Annotated[Decimal, Field(gt=0, max_digits=14, decimal_places=2)]
+
+
+class CostSettingsIn(BaseModel):
+    count_labour: bool
+    count_equipment: bool
+
+
+class CostSettingsOut(ApiModel):
+    count_labour: bool
+    count_equipment: bool
+    version: int
+
+
+class MachineRateIn(BaseModel):
+    # Names the money switch of the amount (D-124); fixed.
+    resource: Literal["machine_h"] = "machine_h"
+    machine_id: uuid.UUID
+    valid_from: Date
+    dzd_per_h: RateAmount
+
+
+class WorkerRateIn(BaseModel):
+    """Exactly one of worker_id (a person) or role (a job)."""
+
+    resource: Literal["labour_h"] = "labour_h"
+    worker_id: uuid.UUID | None = None
+    role: WorkerRole | None = None
+    valid_from: Date
+    dzd_per_h: RateAmount
+
+
+class RatePatch(BaseModel):
+    resource: Literal["machine_h", "labour_h"] | None = None
+    valid_from: Date | None = None
+    dzd_per_h: RateAmount | None = None
+    reason: str | None = Field(default=None, max_length=500)
+
+
+class MachineRateOut(ApiModel):
+    id: uuid.UUID
+    resource: Literal["machine_h"] = "machine_h"
+    machine_id: uuid.UUID
+    machine_name: str
+    valid_from: Date
+    dzd_per_h: Decimal
+    source: Literal["entered"] = "entered"
+    version: int
+
+
+class MachineRateListOut(ApiModel):
+    rates: list[MachineRateOut]
+
+
+class WorkerRateOut(ApiModel):
+    id: uuid.UUID
+    resource: Literal["labour_h"] = "labour_h"
+    worker_id: uuid.UUID | None
+    worker_name: str | None
+    role: WorkerRole | None
+    valid_from: Date
+    dzd_per_h: Decimal
+    source: Literal["entered"] = "entered"
+    version: int
+
+
+class WorkerRateListOut(ApiModel):
+    rates: list[WorkerRateOut]

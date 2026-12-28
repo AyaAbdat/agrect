@@ -6,6 +6,7 @@ const CAPTURE_ERRORS: Record<string, string> = {
   "capture.file_required": "captures.errors.fileRequired",
   "capture.text_required": "captures.errors.textRequired",
   "capture.category_required": "captures.errors.categoryRequired",
+  "capture.genset_problem_needs_genset": "captures.errors.gensetNeedsGenset",
   "capture.kind_required": "captures.errors.save",
   "capture.not_found": "captures.errors.notFound",
   "capture.file_not_found": "captures.mediaError",

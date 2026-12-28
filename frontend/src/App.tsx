@@ -21,6 +21,21 @@ const BlockWizardPage = lazy(() =>
     default: m.BlockWizardPage,
   })),
 )
+const PivotWizardPage = lazy(() =>
+  import("./features/pivots/PivotWizardPage").then((m) => ({ default: m.PivotWizardPage })),
+)
+const PivotSettingsPage = lazy(() =>
+  import("./features/pivots/PivotSettingsPage").then((m) => ({ default: m.PivotSettingsPage })),
+)
+const PivotLogsPage = lazy(() =>
+  import("./features/pivots/PivotLogsPage").then((m) => ({ default: m.PivotLogsPage })),
+)
+const PivotCostsPage = lazy(() =>
+  import("./features/pivots/PivotCostsPage").then((m) => ({ default: m.PivotCostsPage })),
+)
+const ComparePivotsPage = lazy(() =>
+  import("./features/pivots/ComparePivotsPage").then((m) => ({ default: m.ComparePivotsPage })),
+)
 const BlockSetupPage = lazy(() =>
   import("./features/blocks/BlockSetupPage").then((m) => ({
     default: m.BlockSetupPage,
@@ -246,6 +261,9 @@ export function App() {
           <Route path="/stages" element={suspended(<AllStagesPage />)} />
           <Route path="/blocks" element={suspended(<BlocksPage />)} />
           <Route path="/blocks/new" element={suspended(<BlockWizardPage />)} />
+          <Route path="/blocks/new/pivot" element={suspended(<PivotWizardPage />)} />
+          <Route path="/blocks/:blockId/pivot-setup" element={suspended(<PivotWizardPage />)} />
+          <Route path="/blocks/:blockId/pivot-settings" element={suspended(<PivotSettingsPage />)} />
           <Route path="/blocks/:blockId/edit" element={suspended(<BlockWizardPage />)} />
           <Route path="/blocks/:blockId/setup" element={suspended(<BlockSetupPage />)} />
           <Route path="/blocks/:blockId/overview" element={suspended(<OverviewPage />)} />
@@ -328,6 +346,10 @@ export function App() {
                 )}
               />
             ))}
+          {/* Pivot logs come with P2d; the placeholder is gated on pivots_gensets. */}
+          <Route path="/blocks/:blockId/pivot-logs" element={suspended(<PivotLogsPage />)} />
+          <Route path="/blocks/:blockId/pivot-costs" element={suspended(<PivotCostsPage />)} />
+          <Route path="/pivots/compare" element={suspended(<ComparePivotsPage />)} />
           <Route
             path="/ask"
             element={suspended(<PlaceholderPage titleKey="top.ask" phase="phase2" />)}

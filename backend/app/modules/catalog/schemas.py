@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, BeforeValidator, Field, field_serializer
 
-from app.modules.catalog.models import CropKind, CropScaleCode
+from app.modules.catalog.models import CropGroup, CropKind, CropScaleCode
 from app.modules.weather.models import GddMethod
 
 
@@ -54,6 +54,7 @@ class CropOut(BaseModel):
     id: uuid.UUID
     code: str
     kind: CropKind
+    group: CropGroup
     name: LocalizedName
 
 

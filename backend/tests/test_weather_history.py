@@ -36,6 +36,7 @@ def _olive(db: Session) -> Crop:
     crop = Crop(
         code="olive-history",
         kind=CropKind.perennial,
+        crop_group="tree_vine",
         sort=1,
         name_fr="Olivier",
         name_ar="زيتون",

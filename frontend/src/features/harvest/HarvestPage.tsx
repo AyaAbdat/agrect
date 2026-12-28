@@ -40,6 +40,7 @@ import {
 import { harvestErrorState } from "./errors"
 import { RegisterHarvestDrawer } from "./RegisterHarvestDrawer"
 import type { HarvestEntry, HarvestFarmSummary, HarvestList } from "./types"
+import { IfCanAdd } from "../../components/IfCanAdd"
 
 type Tab = "registration" | "forecast"
 
@@ -253,9 +254,11 @@ export function HarvestPage() {
         title={t("nav.harvest")}
         sub={t("harvest.sub")}
         actions={
-          <button type="button" className={primaryBtn} onClick={openCreate}>
-            {t("harvest.register")}
-          </button>
+          <IfCanAdd part="growth_harvest" action="add_logs">
+            <button type="button" className={primaryBtn} onClick={openCreate}>
+              {t("harvest.register")}
+            </button>
+          </IfCanAdd>
         }
       />
       <div className="flex flex-wrap gap-2">
@@ -326,9 +329,11 @@ export function HarvestPage() {
               <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
                 <p className="text-[16px] font-bold">{t("harvest.emptyTitle")}</p>
                 <p className="max-w-[420px] text-[13px] text-mut">{t("harvest.emptyText")}</p>
-                <button type="button" className={primaryBtn} onClick={openCreate}>
-                  {t("harvest.register")}
-                </button>
+                <IfCanAdd part="growth_harvest" action="add_logs">
+                  <button type="button" className={primaryBtn} onClick={openCreate}>
+                    {t("harvest.register")}
+                  </button>
+                </IfCanAdd>
               </div>
             ) : (
               <div className="mt-3 overflow-x-auto">

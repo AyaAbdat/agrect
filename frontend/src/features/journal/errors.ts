@@ -5,6 +5,7 @@ const OPERATION_ERRORS: Record<string, string> = {
   "operations.product_name_taken": "journal.errors.productNameTaken",
   "operations.product_in_use": "journal.errors.productInUse",
   "operations.min_stock_invalid": "journal.errors.minStock",
+  "operations.density_invalid": "journal.errors.density",
   "operations.block_not_in_farm": "journal.errors.block",
   "operations.valve_not_in_block": "journal.errors.valve",
   "operations.net_area_required": "journal.errors.netArea",

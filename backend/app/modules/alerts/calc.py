@@ -94,6 +94,17 @@ class TrapLevel:
 
 
 @dataclass(frozen=True)
+class GensetProblem:
+    """An unreviewed genset_problem capture on a pivot block with a linked genset (D-128)."""
+
+    capture_id: uuid.UUID
+    block_id: uuid.UUID
+    block: str
+    machine_id: uuid.UUID
+    machine: str
+
+
+@dataclass(frozen=True)
 class AlertInputs:
     now: datetime
     today: date
@@ -108,6 +119,7 @@ class AlertInputs:
     safety: list[SafetyWindow] = field(default_factory=list)
     stock: list[StockLevel] = field(default_factory=list)
     traps: list[TrapLevel] = field(default_factory=list)
+    gensets: list[GensetProblem] = field(default_factory=list)
 
 
 def _num(value: Decimal | None) -> str | None:
@@ -351,6 +363,31 @@ def weather_stale(
     ]
 
 
+def genset_problem(items: Iterable[GensetProblem]) -> list[Candidate]:
+    """A genset problem noted from the field; live until the note is reviewed (D-128).
+
+    Shown only to people with pivots_gensets; links to the genset's history.
+    Source: AGRECT 12 Dec 2026 update, section 4 (gensets).
+    """
+    return [
+        Candidate(
+            kind="genset_problem",
+            severity="warning",
+            dedupe_key=f"genset_problem:{item.capture_id}",
+            message_code="alert.genset_problem",
+            params={
+                "machine": item.machine,
+                "machine_id": str(item.machine_id),
+                "block": item.block,
+                "capture_id": str(item.capture_id),
+                "link": f"/team/machines/{item.machine_id}",
+            },
+            block_id=item.block_id,
+        )
+        for item in items
+    ]
+
+
 def evaluate(inputs: AlertInputs) -> list[Candidate]:
     """Every rule over one farm's inputs. Dedupe keys are unique within the result.
 
@@ -365,6 +402,7 @@ def evaluate(inputs: AlertInputs) -> list[Candidate]:
         *phi_active(inputs.safety, inputs.today),
         *low_stock(inputs.stock),
         *pest_above_threshold(inputs.traps, inputs.today),
+        *genset_problem(inputs.gensets),
         *weather_stale(
             inputs.has_location, inputs.last_refresh, inputs.now, inputs.weather_stale_hours
         ),

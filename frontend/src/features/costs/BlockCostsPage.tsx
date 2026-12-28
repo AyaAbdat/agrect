@@ -9,9 +9,9 @@ import { shownMoney } from "../inventories/money"
 import type { BlockCosts } from "../inventories/types"
 import { formatMediumDate } from "../weather/format"
 import { LoadError, PageSkeleton, cardClass } from "../weather/ui"
-import { MissingPricesPanel, UnitMismatchesPanel } from "./panels"
+import { FixedCostNotes, MissingPricesPanel, PartialTag, UnitMismatchesPanel } from "./panels"
 
-const SOURCES = ["product", "water", "labour", "machine", "fuel", "energy"] as const
+const SOURCES = ["product", "water", "labour", "machine", "fuel", "diesel", "genset", "energy"] as const
 
 function seasonYears(): number[] {
   const current = new Date().getFullYear()
@@ -79,14 +79,25 @@ export function BlockCostsPage() {
               <p className="mt-2 text-[22px] font-bold" dir="ltr">
                 {shownMoney(costsQuery.data, costsQuery.data.total_dzd, lang, t)} {t("common.dzd")}
               </p>
+              <PartialTag items={costsQuery.data.unpriced_count} />
             </div>
             <div className={cardClass}>
               <p className="text-[12px] text-mut">{t("costs.perHa")}</p>
               <p className="mt-2 text-[22px] font-bold" dir="ltr">
                 {shownMoney(costsQuery.data, costsQuery.data.per_ha_dzd, lang, t)} {t("common.dzd")}
               </p>
+              <PartialTag items={costsQuery.data.unpriced_count} />
             </div>
           </div>
+
+          <FixedCostNotes
+            labourCounted={costsQuery.data.labour_counted}
+            equipmentCounted={costsQuery.data.equipment_counted}
+          />
+
+          {!costsQuery.data.genset_counted ? (
+            <p className="text-[12px] text-amb">{t("costs.gensetNotSplit")}</p>
+          ) : null}
 
           <section className={cardClass}>
             <h2 className="text-[14px] font-bold">{t("costs.bySource")}</h2>
@@ -143,6 +154,28 @@ export function BlockCostsPage() {
               </div>
             )}
           </section>
+
+          {costsQuery.data.by_job.length > 0 ? (
+            <section className={cardClass}>
+              <h2 className="text-[14px] font-bold">{t("costs.byJob")}</h2>
+              <ul className="mt-2 flex flex-col text-[13px]">
+                {costsQuery.data.by_job.map((row) => (
+                  <li
+                    key={row.task_id}
+                    className="flex items-center justify-between gap-3 border-b border-line py-2 last:border-b-0"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-semibold break-words">{row.title}</span>
+                      <span className="text-[12px] text-mut">{formatMediumDate(row.date, lang)}</span>
+                    </span>
+                    <span className="shrink-0" dir="ltr">
+                      {shownMoney(row, row.dzd, lang, t)} {t("common.dzd")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           <MissingPricesPanel names={costsQuery.data.missing_prices} />
           <UnitMismatchesPanel rows={costsQuery.data.unit_mismatches} />

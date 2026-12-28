@@ -1,3 +1,5 @@
+import type { DoneBy } from "../team/types"
+
 export type PreharvestWarning = {
   product: string
   spray_date: string
@@ -42,6 +44,7 @@ export type HarvestEntry = {
   source: "calculated"
   quality: HarvestQuality | null
   preharvest_warning: PreharvestWarning | null
+  done_by?: DoneBy | null
   version: number
   created_at: string
   updated_at: string

@@ -50,7 +50,9 @@ export type StockItem = {
 export type Stock = { items: StockItem[] }
 
 export type UnitMismatch = {
-  operation_id: string
+  /** The record with the line: an operation, or a pivot log. */
+  operation_id: string | null
+  pivot_log_id: string | null
   block_id: string
   block_name: string
   date: string
@@ -66,8 +68,14 @@ export type BlockCosts = {
   per_ha_dzd: string | null
   by_source: Record<string, string>
   by_operation: CostByOperation[]
+  by_job: { task_id: string; date: string; title: string; dzd: string }[]
+  labour_counted: boolean
+  equipment_counted: boolean
   missing_prices: string[]
+  /** Above 0 the total and per ha are partial. */
+  unpriced_count: number
   unit_mismatches: UnitMismatch[]
+  genset_counted: boolean
 }
 
 export type FarmCostBlock = {
@@ -76,12 +84,19 @@ export type FarmCostBlock = {
   total_dzd: string
   per_ha_dzd: string | null
   by_source: Record<string, string>
+  unpriced_count: number
+  money_hidden?: boolean
 }
 export type FarmCosts = {
   season: number
   blocks: FarmCostBlock[]
+  /** Jobs without a block and unsplit genset costs; null for people who see only some blocks. */
+  without_block: { total_dzd: string; by_source: Record<string, string>; unpriced_count: number } | null
+  labour_counted: boolean
+  equipment_counted: boolean
   total_dzd: string
   per_ha_dzd: string | null
   missing_prices: string[]
+  unpriced_count: number
   unit_mismatches: UnitMismatch[]
 }

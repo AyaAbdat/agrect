@@ -55,12 +55,15 @@ class SprayRecordsOut(ApiModel):
 
 
 class FertiliserRecordOut(ApiModel):
-    operation_id: uuid.UUID
+    # One of the two: an operation, or a pivot fertigation log (D-128).
+    operation_id: uuid.UUID | None
+    pivot_log_id: uuid.UUID | None = None
     date: date
     blocks: list[RecordBlockOut]
     type: str
     products: list[RecordProductOut]
-    area_ha: Decimal
+    # Null only for a pivot log whose block has no net area yet (D-128).
+    area_ha: Decimal | None
     n_kg_ha: Decimal | None
     p2o5_kg_ha: Decimal | None
     k2o_kg_ha: Decimal | None
@@ -75,6 +78,8 @@ class FertiliserSummaryOut(ApiModel):
     area_ha: Decimal | None
     missing_fields: int
     source: Literal["calculated"] = "calculated"
+    # D-128: not_enough_data (nutrients null) when a block with nutrients has no net area.
+    label: Literal["calculated", "not_enough_data"] = "calculated"
 
 
 class FertiliserRecordsOut(ApiModel):

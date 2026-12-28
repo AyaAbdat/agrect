@@ -12,6 +12,8 @@ import { useTranslation } from "react-i18next"
 import { Drawer } from "../../components/Drawer"
 import { apiSend } from "../../lib/api"
 import type { BlockListItem } from "../blocks/types"
+import { usePivot } from "../pivots/api"
+import { useAuth } from "../../app/auth"
 import {
   ChoiceChip,
   FieldError,
@@ -106,6 +108,11 @@ export function QuickCaptureDrawer({
   const [row, setRow] = useState("")
   const [position, setPosition] = useState("")
   const [category, setCategory] = useState<CaptureCategory | null>(null)
+  const { access } = useAuth()
+  const chosenBlock = blocks.find((block) => block.id === blockId)
+  // D-128: "Genset problem" only on a pivot block whose pivot has a genset linked.
+  const pivotQuery = usePivot(chosenBlock?.id, chosenBlock?.irrigation_kind === "pivot" && access.parts.includes("pivots_gensets"))
+  const hasGenset = pivotQuery.data !== undefined && pivotQuery.data !== null && pivotQuery.data.genset_machine_id !== null
 
   const [submitting, setSubmitting] = useState(false)
   const [uploadPct, setUploadPct] = useState<number | null>(null)
@@ -735,7 +742,7 @@ export function QuickCaptureDrawer({
             {t("captures.categoryLabel")}
           </span>
           <div className="flex flex-wrap gap-2">
-            {CAPTURE_CATEGORIES.map((cat) => (
+            {[...CAPTURE_CATEGORIES, ...(hasGenset || category === "genset_problem" ? (["genset_problem"] as const) : [])].map((cat) => (
               <ChoiceChip
                 key={cat}
                 selected={category === cat}

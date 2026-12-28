@@ -5,7 +5,7 @@ Source: AGRECT system design — Equipment.
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 
@@ -45,6 +45,27 @@ def current_engine_hours(reading_h: Decimal, use_hours_since_reading: Iterable[D
     for hours in use_hours_since_reading:
         total += _require_non_negative(hours, "hours", "equipment.hours_invalid")
     return total
+
+
+def job_after_reading(
+    job_date: date,
+    logged_at: datetime | None,
+    reading_date: date | None,
+    reading_set_at: datetime | None,
+) -> bool:
+    """Whether a job's hours come on top of the last hour-meter reading.
+
+    A job of a later day counts; a job of an earlier day is already in the reading. On the day
+    of the reading (or when the reading has no date) a job counts when it was logged after the
+    reading was entered. Unknown entry time: same day does not count, no date counts.
+
+    Source: D-129.
+    """
+    if reading_date is not None and job_date != reading_date:
+        return job_date > reading_date
+    if reading_set_at is None or logged_at is None:
+        return reading_date is None
+    return logged_at > reading_set_at
 
 
 @dataclass(frozen=True)

@@ -2,7 +2,7 @@
 
 ## Current state
 
-Phone version and offline entry done (T78–T79)
+Planting fields by crop group done (P4, D-134)
 
 ## Done
 
@@ -65,6 +65,14 @@ Phone version and offline entry done (T78–T79)
 - T73 scores: plan vs actual per block (water, crop, soil), 8-week trend
 - T74–T77 compliance water permits, farm map features, audit pack (print to PDF + attachments zip), certificate files on qualifications
 - T78–T79 phone version (bottom tabs, menu, stacked pages, block chips) and offline entry with sync
+- Access phase 1: per-person access (8 parts, blocks, view/add, actions), money switches, invites, admin console, done by on records
+- P1-finish: done by on harvest entries and completed tasks (set when a task is marked done, cleared when reopened); add buttons hidden without add access (IfCanAdd)
+- P2a farm border: points by map tap, device location or typed coordinates; area and perimeter from PostGIS; dashed on Blocks map and Maps page
+- P2b center pivots (backend): circle blocks (center + edge, PostGIS radius and buffer), pivot settings, speed calibration with the estimate rule, pluviometry, manual hour meter, settings history with old/new values (record_version.diff)
+- P2d pivot logs: irrigation and fertigation runs (hours or circles, the other calculated), hour meter counted up with history, fertigation stock moves and Records › fertiliser, g/L and nutrients per ha (block net area only; litre products through the label density, migration 0044) with live preview, genset upkeep log (refuel, oil change, parts, repair), genset problem capture → alert for pivots and gensets; P2d-fix: logs keep the density, analysis and net area used at save time (migration 0045), start time in the farm's time zone
+- P3a cost settings: dated wage and machine rates, count labour / count equipment switches (applied to every period), powered machines and implements, finished tasks with hours, tractor and implement that move the hour meter and post costs, Inventories › Cost settings tab (migration 0046); finished tasks keep the job and rates used when marked done (migration 0047, D-130); journal operations keep the jobs and rates used when saved (migration 0048, D-131)
+- P3b pivot costs: season or date range, totals by source, per ha, per mm of water (running costs only), diesel L/h, missing prices; Compare pivots table; pivot logs keep their genset and its rate (migration 0049, D-132); shared genset diesel and running cost split by run hours, time together counted once; farm and block costs include pivot logs and gensets; partial label when prices are missing (D-133)
+- P4 planting fields by crop group: cereal, trees and vines, forage, vegetables, industrial crops (migration 0050, D-134); plant density from spacing; season or exact planting date; training step only for trees and vines; cuts log for perennial forage; sprinkler settings instead of drip on pivot block setup
 
 ## Next
 

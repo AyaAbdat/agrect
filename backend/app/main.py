@@ -28,14 +28,17 @@ from app.modules.equipment.router import farm_router as equipment_farm_router
 from app.modules.equipment.router import machine_router as equipment_machine_router
 from app.modules.equipment.router import maintenance_router as equipment_maintenance_router
 from app.modules.farms.router import router as farms_router
+from app.modules.forage.router import router as forage_router
 from app.modules.harvest.router import calc_router as harvest_calc_router
 from app.modules.harvest.router import catalog_router as harvest_catalog_router
 from app.modules.harvest.router import farm_router as harvest_farm_router
 from app.modules.harvest.router import router as harvest_router
 from app.modules.inputs.router import blocks_router as inputs_blocks_router
 from app.modules.inputs.router import farm_router as inputs_farm_router
+from app.modules.inputs.router import machine_rate_router as inputs_machine_rate_router
 from app.modules.inputs.router import price_router as inputs_price_router
 from app.modules.inputs.router import stock_move_router as inputs_stock_move_router
+from app.modules.inputs.router import worker_rate_router as inputs_worker_rate_router
 from app.modules.labour.router import farm_router as labour_farm_router
 from app.modules.labour.router import worker_router as labour_worker_router
 from app.modules.maps.router import blocks_router as maps_blocks_router
@@ -49,6 +52,8 @@ from app.modules.pests.router import blocks_router as pests_blocks_router
 from app.modules.phenology.router import blocks_router as phenology_blocks_router
 from app.modules.phenology.router import farm_router as phenology_summary_router
 from app.modules.phenology.router import seasons_router as phenology_seasons_router
+from app.modules.pivots.router import blocks_router as pivots_blocks_router
+from app.modules.pivots.router import farm_router as pivots_farm_router
 from app.modules.plans.router import blocks_router as plans_blocks_router
 from app.modules.plans.router import farm_router as plans_farm_router
 from app.modules.records.router import farm_router as records_farm_router
@@ -62,6 +67,7 @@ from app.modules.station.router import farm_router as station_farm_router
 from app.modules.station.router import pump_router as station_pump_router
 from app.modules.station.router import source_router as station_source_router
 from app.modules.tasks.router import farm_router as tasks_farm_router
+from app.modules.tasks.router import machines_router as tasks_machines_router
 from app.modules.timeline.router import farm_router as timeline_farm_router
 from app.modules.weather.router import blocks_router as weather_blocks_router
 from app.modules.weather.router import router as weather_router
@@ -125,6 +131,7 @@ def create_app() -> FastAPI:
     app.include_router(station_pump_router, prefix="/v1")
     app.include_router(station_source_router, prefix="/v1")
     app.include_router(harvest_router, prefix="/v1")
+    app.include_router(forage_router, prefix="/v1")
     app.include_router(harvest_farm_router, prefix="/v1")
     app.include_router(harvest_catalog_router, prefix="/v1")
     app.include_router(harvest_calc_router, prefix="/v1")
@@ -135,6 +142,8 @@ def create_app() -> FastAPI:
     app.include_router(operations_calc_router, prefix="/v1")
     app.include_router(inputs_farm_router, prefix="/v1")
     app.include_router(inputs_price_router, prefix="/v1")
+    app.include_router(inputs_machine_rate_router, prefix="/v1")
+    app.include_router(inputs_worker_rate_router, prefix="/v1")
     app.include_router(inputs_stock_move_router, prefix="/v1")
     app.include_router(inputs_blocks_router, prefix="/v1")
     app.include_router(labour_farm_router, prefix="/v1")
@@ -150,10 +159,13 @@ def create_app() -> FastAPI:
     app.include_router(dashboards_farm_router, prefix="/v1")
     app.include_router(captures_farm_router, prefix="/v1")
     app.include_router(plans_blocks_router, prefix="/v1")
+    app.include_router(pivots_blocks_router, prefix="/v1")
+    app.include_router(pivots_farm_router, prefix="/v1")
     app.include_router(plans_farm_router, prefix="/v1")
     app.include_router(records_farm_router, prefix="/v1")
     app.include_router(people_farm_router, prefix="/v1")
     app.include_router(tasks_farm_router, prefix="/v1")
+    app.include_router(tasks_machines_router, prefix="/v1")
     app.include_router(maps_blocks_router, prefix="/v1")
     app.include_router(pests_blocks_router, prefix="/v1")
     app.include_router(scores_farm_router, prefix="/v1")

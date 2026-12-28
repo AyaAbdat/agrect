@@ -9,6 +9,7 @@ import { settingsNav, settingsPath } from "../../app/navigation"
 import { SatelliteMap, type MarkerPosition } from "../../components/map/SatelliteMap"
 import { ApiError, apiGet, apiSend } from "../../lib/api"
 import { crumbClass, navItemClass, sectionLabelClass } from "../../lib/navStyles"
+import { FarmBorderCard } from "./FarmBorderCard"
 import {
   FieldError,
   FieldLabel,
@@ -370,6 +371,11 @@ export function FarmDetailsPage() {
                 </Button>
               </div>
             </form>
+          ) : null}
+          {farmQuery.isSuccess ? (
+            <div className="mt-5">
+              <FarmBorderCard />
+            </div>
           ) : null}
         </section>
       </div>

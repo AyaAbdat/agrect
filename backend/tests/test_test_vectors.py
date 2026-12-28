@@ -15,8 +15,18 @@ EXPECTED_IDS = [
     "registry.density",
     "registry.round_down",
     "registry.drip_flow",
+    "registry.plant_density",
     "records.harvest_crates",
     "records.product_concentration",
+    "pivot.hours_estimated",
+    "pivot.hours_calibrated",
+    "pivot.pluviometry",
+    "pivot.mm_applied",
+    "pivot.concentration_g_l",
+    "pivot.nutrient_kg_ha",
+    "pivot.product_kg_liquid",
+    "pivot.concentration_g_l_liquid",
+    "pivot.nutrient_kg_ha_liquid",
 ]
 
 

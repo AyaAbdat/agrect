@@ -17,6 +17,8 @@ class CaptureCategory(enum.StrEnum):
     equipment = "equipment"
     labour = "labour"
     harvest = "harvest"
+    # D-128: only on a pivot block with a linked genset; raises an alert.
+    genset_problem = "genset_problem"
 
 
 class CaptureKind(enum.StrEnum):

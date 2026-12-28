@@ -66,6 +66,7 @@ class ProductIn(BaseModel):
     nutrient_n_pct: OptionalDecimal = None
     nutrient_p2o5_pct: OptionalDecimal = None
     nutrient_k2o_pct: OptionalDecimal = None
+    density_kg_l: OptionalDecimal = None
     preharvest_interval_days: int | None = Field(default=None, ge=0)
     reentry_h: int | None = Field(default=None, ge=0)
     min_stock: OptionalDecimal = None
@@ -79,6 +80,7 @@ class ProductPatch(BaseModel):
     nutrient_n_pct: OptionalDecimal = None
     nutrient_p2o5_pct: OptionalDecimal = None
     nutrient_k2o_pct: OptionalDecimal = None
+    density_kg_l: OptionalDecimal = None
     preharvest_interval_days: int | None = Field(default=None, ge=0)
     reentry_h: int | None = Field(default=None, ge=0)
     min_stock: OptionalDecimal = None
@@ -95,6 +97,7 @@ class ProductOut(ApiModel):
     nutrient_n_pct: Decimal | None
     nutrient_p2o5_pct: Decimal | None
     nutrient_k2o_pct: Decimal | None
+    density_kg_l: Decimal | None
     preharvest_interval_days: int | None
     reentry_h: int | None
     min_stock: Decimal | None

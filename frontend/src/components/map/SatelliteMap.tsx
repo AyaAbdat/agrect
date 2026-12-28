@@ -16,6 +16,7 @@ import {
 import { useAuth } from "../../app/auth"
 import { Button } from "@/components/ui/button"
 import { apiGet } from "../../lib/api"
+import { borderKey, borderPath, type FarmBorder } from "../../features/settings/border"
 import type { GeoLine, GeoPolygon, MapGeometry } from "./geometry"
 import markerIcon from "leaflet/dist/images/marker-icon.png"
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png"
@@ -44,6 +45,14 @@ const OUTLINE_STYLE: L.PathOptions = {
   weight: 2,
   fillColor: "#1B4332",
   fillOpacity: 0.2,
+}
+
+// Farm border (D-126): a dashed outline, never filled, never clickable.
+const BORDER_STYLE: L.PathOptions = {
+  color: "#FFFFFF",
+  weight: 2,
+  dashArray: "6 6",
+  fill: false,
 }
 
 const LINE_STYLE: L.PathOptions = {
@@ -127,6 +136,10 @@ type SatelliteMapProps = {
   points?: MapPoint[]
   onPointClick?: (id: string) => void
   onMapClick?: (value: MarkerPosition) => void
+  /** The farm border to draw as a dashed outline (the editor passes its own points). */
+  border?: MarkerPosition[] | null
+  /** Load and draw the farm's saved border (Blocks map, Maps page). */
+  showFarmBorder?: boolean
 }
 
 const DEFAULT_MARKER_CENTER: [number, number] = [36.7538, 3.0588]
@@ -479,6 +492,8 @@ export function SatelliteMap({
   points = [],
   onPointClick,
   onMapClick,
+  border = null,
+  showFarmBorder = false,
 }: SatelliteMapProps) {
   const { t, i18n } = useTranslation()
   const zoomAt = i18n.dir() === "rtl" ? "topleft" : "topright"
@@ -489,6 +504,15 @@ export function SatelliteMap({
     queryFn: () => apiGet<FarmPoint>(`/v1/farms/${currentFarmId}`),
     enabled: currentFarmId !== null && !markerMode,
   })
+  const borderQuery = useQuery({
+    queryKey: borderKey(currentFarmId),
+    queryFn: () => apiGet<FarmBorder>(borderPath(currentFarmId ?? "")),
+    enabled: currentFarmId !== null && showFarmBorder && border === null,
+  })
+  const borderRing: [number, number][] =
+    border !== null
+      ? border.map((point) => [point.lat, point.lon])
+      : (borderQuery.data?.points ?? []).map((point) => [Number(point.lat), Number(point.lon)])
   const [tool, setTool] = useState<DrawTool | null>(() =>
     drawing && initial?.outline == null ? "outline" : null,
   )
@@ -546,6 +570,9 @@ export function SatelliteMap({
           <TileLayer url={TILES} maxZoom={19} attribution={ATTRIBUTION} />
           <ZoomControl key={zoomAt} position={zoomAt} />
           {fitTo !== null ? <FitToOutline outline={fitTo} /> : null}
+          {borderRing.length >= 2 ? (
+            <Polygon positions={borderRing} interactive={false} pathOptions={BORDER_STYLE} />
+          ) : null}
           {drawing && blocks.length > 0 ? (
             <BlockShapes blocks={blocks} interactive={false} />
           ) : null}

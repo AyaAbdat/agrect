@@ -4,12 +4,13 @@ Display rounding lives here. Calculations keep full Decimal precision.
 """
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, BeforeValidator, Field, field_serializer
 
+from app.modules.catalog.models import CropGroup
 from app.modules.catalog.schemas import LocalizedName
 from app.modules.registry.models import (
     BlockStatus,
@@ -64,11 +65,12 @@ def _format_places(value: Decimal | None, places: int) -> str | None:
 
 
 class PlantingPreviewIn(BaseModel):
-    mode: Literal["spacing", "density", "count"]
+    mode: Literal["spacing", "density", "count", "plants"]
     row_spacing_m: DecimalInput | None = None
     tree_spacing_m: DecimalInput | None = None
     trees_per_ha: IntInput | None = None
     trees_count: IntInput | None = None
+    plant_spacing_m: DecimalInput | None = None
     net_area_ha: DecimalInput | None = None
 
 
@@ -76,11 +78,16 @@ class PlantingPreviewOut(BaseModel):
     trees_per_ha: int | None
     tree_spacing_m: Decimal | None
     trees_in_block: int | None
+    plant_density_plants_ha: Decimal | None = None
     source: Literal["calculated"] = "calculated"
 
     @field_serializer("tree_spacing_m")
     def serialize_spacing(self, value: Decimal | None) -> str | None:
         return _format_places(value, 2)
+
+    @field_serializer("plant_density_plants_ha")
+    def serialize_plant_density(self, value: Decimal | None) -> str | None:
+        return _format_places(value, 0)
 
 
 class ValveIn(BaseModel):
@@ -182,8 +189,19 @@ def format_spacing_m(value: Decimal | None) -> str | None:
 SourceLabel = Literal["entered", "calculated"]
 
 
+class LatLon(BaseModel):
+    """A WGS84 point, latitude first (circle center or edge point, D-127)."""
+
+    lat: Annotated[DecimalInput, Field(ge=-90, le=90)]
+    lon: Annotated[DecimalInput, Field(ge=-180, le=180)]
+
+
 class BlockCreate(BaseModel):
     name: str = Field(min_length=1, max_length=255)
+    shape: Literal["polygon", "circle"] = "polygon"
+    center: LatLon | None = None
+    edge: LatLon | None = None
+    irrigation_kind: Literal["drip", "pivot"] = "drip"
     outline: dict[str, Any] | None = None
     row_line: dict[str, Any] | None = None
     net_area_ha: DecimalInput | None = None
@@ -195,6 +213,10 @@ class BlockCreate(BaseModel):
 
 class BlockUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=255)
+    shape: Literal["polygon", "circle"] | None = None
+    center: LatLon | None = None
+    edge: LatLon | None = None
+    irrigation_kind: Literal["drip", "pivot"] | None = None
     outline: dict[str, Any] | None = None
     row_line: dict[str, Any] | None = None
     net_area_ha: DecimalInput | None = None
@@ -212,6 +234,7 @@ class BlockArchive(BaseModel):
 class BlockCropOut(BaseModel):
     id: uuid.UUID
     code: str
+    group: CropGroup
     name: LocalizedName
 
 
@@ -219,12 +242,15 @@ class BlockSources(BaseModel):
     gross_area_ha: Literal["calculated"] = "calculated"
     row_bearing_deg: Literal["calculated"] = "calculated"
     net_area_ha: Literal["entered"] = "entered"
+    radius_m: Literal["calculated"] = "calculated"
 
 
 class BlockListItem(BaseModel):
     id: uuid.UUID
     name: str
     status: BlockStatus
+    shape: Literal["polygon", "circle"] = "polygon"
+    irrigation_kind: Literal["drip", "pivot"] = "drip"
     crop: BlockCropOut | None
     gross_area_ha: str | None
     net_area_ha: str | None
@@ -246,6 +272,17 @@ class PlantingIn(BaseModel):
     trees_per_ha: IntInput | None = None
     trees_count: IntInput | None = None
     area_ha: DecimalInput | None = None
+    sowing_date: date | None = None
+    seeding_rate_kg_ha: DecimalInput | None = None
+    planting_date_mode: Literal["season", "exact"] | None = None
+    planting_date: date | None = None
+    forage_cycle: Literal["annual", "perennial"] | None = None
+    establishment_year: IntInput | None = None
+    vegetable_setting: Literal["open_field", "greenhouse"] | None = None
+    establishment: Literal["direct_seeding", "transplanting"] | None = None
+    transplant_date: date | None = None
+    plants_per_ha: IntInput | None = None
+    plant_spacing_m: DecimalInput | None = None
 
 
 class PlantingsPut(BaseModel):
@@ -259,6 +296,10 @@ class PlantingSources(BaseModel):
     trees_per_ha: SourceLabel | None = None
     trees_count: SourceLabel | None = None
     area_ha: SourceLabel | None = None
+    seeding_rate_kg_ha: SourceLabel | None = None
+    plants_per_ha: SourceLabel | None = None
+    plant_spacing_m: SourceLabel | None = None
+    plant_density_plants_ha: SourceLabel | None = None
 
 
 class PlantingOut(BaseModel):
@@ -273,12 +314,32 @@ class PlantingOut(BaseModel):
     trees_per_ha: int | None
     trees_count: int | None
     area_ha: Decimal | None
+    sowing_date: date | None
+    seeding_rate_kg_ha: Decimal | None
+    planting_date_mode: Literal["season", "exact"] | None
+    planting_date: date | None
+    forage_cycle: Literal["annual", "perennial"] | None
+    establishment_year: int | None
+    vegetable_setting: Literal["open_field", "greenhouse"] | None
+    establishment: Literal["direct_seeding", "transplanting"] | None
+    transplant_date: date | None
+    plants_per_ha: int | None
+    plant_spacing_m: Decimal | None
+    plant_density_plants_ha: Decimal | None
     sort: int
     sources: PlantingSources
 
-    @field_serializer("row_spacing_m", "tree_spacing_m")
+    @field_serializer("row_spacing_m", "tree_spacing_m", "seeding_rate_kg_ha")
     def serialize_spacing(self, value: Decimal | None) -> str | None:
         return format_spacing_m(value)
+
+    @field_serializer("plant_spacing_m")
+    def serialize_plant_spacing(self, value: Decimal | None) -> str | None:
+        return _format_places(value, 3)
+
+    @field_serializer("plant_density_plants_ha")
+    def serialize_plant_density(self, value: Decimal | None) -> str | None:
+        return _format_places(value, 0)
 
     @field_serializer("area_ha")
     def serialize_area(self, value: Decimal | None) -> str | None:
@@ -391,6 +452,8 @@ class BlockValveOut(BaseModel):
 
 class BlockOut(BlockListItem):
     outline: dict[str, Any] | None
+    center: LatLon | None = None
+    radius_m: str | None = None
     row_line: dict[str, Any] | None
     row_bearing_deg: str | None
     rows_total: int | None
@@ -408,6 +471,7 @@ class BlockHistoryOut(BaseModel):
     entity_id: uuid.UUID
     version: int
     changed_fields: list[str]
+    diff: dict[str, list[Any]] | None = None
     reason: str | None
     user_id: uuid.UUID
     changed_at: datetime

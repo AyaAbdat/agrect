@@ -161,6 +161,7 @@ def test_planting_missing_optional_is_null(
         "trees_per_ha": None,
         "tree_spacing_m": None,
         "trees_in_block": None,
+        "plant_density_plants_ha": None,
         "source": "calculated",
     }
 

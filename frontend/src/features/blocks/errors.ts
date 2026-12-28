@@ -1,4 +1,13 @@
+export const PLANTING_ERROR_KEYS: Record<string, string> = {
+  "planting.field_not_for_group": "blocks.errors.notForGroup",
+  "planting.crop_required": "blocks.errors.cropRequired",
+  "planting.year_mismatch": "blocks.errors.yearMismatch",
+  "planting.date_out_of_range": "blocks.errors.dateRange",
+  "planting.value_too_large": "blocks.errors.tooLarge",
+}
+
 const BLOCK_ERROR_KEYS: Record<string, string> = {
+  ...PLANTING_ERROR_KEYS,
   "block.name_required": "blocks.errors.nameRequired",
   "block.name_taken": "blocks.errors.nameTaken",
   "block.net_area_must_be_positive": "blocks.errors.netPositive",
@@ -22,6 +31,9 @@ export function blockErrorKey(code: string): string {
   }
   return "blocks.errors.save"
 }
+
+/** The message for a planting field error from the API. */
+export const plantingErrorKey = blockErrorKey
 
 export function isPositiveDecimal(value: string): boolean {
   const normalized = value.trim().replace(",", ".")

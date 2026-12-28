@@ -5,6 +5,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link, useNavigate } from "react-router"
 import { SatelliteMap } from "../../components/map/SatelliteMap"
+import { Modal } from "../../components/Modal"
 import { useAuth } from "../../app/auth"
 import { apiGet } from "../../lib/api"
 import { formatNumber } from "../../lib/format"
@@ -31,14 +32,42 @@ function SideCards() {
   )
 }
 
+const choiceClass =
+  "flex min-h-11 w-full flex-col items-start rounded-xl border border-line bg-white px-4 py-3 text-start hover:border-pri"
+
+/** Blocks › Add: a drip block (the existing wizard) or a pivot (D-127). */
 function AddBlockLink() {
   const { t } = useTranslation()
   const { access } = useAuth()
+  const [open, setOpen] = useState(false)
   if (!canAdd(access, "blocks_maps")) return null
+  const pivotAllowed = canAdd(access, "pivots_gensets")
   return (
-    <Link to="/blocks/new" className={addClass}>
-      {t("blocks.add")}
-    </Link>
+    <>
+      <button type="button" className={addClass} onClick={() => setOpen(true)}>
+        {t("blocks.add")}
+      </button>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        labelledBy="add-block-title"
+        title={t("pivots.add.title")}
+        sub={t("pivots.add.sub")}
+      >
+        <div className="flex flex-col gap-2">
+          <Link to="/blocks/new" className={choiceClass}>
+            <span className="text-[14px] font-bold">{t("pivots.add.drip")}</span>
+            <span className="text-[12px] text-mut">{t("pivots.add.dripText")}</span>
+          </Link>
+          {pivotAllowed ? (
+            <Link to="/blocks/new/pivot" className={choiceClass}>
+              <span className="text-[14px] font-bold">{t("pivots.add.pivot")}</span>
+              <span className="text-[12px] text-mut">{t("pivots.add.pivotText")}</span>
+            </Link>
+          ) : null}
+        </div>
+      </Modal>
+    </>
   )
 }
 
@@ -140,6 +169,7 @@ export function BlocksPage() {
         <SatelliteMap
           height={600}
           blocks={blocks}
+          showFarmBorder
           onBlockClick={(id) => void navigate(`/blocks/${id}/setup`)}
         />
         {blocks.length === 0 ? (

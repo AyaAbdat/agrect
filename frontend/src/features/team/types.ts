@@ -130,11 +130,26 @@ export type MachineStatus = "ok" | "repair"
 export const MACHINE_TYPES: MachineType[] = ["tractor", "sprayer", "combine", "other"]
 export const MACHINE_STATUSES: MachineStatus[] = ["ok", "repair"]
 
+/** powered: has an engine and an hour meter; implement: pulled, neither (D-129). */
+export type MachineCategory = "powered" | "implement"
+export type FuelType = "diesel" | "petrol" | "gas" | "electric"
+export const MACHINE_CATEGORIES: MachineCategory[] = ["powered", "implement"]
+export const FUEL_TYPES: FuelType[] = ["diesel", "petrol", "gas", "electric"]
+
 export type Machine = {
   id: string
   farm_id: string
   type: MachineType
   name: string
+  category: MachineCategory
+  fuel_type: FuelType | null
+  assigned_block_id: string | null
+  working_width_m: string | null
+  wear_parts: string | null
+  next_service_h: string | null
+  purchase_dzd: string | null
+  purchase_date: string | null
+  money_hidden?: boolean
   status: MachineStatus
   engine_hours_reading: string | null
   reading_date: string | null
@@ -146,6 +161,7 @@ export type Machine = {
 export type MachineListItem = Machine & {
   current_engine_hours: string | null
   current_engine_hours_source: "calculated" | null
+  next_service_due: boolean | null
   maintenance: MaintenanceItem[]
 }
 
@@ -189,6 +205,8 @@ export type MaintenanceList = {
 export type MachineSeasonUse = {
   season: number
   uses_count: number
+  jobs_count: number
+  job_hours: string
   hours: string
   fuel_l: string
   area_ha: string
