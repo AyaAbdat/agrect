@@ -133,6 +133,8 @@ type SatelliteMapProps = {
   marker?: MarkerPosition | null
   onMarkerChange?: (value: MarkerPosition) => void
   fitTo?: GeoPolygon | null
+  /** Moves the view to this point when it is not already visible. */
+  focus?: MarkerPosition | null
   points?: MapPoint[]
   onPointClick?: (id: string) => void
   onMapClick?: (value: MarkerPosition) => void
@@ -353,6 +355,14 @@ function FitToOutline({ outline }: { outline: GeoPolygon }) {
   return null
 }
 
+function FocusOn({ lat, lon }: MarkerPosition) {
+  const map = useMap()
+  useEffect(() => {
+    if (!map.getBounds().contains([lat, lon])) map.setView([lat, lon], Math.max(map.getZoom(), 16))
+  }, [map, lat, lon])
+  return null
+}
+
 function PointMarkers({
   points,
   onPointClick,
@@ -489,6 +499,7 @@ export function SatelliteMap({
   marker,
   onMarkerChange,
   fitTo = null,
+  focus = null,
   points = [],
   onPointClick,
   onMapClick,
@@ -570,6 +581,7 @@ export function SatelliteMap({
           <TileLayer url={TILES} maxZoom={19} attribution={ATTRIBUTION} />
           <ZoomControl key={zoomAt} position={zoomAt} />
           {fitTo !== null ? <FitToOutline outline={fitTo} /> : null}
+          {focus !== null ? <FocusOn lat={focus.lat} lon={focus.lon} /> : null}
           {borderRing.length >= 2 ? (
             <Polygon positions={borderRing} interactive={false} pathOptions={BORDER_STYLE} />
           ) : null}

@@ -498,3 +498,135 @@ def test_journal_lists_captures(client: TestClient, media_dir: Path, owner: Owne
         f"/v1/blocks/{block_id}/journal", headers=headers, params={"types": "harvest"}
     ).json()
     assert without["items"] == []
+
+
+# --- P5b: "Add my location" (D-135) ----------------------------------------------------
+
+
+def _square(client: TestClient, farm: Farm, headers: dict[str, str], name: str, size: float) -> str:
+    """A square block of `size` degrees whose south-west corner is 35.6 N, 4.2 E."""
+    west, south = 4.2, 35.6
+    ring = [
+        [west, south],
+        [west + size, south],
+        [west + size, south + size],
+        [west, south + size],
+        [west, south],
+    ]
+    created = client.post(
+        f"/v1/farms/{farm.id}/blocks",
+        headers=headers,
+        json={"name": name, "outline": {"type": "Polygon", "coordinates": [ring]}},
+    )
+    assert created.status_code == 201, created.text
+    return created.json()["id"]
+
+
+def _circle(client: TestClient, farm: Farm, headers: dict[str, str]) -> str:
+    """A pivot circle of about 400 m around 36.0 N, 3.0 E."""
+    created = client.post(
+        f"/v1/farms/{farm.id}/blocks",
+        headers=headers,
+        json={
+            "name": "Pivot 1",
+            "shape": "circle",
+            "center": {"lat": "36.0", "lon": "3.0"},
+            "edge": {"lat": "36.0", "lon": "3.004446"},
+            "irrigation_kind": "pivot",
+        },
+    )
+    assert created.status_code == 201, created.text
+    return created.json()["id"]
+
+
+def _note(client: TestClient, farm: Farm, headers: dict[str, str], **fields: str):
+    return _post(client, farm, headers, kind="text", category="crop", caption="Seen", **fields)
+
+
+def test_location_finds_the_block(client: TestClient, media_dir: Path, owner: Owner) -> None:
+    farm, headers, _ = owner
+    square = _square(client, farm, headers, "Square", 0.004)
+    pivot = _circle(client, farm, headers)
+
+    inside = _note(client, farm, headers, lat="35.6021234", lon="4.202", accuracy_m="4.26")
+    assert inside.status_code == 201, inside.text
+    body = inside.json()
+    assert body["block_id"] == square
+    assert (body["lat"], body["lon"], body["accuracy_m"]) == ("35.602123", "4.202000", "4.3")
+
+    # 300 m east of the pivot's center: in the circle. 45 degrees at its bounding square: not.
+    assert _note(client, farm, headers, lat="36.0", lon="3.0033").json()["block_id"] == pivot
+    assert _note(client, farm, headers, lat="36.0034", lon="3.0042").json()["block_id"] is None
+
+    outside = _note(client, farm, headers, lat="35.7", lon="4.3").json()
+    assert outside["block_id"] is None
+    assert (outside["lat"], outside["accuracy_m"]) == ("35.700000", None)
+
+    # The person's own choice stays, wherever the point is.
+    chosen = _note(client, farm, headers, lat="35.602", lon="4.202", block_id=pivot).json()
+    assert chosen["block_id"] == pivot and chosen["lat"] == "35.602000"
+
+    without = _note(client, farm, headers).json()
+    assert (without["block_id"], without["lat"], without["lon"]) == (None, None, None)
+
+    listed = client.get(f"/v1/farms/{farm.id}/captures?block_id={square}", headers=headers)
+    assert [(c["lat"], c["accuracy_m"]) for c in listed.json()["captures"]] == [
+        ("35.602123", "4.3")
+    ]
+
+
+def test_location_picks_the_smallest_active_block(
+    client: TestClient, media_dir: Path, owner: Owner, stranger: Owner
+) -> None:
+    farm, headers, _ = owner
+    other_farm, other_headers, _ = stranger
+    _square(client, other_farm, other_headers, "Not ours", 0.001)
+    big = _square(client, farm, headers, "Big", 0.004)
+    small = _square(client, farm, headers, "Small", 0.002)
+    point = {"lat": "35.6005", "lon": "4.2005"}
+    assert _note(client, farm, headers, **point).json()["block_id"] == small
+    archived = client.post(f"/v1/blocks/{small}/archive", headers={**headers, "If-Match": "1"})
+    assert archived.status_code == 200, archived.text
+    assert _note(client, farm, headers, **point).json()["block_id"] == big
+
+
+@pytest.mark.parametrize(
+    ("fields", "error"),
+    [
+        ({"lat": "91", "lon": "4"}, {"lat": "capture.lat_out_of_range"}),
+        ({"lat": "35", "lon": "-180.5"}, {"lon": "capture.lon_out_of_range"}),
+        (
+            {"lat": "NaN", "lon": "x"},
+            {"lat": "capture.lat_out_of_range", "lon": "capture.lon_out_of_range"},
+        ),
+        ({"lat": "35"}, {"lon": "capture.location_incomplete"}),
+        ({"accuracy_m": "4"}, {"lat": "capture.location_incomplete"}),
+        ({"lat": "35", "lon": "4", "accuracy_m": "-1"}, {"accuracy_m": "capture.accuracy_invalid"}),
+    ],
+)
+def test_location_errors(
+    client: TestClient, media_dir: Path, owner: Owner, fields: dict[str, str], error: dict[str, str]
+) -> None:
+    farm, headers, _ = owner
+    refused = _note(client, farm, headers, **fields)
+    assert (refused.status_code, refused.json()["fields"]) == (422, error)
+
+
+def test_location_follows_block_access(
+    client: TestClient, media_dir: Path, owner: Owner, stranger: Owner
+) -> None:
+    """A person with chosen blocks is never told about another block, by match or by place."""
+    from tests.test_access_api import _invite, _join
+
+    farm, headers, _ = owner
+    hidden = _square(client, farm, headers, "Hidden", 0.002)
+    seen = _square(client, farm, headers, "Seen", 0.004)
+    invite = _invite(client, farm, headers, all_blocks=False, block_ids=[seen])
+    member = _join(client, invite)
+    point = {"lat": "35.6005", "lon": "4.2005"}
+    assert _note(client, farm, headers, **point).json()["block_id"] == hidden
+    assert _note(client, farm, member, **point).json()["block_id"] == seen
+
+    listed = client.get(f"/v1/farms/{farm.id}/captures", headers=member).json()["captures"]
+    assert {c["block_id"]: c["lat"] for c in listed} == {hidden: None, seen: "35.600500"}
+    assert _note(client, farm, stranger[1], **point).status_code == 404

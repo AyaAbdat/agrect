@@ -21,7 +21,10 @@ import {
   outlineBtn,
   primaryBtn,
 } from "../weather/ui"
+import { CapturePlace } from "./CapturePlace"
 import { captureErrorState } from "./errors"
+import { LocationField } from "./LocationField"
+import { pointOf, type CapturePoint } from "./location"
 import {
   CAPTURE_CATEGORIES,
   captureCategoryKey,
@@ -108,6 +111,8 @@ export function QuickCaptureDrawer({
   const [row, setRow] = useState("")
   const [position, setPosition] = useState("")
   const [category, setCategory] = useState<CaptureCategory | null>(null)
+  const [point, setPoint] = useState<CapturePoint | null>(null)
+  const [locating, setLocating] = useState(false)
   const { access } = useAuth()
   const chosenBlock = blocks.find((block) => block.id === blockId)
   // D-128: "Genset problem" only on a pivot block whose pivot has a genset linked.
@@ -195,6 +200,7 @@ export function QuickCaptureDrawer({
     setElapsedSec(0)
     setRecordedSec(0)
     elapsedRef.current = 0
+    setPoint(null)
     if (capture !== null) {
       setKind(capture.kind)
       setCaption(capture.caption ?? "")
@@ -346,7 +352,7 @@ export function QuickCaptureDrawer({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (farmId === null || submitting || recording) return
+    if (farmId === null || submitting || recording || locating) return
 
     const nextFields: Record<string, string> = {}
     const trimmedCaption = caption.trim()
@@ -399,6 +405,10 @@ export function QuickCaptureDrawer({
         if (blockId !== "") parts.push({ name: "block_id", value: blockId })
         if (row.trim() !== "") parts.push({ name: "row", value: row.trim() })
         if (position.trim() !== "") parts.push({ name: "position", value: position.trim() })
+        if (point !== null) {
+          parts.push({ name: "lat", value: point.lat }, { name: "lon", value: point.lon })
+          if (point.accuracy_m !== null) parts.push({ name: "accuracy_m", value: point.accuracy_m })
+        }
         if (trimmedCaption !== "") parts.push({ name: "caption", value: trimmedCaption })
         if (effectiveKind === "photo" && photoFile !== null) {
           parts.push({ name: "file", value: photoFile, filename: photoFile.name })
@@ -436,6 +446,7 @@ export function QuickCaptureDrawer({
   }
 
   const effectiveKind = isEdit ? capture.kind : kind
+  const savedPoint = pointOf(capture)
   const voiceSupported = hasVoiceSupport()
 
   return (
@@ -459,7 +470,7 @@ export function QuickCaptureDrawer({
             type="submit"
             form={FORM_ID}
             className={primaryBtn}
-            disabled={submitting || recording || farmId === null}
+            disabled={submitting || recording || locating || farmId === null}
           >
             {submitting
               ? isEdit
@@ -736,6 +747,24 @@ export function QuickCaptureDrawer({
             />
           </label>
         </div>
+
+        {open && !isEdit ? (
+          <LocationField
+            point={point}
+            onChange={setPoint}
+            locating={locating}
+            onLocating={setLocating}
+            blocks={blocks}
+            blockId={blockId === "" ? null : blockId}
+            error={fieldErrors.lat ?? fieldErrors.lon ?? fieldErrors.accuracy_m}
+          />
+        ) : null}
+        {isEdit && savedPoint !== null ? (
+          <div>
+            <span className="text-[13px] font-semibold">{t("captures.location.label")}</span>
+            <CapturePlace point={savedPoint} blocks={blocks} />
+          </div>
+        ) : null}
 
         <div>
           <span className="mb-2 block text-[13px] font-semibold">

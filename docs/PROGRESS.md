@@ -2,7 +2,7 @@
 
 ## Current state
 
-Farm logo in Settings done (P6b)
+Location on captures done (P5b, D-135)
 
 ## Done
 
@@ -74,6 +74,7 @@ Farm logo in Settings done (P6b)
 - P3b pivot costs: season or date range, totals by source, per ha, per mm of water (running costs only), diesel L/h, missing prices; Compare pivots table; pivot logs keep their genset and its rate (migration 0049, D-132); shared genset diesel and running cost split by run hours, time together counted once; farm and block costs include pivot logs and gensets; partial label when prices are missing (D-133)
 - P4 planting fields by crop group: cereal, trees and vines, forage, vegetables, industrial crops (migration 0050, D-134); plant density from spacing; season or exact planting date; training step only for trees and vines; cuts log for perennial forage; sprinkler settings instead of drip on pivot block setup
 - P6b farm logo: Settings › Farm logo (preview, upload, replace, remove; farm settings + add), logo or initials with the farm name on the phone Today screen and in the farm menu
+- P5b location on captures: "Add my location" with accuracy (or placed on the map on a computer), block found from the point, pin and Directions in the journal, kept by the offline queue (migration 0051, D-135)
 
 ## Next
 

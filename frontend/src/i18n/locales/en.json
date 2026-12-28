@@ -2198,7 +2198,31 @@
       "conflict": "This capture changed elsewhere. Reload and try again.",
       "save": "Could not save capture. Try again.",
       "delete": "Could not delete capture. Try again.",
-      "gensetNeedsGenset": "Genset problem needs a pivot block with a linked genset."
+      "gensetNeedsGenset": "Genset problem needs a pivot block with a linked genset.",
+      "location": "This location is not valid. Remove it or add it again."
+    },
+    "location": {
+      "label": "Location",
+      "add": "Add my location",
+      "again": "Locate again",
+      "place": "Place on the map",
+      "hideMap": "Hide the map",
+      "showMap": "Show on the map",
+      "finding": "Finding your position…",
+      "stop": "Stop",
+      "remove": "Remove",
+      "accuracy": "±{{value}} m",
+      "byHand": "Placed by hand",
+      "clickToMove": "Click the map to place or move the point.",
+      "blockFound": "No block chosen: when you save, the block that contains this point is set.",
+      "privacy": "Your position is only read when you tap the button.",
+      "directions": "Directions",
+      "point": "Capture location",
+      "errors": {
+        "unsupported": "This device cannot give its position.",
+        "denied": "Access to your position was refused. Allow it in the browser settings, or save without a location.",
+        "failed": "Your position could not be found. Try again outdoors, or save without a location."
+      }
     }
   },
   "weatherAlerts": {

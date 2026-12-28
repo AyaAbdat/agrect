@@ -8,13 +8,14 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import BinaryIO
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core import doneby
+from app.core import access, doneby
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.modules.auth.models import AppUser
@@ -27,7 +28,7 @@ from app.modules.captures.models import (
 )
 from app.modules.captures.schemas import CaptureListOut, CaptureOut, CapturePatch
 from app.modules.farms.models import Farm
-from app.modules.registry.models import Block
+from app.modules.registry.models import Block, BlockStatus
 
 
 def _media_dir() -> Path:
@@ -70,6 +71,59 @@ def _farm_block_id(db: Session, farm: Farm, block_id: uuid.UUID | None) -> uuid.
     return block.id
 
 
+def _number(raw: str | None, low: int, high: int, places: str) -> Decimal | None:
+    """The number rounded to the stored places; None when it is not one within the range."""
+    try:
+        value = Decimal(raw or "")
+    except InvalidOperation:
+        return None
+    if not value.is_finite() or not low <= value <= high:
+        return None
+    return value.quantize(Decimal(places))
+
+
+def _parse_location(
+    lat: str | None, lon: str | None, accuracy_m: str | None, errors: dict[str, str]
+) -> tuple[Decimal, Decimal, Decimal | None] | None:
+    """The point the person added (D-135), or None; problems go into errors."""
+    lat, lon, accuracy_m = _clean(lat), _clean(lon), _clean(accuracy_m)
+    if lat is None and lon is None and accuracy_m is None:
+        return None
+    if lat is None or lon is None:
+        errors["lat" if lat is None else "lon"] = "capture.location_incomplete"
+        return None
+    lat_value = _number(lat, -90, 90, "0.000001")
+    lon_value = _number(lon, -180, 180, "0.000001")
+    accuracy = None if accuracy_m is None else _number(accuracy_m, 0, 100_000_000, "0.1")
+    if lat_value is None:
+        errors["lat"] = "capture.lat_out_of_range"
+    if lon_value is None:
+        errors["lon"] = "capture.lon_out_of_range"
+    if accuracy_m is not None and accuracy is None:
+        errors["accuracy_m"] = "capture.accuracy_invalid"
+    if lat_value is None or lon_value is None:
+        return None
+    return lat_value, lon_value, accuracy
+
+
+def _block_at(db: Session, farm: Farm, lat: Decimal, lon: Decimal) -> uuid.UUID | None:
+    """The farm's block whose outline contains the point (pivot circles have one too).
+
+    Only blocks the person may see, never an archived one; the smallest when two overlap.
+    """
+    point = func.ST_SetSRID(func.ST_MakePoint(lon, lat), 4326)
+    ids = db.scalars(
+        select(Block.id)
+        .where(
+            Block.farm_id == farm.id,
+            Block.status != BlockStatus.archived,
+            func.ST_Contains(Block.outline, point),
+        )
+        .order_by(func.ST_Area(Block.outline), Block.id)
+    ).all()
+    return next(iter(access.visible_block_filter(list(ids))), None)
+
+
 def _require_if_match(version: int, if_match: str | None) -> None:
     if if_match is None or if_match.strip() == "":
         raise AppError("conflict.version_required", 428)
@@ -110,12 +164,21 @@ def _evaluate_gensets(db: Session, farm: Farm, *categories: CaptureCategory | No
         schedule_evaluation(db, farm.id, "capture")
 
 
+def _shows_location(row: Capture) -> bool:
+    """The exact place follows the block: hidden from people who may not see that block."""
+    return row.block_id is None or access.sees_block(row.block_id)
+
+
 def capture_out(row: Capture) -> CaptureOut:
+    located = _shows_location(row)
     return CaptureOut(
         id=row.id,
         block_id=row.block_id,
         row=row.row,
         position=row.position,
+        lat=row.lat if located else None,
+        lon=row.lon if located else None,
+        accuracy_m=row.accuracy_m if located else None,
         category=row.category,
         kind=row.kind,
         caption=row.caption,
@@ -150,6 +213,9 @@ def create_capture(
     block_id: str | None,
     row: str | None,
     position: str | None,
+    lat: str | None = None,
+    lon: str | None = None,
+    accuracy_m: str | None = None,
     caption: str | None,
     file: BinaryIO | None,
     content_type: str | None,
@@ -169,9 +235,12 @@ def create_capture(
             errors["file"] = "capture.file_type"
     elif parsed_kind is not None and file is None:
         errors["file"] = "capture.file_required"
+    location = _parse_location(lat, lon, accuracy_m, errors)
     if errors or parsed_kind is None or parsed_category is None:
         raise AppError("validation_error", 422, errors)
     chosen_block = _farm_block_id(db, farm, _parse_block_id(block_id))
+    if chosen_block is None and location is not None:
+        chosen_block = _block_at(db, farm, location[0], location[1])
     _check_genset(db, farm, parsed_category, chosen_block)
 
     stored = None
@@ -192,6 +261,9 @@ def create_capture(
         block_id=chosen_block,
         row=_clean(row),
         position=_clean(position),
+        lat=None if location is None else location[0],
+        lon=None if location is None else location[1],
+        accuracy_m=None if location is None else location[2],
         category=parsed_category,
         kind=parsed_kind,
         caption=text_body,

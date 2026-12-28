@@ -28,6 +28,9 @@ export type CaptureItem = {
   block_id: string | null
   row: string | null
   position: string | null
+  lat?: string | null
+  lon?: string | null
+  accuracy_m?: string | null
   category: CaptureCategory
   kind: CaptureKind
   caption: string | null

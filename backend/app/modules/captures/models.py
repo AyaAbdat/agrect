@@ -1,8 +1,20 @@
 import enum
 import uuid
 from datetime import datetime
+from decimal import Decimal
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, Text, func, text
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -45,6 +57,12 @@ class Capture(Base):
     """A journal note from the field: a photo, a voice note or a text (D-098)."""
 
     __tablename__ = "capture"
+    __table_args__ = (
+        CheckConstraint(
+            "(lat IS NULL) = (lon IS NULL) AND (accuracy_m IS NULL OR lat IS NOT NULL)",
+            name="ck_capture_location",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     # D-125: the person who did the work (null: the user who entered it).
@@ -66,6 +84,11 @@ class Capture(Base):
     )
     row: Mapped[str | None] = mapped_column(Text, nullable=True)
     position: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # D-135: only when the person taps "Add my location" (WGS84). The accuracy is the
+    # device's own figure; null when the point was placed by hand on the map.
+    lat: Mapped[Decimal | None] = mapped_column(Numeric(9, 6), nullable=True)
+    lon: Mapped[Decimal | None] = mapped_column(Numeric(9, 6), nullable=True)
+    accuracy_m: Mapped[Decimal | None] = mapped_column(Numeric(10, 1), nullable=True)
     category: Mapped[CaptureCategory] = mapped_column(
         _pg_enum(CaptureCategory, "capture_category"), nullable=False
     )

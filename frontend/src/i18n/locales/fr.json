@@ -2198,7 +2198,31 @@
       "conflict": "Cette saisie a été modifiée ailleurs. Rechargez et réessayez.",
       "save": "Impossible d'enregistrer la saisie. Réessayez.",
       "delete": "Impossible de supprimer la saisie. Réessayez.",
-      "gensetNeedsGenset": "Un problème de groupe demande un bloc pivot avec un groupe lié."
+      "gensetNeedsGenset": "Un problème de groupe demande un bloc pivot avec un groupe lié.",
+      "location": "Cette position n'est pas valide. Retirez-la ou ajoutez-la de nouveau."
+    },
+    "location": {
+      "label": "Localisation",
+      "add": "Ajouter ma position",
+      "again": "Relocaliser",
+      "place": "Placer sur la carte",
+      "hideMap": "Masquer la carte",
+      "showMap": "Voir sur la carte",
+      "finding": "Recherche de votre position…",
+      "stop": "Arrêter",
+      "remove": "Retirer",
+      "accuracy": "±{{value}} m",
+      "byHand": "Placé à la main",
+      "clickToMove": "Cliquez sur la carte pour placer ou déplacer le point.",
+      "blockFound": "Aucun bloc choisi : à l'enregistrement, le bloc qui contient ce point est renseigné.",
+      "privacy": "Votre position n'est lue que lorsque vous appuyez sur le bouton.",
+      "directions": "Itinéraire",
+      "point": "Lieu de la saisie",
+      "errors": {
+        "unsupported": "Cet appareil ne peut pas donner sa position.",
+        "denied": "L'accès à votre position a été refusé. Autorisez-le dans les réglages du navigateur, ou enregistrez sans position.",
+        "failed": "Votre position n'a pas pu être trouvée. Réessayez à l'extérieur, ou enregistrez sans position."
+      }
     }
   },
   "weatherAlerts": {

@@ -13,7 +13,9 @@ import { canAdd } from "../../lib/access"
 import { apiGet, apiSend } from "../../lib/api"
 import { activeLang, type BlockDetail, type BlockListItem } from "../blocks/types"
 import { CaptureMedia } from "../captures/CaptureMedia"
+import { CapturePlace } from "../captures/CapturePlace"
 import { captureErrorState } from "../captures/errors"
+import { pointOf } from "../captures/location"
 import { QuickCaptureDrawer } from "../captures/QuickCaptureDrawer"
 import {
   captureCategoryKey,
@@ -392,6 +394,7 @@ export function JournalPage() {
           const captureKind = capture?.kind ?? item.capture_kind ?? null
           const captureCategory = capture?.category ?? item.category ?? null
           const captureHasFile = capture?.has_file ?? item.has_file ?? false
+          const capturePoint = pointOf(capture)
           const captureWaiting =
             isCapture && isWaitingForReview(capture?.review_status ?? item.review_status)
           const captureBlockName =
@@ -574,6 +577,11 @@ export function JournalPage() {
                   </Link>
                 ) : null}
               </div>
+              {capturePoint !== null ? (
+                <div className="w-full">
+                  <CapturePlace point={capturePoint} blocks={blocksQuery.data ?? []} />
+                </div>
+              ) : null}
             </li>
           )
         })}
@@ -704,7 +712,7 @@ export function JournalPage() {
             ) : null}
           </div>
         ) : tab === "crop" ? (
-          <RowList rows={items} />
+          RowList({ rows: items })
         ) : (
           <div className="flex flex-col gap-4">
             {grouped.map((group) => (
@@ -719,7 +727,7 @@ export function JournalPage() {
                       : operationTypeKey(group.key as OperationType),
                   )}
                 </h3>
-                <RowList rows={group.items} />
+                {RowList({ rows: group.items })}
               </div>
             ))}
           </div>

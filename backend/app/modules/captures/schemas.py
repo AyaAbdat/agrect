@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel
@@ -27,6 +28,9 @@ class CaptureOut(ApiModel):
     block_id: uuid.UUID | None
     row: str | None
     position: str | None
+    lat: Decimal | None
+    lon: Decimal | None
+    accuracy_m: Decimal | None
     category: CaptureCategory
     kind: CaptureKind
     caption: str | None
