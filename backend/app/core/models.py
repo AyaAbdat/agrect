@@ -28,7 +28,14 @@ from app.modules.farms.models import Farm
 from app.modules.forage.models import ForageCut
 from app.modules.harvest.models import HarvestEntry, HarvestQuality
 from app.modules.inputs.models import CostLine, Price, StockMove
-from app.modules.labour.models import Attendance, LabourLog, Worker, WorkerInvite, WorkerRate
+from app.modules.labour.models import (
+    Attendance,
+    AttendanceDay,
+    LabourLog,
+    Worker,
+    WorkerInvite,
+    WorkerRate,
+)
 from app.modules.maps.models import MapPatch
 from app.modules.operations.models import (
     Operation,
@@ -92,6 +99,7 @@ __all__ = [
     "AlertSettings",
     "AppUser",
     "Attendance",
+    "AttendanceDay",
     "Block",
     "BlockSeason",
     "CapacityDecision",

@@ -2,7 +2,7 @@
 
 ## Current state
 
-Location on captures done (P5b, D-135)
+Daily attendance sheet done (P5a, D-136)
 
 ## Done
 
@@ -75,6 +75,7 @@ Location on captures done (P5b, D-135)
 - P4 planting fields by crop group: cereal, trees and vines, forage, vegetables, industrial crops (migration 0050, D-134); plant density from spacing; season or exact planting date; training step only for trees and vines; cuts log for perennial forage; sprinkler settings instead of drip on pivot block setup
 - P6b farm logo: Settings › Farm logo (preview, upload, replace, remove; farm settings + add), logo or initials with the farm name on the phone Today screen and in the farm menu
 - P5b location on captures: "Add my location" with accuracy (or placed on the map on a computer), block found from the point, pin and Directions in the journal, kept by the offline queue (migration 0051, D-135)
+- P5a daily attendance: one row per person with status, times and note, "Mark everyone present", workday hours and Late after in Settings, reminder on Today, filled/edited by, monthly totals per person (migration 0052, D-136)
 
 ## Next
 

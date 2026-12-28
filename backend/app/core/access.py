@@ -177,6 +177,8 @@ ROUTE_PARTS: _R = [
     (r"/v1/farms/\*/cost-settings", ANY_MEMBER, "farm_settings"),
     (r"/v1/farms/\*/(machine-rates|worker-rates)", "farm_settings", None),
     (r"/v1/(machine-rates|worker-rates)/\*", "farm_settings", None),
+    # Workday times (D-136): everyone may know them; changing them is a farm setting.
+    (r"/v1/farms/\*/workday", ANY_MEMBER, "farm_settings"),
     # Growth and harvest.
     (
         r"/v1/blocks/\*/(seasons/\*|stages|harvest(/\*)?|crop-plan(/.*)?|season-review)",
@@ -196,7 +198,7 @@ ROUTE_PARTS: _R = [
     (r"/v1/farms/\*/compliance/.*", "records_compliance", None),
     (r"/v1/farms/\*/protocols(/.*)?", "records_compliance", None),
     # Team and tasks.
-    (r"/v1/farms/\*/attendance(/summary)?", "team_tasks", "set_attendance"),
+    (r"/v1/farms/\*/attendance(/(summary|today))?", "team_tasks", "set_attendance"),
     (r"/v1/farms/\*/tasks(/\*)?", "team_tasks", "add_missions"),
     (r"/v1/farms/\*/task-machines", "team_tasks", "add_missions"),
     (r"/v1/farms/\*/(workers|people(/.*)?|qualifications/.*|labour-norms)", "team_tasks", None),

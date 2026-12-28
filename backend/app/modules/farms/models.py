@@ -1,10 +1,10 @@
 import enum
 import uuid
-from datetime import datetime
+from datetime import datetime, time
 
 from geoalchemy2 import Geometry
 from geoalchemy2.elements import WKBElement
-from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, String, func, text
+from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, String, Time, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -64,6 +64,10 @@ class Farm(Base):
     count_equipment: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=True, server_default=text("true")
     )
+    # Workday (D-136), local times set by the farm; null = not set, nothing is assumed.
+    workday_start: Mapped[time | None] = mapped_column(Time, nullable=True)
+    workday_end: Mapped[time | None] = mapped_column(Time, nullable=True)
+    late_after: Mapped[time | None] = mapped_column(Time, nullable=True)
     # Farm border (D-126): the points it was drawn from (kept for editing) and the polygon.
     border: Mapped[WKBElement | None] = mapped_column(
         Geometry("POLYGON", srid=4326, spatial_index=False), nullable=True

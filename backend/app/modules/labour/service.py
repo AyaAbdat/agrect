@@ -1,4 +1,4 @@
-"""Labour: workers, daily attendance, hours per operation, labour norms (h/ha).
+"""Labour: workers, hours per operation, labour norms (h/ha).
 
 Source: AGRECT system design — Labour.
 """
@@ -19,13 +19,8 @@ from app.modules.auth.models import AppUser
 from app.modules.catalog.models import Crop
 from app.modules.farms.models import Farm
 from app.modules.labour import calc
-from app.modules.labour.models import Attendance, LabourLog, Worker
+from app.modules.labour.models import LabourLog, Worker
 from app.modules.labour.schemas import (
-    AttendanceDayOut,
-    AttendanceItemOut,
-    AttendancePut,
-    AttendanceSummaryOut,
-    AttendanceSummaryRowOut,
     LabourNormListOut,
     LabourNormOut,
     NormCropOut,
@@ -236,85 +231,6 @@ def _farm_workers(
         select(Worker).where(Worker.id.in_(worker_ids), Worker.farm_id == farm_id)
     ).all()
     return {row.id: row for row in found}
-
-
-# --- attendance ------------------------------------------------------------
-
-
-def _attendance_item(row: Attendance, name: str) -> AttendanceItemOut:
-    return AttendanceItemOut(
-        worker_id=row.worker_id,
-        worker_name=name,
-        present=row.present,
-        hours=row.hours,
-        note=row.note,
-    )
-
-
-def get_attendance(db: Session, farm: Farm, on: date) -> AttendanceDayOut:
-    rows = db.execute(
-        select(Attendance, Worker.name)
-        .join(Worker, Worker.id == Attendance.worker_id)
-        .where(Attendance.farm_id == farm.id, Attendance.date == on)
-        .order_by(Worker.name, Worker.id)
-    ).all()
-    return AttendanceDayOut(date=on, items=[_attendance_item(row, name) for row, name in rows])
-
-
-def put_attendance(db: Session, farm: Farm, body: AttendancePut) -> AttendanceDayOut:
-    ids = list(dict.fromkeys(item.worker_id for item in body.items))
-    workers = _farm_workers(db, farm.id, ids)
-    if set(ids) != set(workers):
-        raise AppError("validation_error", 422, {"items": "labour.worker_not_in_farm"})
-    for item in body.items:
-        if item.hours is not None and item.hours < 0:
-            raise AppError("validation_error", 422, {"items": "labour.hours_invalid"})
-        row = db.get(Attendance, (item.worker_id, body.date))
-        if row is None:
-            row = Attendance(worker_id=item.worker_id, date=body.date, farm_id=farm.id)
-            db.add(row)
-        row.present = item.present
-        row.hours = item.hours
-        row.note = _clean(item.note)
-    db.commit()
-    return get_attendance(db, farm, body.date)
-
-
-def attendance_summary(
-    db: Session, farm: Farm, date_from: date, date_to: date
-) -> AttendanceSummaryOut:
-    if date_to < date_from:
-        raise AppError("validation_error", 422, {"to": "labour.range_invalid"})
-    workers = db.scalars(
-        select(Worker).where(Worker.farm_id == farm.id).order_by(Worker.name, Worker.id)
-    ).all()
-    rows = db.scalars(
-        select(Attendance).where(
-            Attendance.farm_id == farm.id,
-            Attendance.date >= date_from,
-            Attendance.date <= date_to,
-            Attendance.present.is_(True),
-        )
-    ).all()
-    days: dict[uuid.UUID, int] = {}
-    hours: dict[uuid.UUID, Decimal] = {}
-    for row in rows:
-        days[row.worker_id] = days.get(row.worker_id, 0) + 1
-        if row.hours is not None:
-            hours[row.worker_id] = hours.get(row.worker_id, Decimal(0)) + row.hours
-    return AttendanceSummaryOut(
-        date_from=date_from,
-        date_to=date_to,
-        workers=[
-            AttendanceSummaryRowOut(
-                worker_id=worker.id,
-                worker_name=worker.name,
-                days_present=days.get(worker.id, 0),
-                hours=hours.get(worker.id, Decimal(0)),
-            )
-            for worker in workers
-        ],
-    )
 
 
 # --- operation labour ------------------------------------------------------

@@ -66,6 +66,7 @@ from app.modules.inputs.schemas import (
     StockOut,
     UnitMismatchOut,
 )
+from app.modules.labour.attendance import fill_missing_wages
 from app.modules.operations.models import Operation, OperationProduct, Product
 from app.modules.pivots.log_costs import LogCosts, PivotAmounts, load_log_costs
 from app.modules.pivots.models import PivotLog
@@ -516,6 +517,7 @@ def fill_missing_hour_rates(db: Session, farm: Farm) -> None:
     fill_missing_operation_rates(db, farm)
     book = load_rate_book(db, farm)
     fill_missing_rates(db, farm, book)
+    fill_missing_wages(db, farm, book)
     for log in db.scalars(
         select(PivotLog).where(
             PivotLog.farm_id == farm.id,

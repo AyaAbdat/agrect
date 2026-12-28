@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import date as Date
-from datetime import datetime
+from datetime import datetime, time
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 
 from app.modules.labour.models import WorkerKind, WorkerRole
 from app.modules.operations.models import OperationType
@@ -64,44 +65,130 @@ class WorkerListOut(ApiModel):
     workers: list[WorkerOut]
 
 
+AttendanceStatus = Literal["present", "absent", "half_day", "leave"]
+
+
+def _parse_clock(value: object) -> object:
+    """Local "HH:MM"; an empty text clears the field."""
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str):
+        raise ValueError("invalid time")
+    if re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value) is None:
+        raise ValueError("invalid time")
+    return time.fromisoformat(value)
+
+
+Clock = Annotated[time | None, BeforeValidator(_parse_clock)]
+
+
+class WorkdayIn(BaseModel):
+    workday_start: Clock = None
+    workday_end: Clock = None
+    late_after: Clock = None
+
+
+class WorkdayTimes(ApiModel):
+    """Local times as HH:MM; null = the farm has not set it."""
+
+    workday_start: str | None
+    workday_end: str | None
+    late_after: str | None
+
+
+class WorkdayOut(WorkdayTimes):
+    version: int
+
+
 class AttendanceItemIn(BaseModel):
     worker_id: uuid.UUID
-    present: bool
+    status: AttendanceStatus | None = None
+    # Older clients: used when status is left out.
+    present: bool | None = None
+    arrival_time: Clock = None
+    departure_time: Clock = None
+    # Left out: a total typed earlier stays.
     hours: OptionalDecimal = None
-    note: str | None = None
+    note: str | None = Field(default=None, max_length=500)
 
 
 class AttendancePut(BaseModel):
     date: Date
-    items: list[AttendanceItemIn] = Field(default_factory=list)
+    items: list[AttendanceItemIn] = Field(default_factory=list, max_length=2000)
 
 
 class AttendanceItemOut(ApiModel):
     worker_id: uuid.UUID
     worker_name: str
+    date: Date
+    status: AttendanceStatus
     present: bool
+    arrival_time: str | None
+    departure_time: str | None
     hours: Decimal | None
+    # Where the hours come from: the two times, or a typed total.
+    source: Literal["entered", "calculated"]
+    # Only on a full day; null when the time or the setting is missing.
+    late: bool | None
+    left_early: bool | None
     note: str | None
-    source: Literal["entered"] = "entered"
+
+
+class AttendancePersonOut(ApiModel):
+    worker_id: uuid.UUID
+    worker_name: str
+    role: WorkerRole
+    has_app: bool
 
 
 class AttendanceDayOut(ApiModel):
     date: Date
     items: list[AttendanceItemOut]
+    people: list[AttendancePersonOut]
+    workday: WorkdayTimes
+    filled_by_name: str | None
+    filled_at: datetime | None
+    edited_by_name: str | None
+    edited_at: datetime | None
+    # Null until the day's sheet is saved; send it back as If-Match to change the sheet.
+    version: int | None
+
+
+class AttendanceTodayOut(ApiModel):
+    date: Date
+    due: bool
 
 
 class AttendanceSummaryRowOut(ApiModel):
     worker_id: uuid.UUID
     worker_name: str
     days_present: int
+    half_days: int
+    leave_days: int
+    absent_days: int
+    late_days: int
+    early_days: int
     hours: Decimal
+    # Days at work whose hours are unknown: the total leaves them out.
+    days_without_hours: int
+    # Null when labour is not counted (D-129) or no day has both hours and a wage.
+    labour_dzd: Decimal | None
+    days_without_wage: int
     source: Literal["calculated"] = "calculated"
 
 
 class AttendanceSummaryOut(ApiModel):
     date_from: Date
     date_to: Date
+    labour_counted: bool
     workers: list[AttendanceSummaryRowOut]
+
+
+class PersonAttendanceOut(ApiModel):
+    month: str
+    labour_counted: bool
+    totals: AttendanceSummaryRowOut
+    days: list[AttendanceItemOut]
 
 
 class NormCropOut(ApiModel):

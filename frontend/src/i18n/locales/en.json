@@ -611,7 +611,10 @@
           "why": "Add unit prices so block costs have no missing prices."
         }
       }
-    }
+    },
+    "attendanceDue": "Attendance for today not done",
+    "attendanceDueSub": "The workday has started. Mark who is present.",
+    "attendanceFill": "Fill in attendance"
   },
   "soil": {
     "crumb": "Blocks › {{block}}",
@@ -1651,20 +1654,63 @@
       "dailyTitle": "Daily attendance",
       "date": "Date",
       "noActiveWorkers": "No active workers yet. Add workers in the Workers tab first.",
-      "present": "Present",
-      "presentYes": "Present",
-      "presentNo": "Absent",
-      "hours": "Hours",
-      "hoursPlaceholder": "Optional",
       "note": "Note",
-      "notePlaceholder": "Optional note",
       "save": "Save attendance",
       "saved": "Attendance saved.",
       "summaryTitle": "Attendance summary",
       "from": "From",
       "to": "To",
       "summaryEmpty": "No workers to summarize yet.",
-      "daysPresent": "Days present"
+      "status": {
+        "present": "Present",
+        "absent": "Absent",
+        "half_day": "Half day",
+        "leave": "Leave",
+        "late": "Late",
+        "left_early": "Left early"
+      },
+      "totals": {
+        "present": "Present",
+        "half": "Half days",
+        "leave": "Leave",
+        "absent": "Absent",
+        "late": "Late",
+        "early": "Left early",
+        "hours": "Hours",
+        "labour": "Labour cost"
+      },
+      "everyone": "Mark everyone present",
+      "notSaved": "Not filled in yet.",
+      "filledBy": "Filled by {{name}}, {{date}} {{time}}",
+      "editedBy": "Edited by {{name}}, {{date}} {{time}}",
+      "noApp": "No app",
+      "left": "No longer active",
+      "notMarked": "Not marked",
+      "unmarked": "Not marked yet: {{n}}",
+      "arrival": "Arrival",
+      "departure": "Departure",
+      "addTimes": "Add times or a note",
+      "addNote": "Add a note",
+      "lateNotSet": "Late days are counted only when \"Late after\" is set in the farm settings.",
+      "notLate": "Late starts after {{time}}: this arrival counts as on time.",
+      "saving": "Saving…",
+      "reload": "Reload the sheet",
+      "viewOnly": "You can see attendance but not change it.",
+      "chooseDay": "Choose a day.",
+      "historyTitle": "Attendance",
+      "noDays": "No attendance saved this month.",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "withoutHours": "Days at work without hours (no departure time), left out of the total: {{n}}",
+      "withoutWage": "Days with hours but no hourly wage, left out of the cost: {{n}}",
+      "errors": {
+        "arrival": "Enter the arrival time.",
+        "departure": "The departure must be after the arrival.",
+        "future": "Attendance cannot be saved for a future day.",
+        "nobody": "Mark at least one person.",
+        "check": "Check the marked fields.",
+        "forbidden": "You do not have permission to fill in attendance."
+      }
     },
     "norms": {
       "operationType": "Operation type",
@@ -4134,6 +4180,24 @@
       "forbidden": "You are not allowed to change the logo.",
       "save": "The logo could not be saved. Check your connection and try again.",
       "remove": "The logo could not be removed. Check your connection and try again."
+    }
+  },
+  "workday": {
+    "title": "Workday hours",
+    "sub": "Used by the daily attendance sheet and the reminder on Today.",
+    "workday_start": "Workday start",
+    "workday_end": "Workday end",
+    "late_after": "Late after",
+    "hint": "Leave a time empty if your farm does not use it. Saved days keep the times they were filled with.",
+    "save": "Save workday hours",
+    "saving": "Saving…",
+    "saved": "Workday hours saved.",
+    "viewOnly": "You can see these times but not change them.",
+    "notSet": "Workday hours are not set.",
+    "change": "Change",
+    "errors": {
+      "end": "The workday must end after it starts.",
+      "late": "Choose a time within the workday."
     }
   }
 }

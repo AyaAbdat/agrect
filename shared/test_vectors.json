@@ -34,5 +34,12 @@
     {"id": "pivot.product_kg_liquid", "input": {"quantity_l": "200", "density_kg_l": "1.28"}, "expected": {"product_kg": "256.00"}},
     {"id": "pivot.concentration_g_l_liquid", "input": {"quantity_l": "200", "density_kg_l": "1.28", "tank_l": "1000"}, "expected": {"concentration_g_l": "256.00"}},
     {"id": "pivot.nutrient_kg_ha_liquid", "input": {"quantity_l": "200", "density_kg_l": "1.28", "analysis_pct": "32", "area_ha": "40"}, "expected": {"nutrient_kg_ha": "2.048"}}
+  ],
+  "attendance": [
+    {"id": "attendance.on_time", "input": {"arrival_min": "495", "departure_min": "990", "late_after_min": "495", "workday_end_min": "990"}, "expected": {"late": "0", "early": "0", "hours": "8.25"}},
+    {"id": "attendance.late", "input": {"arrival_min": "496", "departure_min": "1020", "late_after_min": "495", "workday_end_min": "990"}, "expected": {"late": "1", "early": "0", "hours": "8.73"}},
+    {"id": "attendance.left_early", "input": {"arrival_min": "450", "departure_min": "710", "late_after_min": "495", "workday_end_min": "990"}, "expected": {"late": "0", "early": "1", "hours": "4.33"}},
+    {"id": "attendance.no_departure", "input": {"arrival_min": "540", "late_after_min": "495", "workday_end_min": "990"}, "expected": {"late": "1"}},
+    {"id": "attendance.settings_missing", "input": {"arrival_min": "480", "departure_min": "720"}, "expected": {"hours": "4.00"}}
   ]
 }

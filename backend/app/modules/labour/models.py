@@ -1,6 +1,6 @@
 import enum
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 
 from sqlalchemy import (
@@ -14,6 +14,7 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    Time,
     UniqueConstraint,
     func,
     text,
@@ -186,9 +187,49 @@ class WorkerInvite(Base):
     )
 
 
+# Statuses of a person who worked that day (a half day is a day at work with its own hours).
+AT_WORK = ("present", "half_day")
+
+
+class AttendanceDay(Base):
+    """One attendance sheet per farm and day (D-136): who filled it, who edited it last."""
+
+    __tablename__ = "attendance_day"
+    __table_args__ = (UniqueConstraint("farm_id", "date", name="uq_attendance_day_farm_date"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    farm_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("farm.id", ondelete="CASCADE"), nullable=False
+    )
+    date: Mapped[date] = mapped_column(Date, nullable=False)
+    # The farm's workday times when the sheet was filled: a later change leaves past days alone.
+    workday_start: Mapped[time | None] = mapped_column(Time, nullable=True)
+    workday_end: Mapped[time | None] = mapped_column(Time, nullable=True)
+    late_after: Mapped[time | None] = mapped_column(Time, nullable=True)
+    # Null on sheets saved before these were recorded.
+    filled_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("app_user.id", ondelete="SET NULL"), nullable=True
+    )
+    filled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    edited_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("app_user.id", ondelete="SET NULL"), nullable=True
+    )
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))
+
+
 class Attendance(Base):
     __tablename__ = "attendance"
-    __table_args__ = (CheckConstraint("hours IS NULL OR hours >= 0", name="hours_non_negative"),)
+    __table_args__ = (
+        CheckConstraint("hours IS NULL OR hours >= 0", name="hours_non_negative"),
+        CheckConstraint(
+            "status IN ('present','absent','half_day','leave')", name="attendance_status_known"
+        ),
+        CheckConstraint(
+            "status IN ('present','half_day') OR (arrival_time IS NULL AND departure_time IS NULL)",
+            name="attendance_times_when_there",
+        ),
+    )
 
     worker_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -202,8 +243,16 @@ class Attendance(Base):
         nullable=False,
         index=True,
     )
-    present: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    status: Mapped[str] = mapped_column(String(12), nullable=False)
+    arrival_time: Mapped[time | None] = mapped_column(Time, nullable=True)
+    departure_time: Mapped[time | None] = mapped_column(Time, nullable=True)
+    # A typed total (days saved before the times existed); the times win when both are set.
     hours: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
+    # The person's job and hourly wage valid on the day, taken when saved (D-131).
+    role: Mapped[WorkerRole | None] = mapped_column(
+        _pg_enum(WorkerRole, "worker_role"), nullable=True
+    )
+    wage_dzd_per_h: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 

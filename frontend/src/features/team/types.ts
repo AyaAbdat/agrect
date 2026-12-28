@@ -75,34 +75,6 @@ export type WorkerList = {
   workers: Worker[]
 }
 
-export type AttendanceItem = {
-  worker_id: string
-  worker_name: string
-  present: boolean
-  hours: string | null
-  note: string | null
-  source: "entered"
-}
-
-export type AttendanceDay = {
-  date: string
-  items: AttendanceItem[]
-}
-
-export type AttendanceSummaryRow = {
-  worker_id: string
-  worker_name: string
-  days_present: number
-  hours: string
-  source: "calculated"
-}
-
-export type AttendanceSummary = {
-  date_from: string
-  date_to: string
-  workers: AttendanceSummaryRow[]
-}
-
 export type NormCrop = {
   id: string
   code: string

@@ -611,7 +611,10 @@
           "why": "Ajoutez les prix unitaires pour que les coûts par bloc soient complets."
         }
       }
-    }
+    },
+    "attendanceDue": "Présence du jour non faite",
+    "attendanceDueSub": "La journée de travail a commencé. Indiquez qui est présent.",
+    "attendanceFill": "Remplir la présence"
   },
   "soil": {
     "crumb": "Blocs › {{block}}",
@@ -1651,20 +1654,63 @@
       "dailyTitle": "Présence du jour",
       "date": "Date",
       "noActiveWorkers": "Aucun ouvrier actif. Ajoutez d'abord des ouvriers dans l'onglet Ouvriers.",
-      "present": "Présent",
-      "presentYes": "Présent",
-      "presentNo": "Absent",
-      "hours": "Heures",
-      "hoursPlaceholder": "Optionnel",
       "note": "Note",
-      "notePlaceholder": "Note optionnelle",
       "save": "Enregistrer la présence",
       "saved": "Présence enregistrée.",
       "summaryTitle": "Récapitulatif de présence",
       "from": "Du",
       "to": "Au",
       "summaryEmpty": "Aucun ouvrier à résumer.",
-      "daysPresent": "Jours présent"
+      "status": {
+        "present": "Présent",
+        "absent": "Absent",
+        "half_day": "Demi-journée",
+        "leave": "Congé",
+        "late": "En retard",
+        "left_early": "Parti tôt"
+      },
+      "totals": {
+        "present": "Présent",
+        "half": "Demi-journées",
+        "leave": "Congé",
+        "absent": "Absent",
+        "late": "En retard",
+        "early": "Parti tôt",
+        "hours": "Heures",
+        "labour": "Coût main-d'œuvre"
+      },
+      "everyone": "Marquer tout le monde présent",
+      "notSaved": "Pas encore remplie.",
+      "filledBy": "Remplie par {{name}}, {{date}} {{time}}",
+      "editedBy": "Modifiée par {{name}}, {{date}} {{time}}",
+      "noApp": "Sans application",
+      "left": "N'est plus actif",
+      "notMarked": "Non indiqué",
+      "unmarked": "Pas encore indiqués : {{n}}",
+      "arrival": "Arrivée",
+      "departure": "Départ",
+      "addTimes": "Ajouter des heures ou une note",
+      "addNote": "Ajouter une note",
+      "lateNotSet": "Les retards ne sont comptés que si « En retard après » est défini dans les paramètres de la ferme.",
+      "notLate": "Le retard commence après {{time}} : cette arrivée compte comme à l'heure.",
+      "saving": "Enregistrement…",
+      "reload": "Recharger la feuille",
+      "viewOnly": "Vous pouvez voir la présence mais pas la modifier.",
+      "chooseDay": "Choisissez un jour.",
+      "historyTitle": "Présence",
+      "noDays": "Aucune présence enregistrée ce mois-ci.",
+      "previousMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "withoutHours": "Jours travaillés sans heures (pas d'heure de départ), non comptés dans le total : {{n}}",
+      "withoutWage": "Jours avec heures mais sans salaire horaire, non comptés dans le coût : {{n}}",
+      "errors": {
+        "arrival": "Saisissez l'heure d'arrivée.",
+        "departure": "Le départ doit être après l'arrivée.",
+        "future": "La présence ne peut pas être enregistrée pour un jour futur.",
+        "nobody": "Indiquez au moins une personne.",
+        "check": "Vérifiez les champs signalés.",
+        "forbidden": "Vous n'avez pas l'autorisation de remplir la présence."
+      }
     },
     "norms": {
       "operationType": "Type d'opération",
@@ -4134,6 +4180,24 @@
       "forbidden": "Vous n'êtes pas autorisé à modifier le logo.",
       "save": "Le logo n'a pas pu être enregistré. Vérifiez votre connexion et réessayez.",
       "remove": "Le logo n'a pas pu être supprimé. Vérifiez votre connexion et réessayez."
+    }
+  },
+  "workday": {
+    "title": "Horaires de travail",
+    "sub": "Utilisés par la feuille de présence et le rappel sur Aujourd'hui.",
+    "workday_start": "Début de journée",
+    "workday_end": "Fin de journée",
+    "late_after": "En retard après",
+    "hint": "Laissez une heure vide si votre ferme ne l'utilise pas. Les jours enregistrés gardent leurs horaires.",
+    "save": "Enregistrer les horaires",
+    "saving": "Enregistrement…",
+    "saved": "Horaires enregistrés.",
+    "viewOnly": "Vous pouvez voir ces horaires mais pas les modifier.",
+    "notSet": "Les horaires de travail ne sont pas définis.",
+    "change": "Modifier",
+    "errors": {
+      "end": "La fin de journée doit être après le début.",
+      "late": "Choisissez une heure pendant la journée de travail."
     }
   }
 }

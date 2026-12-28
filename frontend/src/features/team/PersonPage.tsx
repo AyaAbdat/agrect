@@ -22,6 +22,7 @@ import {
   outlineBtn,
   primaryBtn,
 } from "../weather/ui";
+import { PersonAttendanceCard } from "./PersonAttendanceCard";
 import type { PersonDetail, Qualification, QualificationKind } from "./types";
 
 const KINDS: QualificationKind[] = [
@@ -309,6 +310,8 @@ export function PersonPage() {
           <dd>{person.worker.active ? t("people.yes") : t("people.no")}</dd>
         </dl>
       </section>
+
+      <PersonAttendanceCard farmId={farmId} workerId={workerId} />
 
       <section className={cardClass}>
         <div className="mb-3 flex items-start justify-between">

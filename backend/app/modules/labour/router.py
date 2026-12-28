@@ -5,24 +5,34 @@ from typing import Annotated
 from fastapi import APIRouter, Header, Query, Response
 
 from app.core.deps import CurrentFarm, CurrentUser, Db
+from app.modules.labour.attendance import (
+    attendance_summary,
+    attendance_today,
+    get_attendance,
+    person_attendance,
+    put_attendance,
+    put_workday,
+    read_workday,
+)
 from app.modules.labour.schemas import (
     AttendanceDayOut,
     AttendancePut,
     AttendanceSummaryOut,
+    AttendanceTodayOut,
     LabourNormListOut,
+    PersonAttendanceOut,
+    WorkdayIn,
+    WorkdayOut,
     WorkerIn,
     WorkerListOut,
     WorkerOut,
     WorkerPatch,
 )
 from app.modules.labour.service import (
-    attendance_summary,
     create_worker,
     delete_worker,
-    get_attendance,
     labour_norms,
     list_workers,
-    put_attendance,
     update_worker,
 )
 
@@ -94,8 +104,45 @@ def get_farm_attendance(
 
 
 @farm_router.put("/attendance", response_model=AttendanceDayOut)
-def put_farm_attendance(body: AttendancePut, farm: CurrentFarm, db: Db) -> AttendanceDayOut:
-    return put_attendance(db, farm, body)
+def put_farm_attendance(
+    body: AttendancePut,
+    farm: CurrentFarm,
+    user: CurrentUser,
+    db: Db,
+    if_match: Annotated[str | None, Header(alias="If-Match")] = None,
+) -> AttendanceDayOut:
+    return put_attendance(db, farm, user, body, if_match)
+
+
+@farm_router.get("/attendance/today", response_model=AttendanceTodayOut)
+def get_attendance_today(farm: CurrentFarm, db: Db) -> AttendanceTodayOut:
+    return attendance_today(db, farm)
+
+
+@farm_router.get("/people/{worker_id}/attendance", response_model=PersonAttendanceOut)
+def get_person_attendance(
+    worker_id: uuid.UUID,
+    farm: CurrentFarm,
+    db: Db,
+    month: Annotated[str | None, Query(pattern=r"^(19|20)\d{2}-(0[1-9]|1[0-2])$")] = None,
+) -> PersonAttendanceOut:
+    return person_attendance(db, farm, worker_id, month)
+
+
+@farm_router.get("/workday", response_model=WorkdayOut)
+def get_workday(farm: CurrentFarm) -> WorkdayOut:
+    return read_workday(farm)
+
+
+@farm_router.put("/workday", response_model=WorkdayOut)
+def update_workday(
+    body: WorkdayIn,
+    farm: CurrentFarm,
+    user: CurrentUser,
+    db: Db,
+    if_match: Annotated[str | None, Header(alias="If-Match")] = None,
+) -> WorkdayOut:
+    return put_workday(db, farm, user, body, if_match)
 
 
 @farm_router.get("/labour-norms", response_model=LabourNormListOut)

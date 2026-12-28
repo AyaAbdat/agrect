@@ -9,6 +9,7 @@ import { settingsNav, settingsPath } from "../../app/navigation"
 import { SatelliteMap, type MarkerPosition } from "../../components/map/SatelliteMap"
 import { ApiError, apiGet, apiSend } from "../../lib/api"
 import { crumbClass, navItemClass, sectionLabelClass } from "../../lib/navStyles"
+import { WorkdayCard } from "../team/WorkdayCard"
 import { FarmBorderCard } from "./FarmBorderCard"
 import {
   FieldError,
@@ -373,7 +374,8 @@ export function FarmDetailsPage() {
             </form>
           ) : null}
           {farmQuery.isSuccess ? (
-            <div className="mt-5">
+            <div className="mt-5 flex flex-col gap-5">
+              <WorkdayCard />
               <FarmBorderCard />
             </div>
           ) : null}

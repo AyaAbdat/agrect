@@ -146,7 +146,7 @@ def test_attendance_upsert_and_summary(
     # Upsert: same day again replaces Ali's row, no duplicate.
     again = client.put(
         f"/v1/farms/{farm.id}/attendance",
-        headers=headers,
+        headers={**headers, "If-Match": str(first.json()["version"])},
         json={
             "date": "2026-03-10",
             "items": [{"worker_id": ali["id"], "present": True, "hours": "6"}],

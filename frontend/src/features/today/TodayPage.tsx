@@ -27,6 +27,7 @@ import type {
   Thresholds,
 } from "../weather/types"
 import { PageHeader, SourceTag, cardClass, outlineBtn, primaryBtn } from "../weather/ui"
+import { AttendanceDueCard } from "./AttendanceDueCard"
 import { GettingStartedCard } from "./GettingStartedCard"
 
 type FarmToday = {
@@ -733,6 +734,7 @@ export function TodayPage() {
         failed={farmQuery.isError}
         onRetry={() => void farmQuery.refetch()}
       />
+      <AttendanceDueCard farmId={farmId} />
       {access.kind === "owner" ? (
         <GettingStartedCard
           farmId={farmId}

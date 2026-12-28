@@ -4,7 +4,8 @@ Source: AGRECT system design — Labour.
 """
 
 from collections.abc import Iterable
-from decimal import Decimal
+from datetime import time
+from decimal import ROUND_HALF_UP, Decimal
 
 
 class CalcInputError(ValueError):
@@ -52,3 +53,41 @@ def labour_norm_h_per_ha(total_hours: Decimal, total_area_ha: Decimal) -> Decima
     if area == 0:
         return None
     return hours / area
+
+
+def is_late(arrival: time | None, late_after: time | None) -> bool | None:
+    """Late = arrival > late_after, both local times of the day.
+
+    ``None`` when the arrival or the farm's setting is missing: no grace period is assumed.
+
+    Source: D-136 (the farm sets late_after).
+    """
+    if arrival is None or late_after is None:
+        return None
+    return arrival > late_after
+
+
+def left_early(departure: time | None, workday_end: time | None) -> bool | None:
+    """Left early = departure < workday_end; ``None`` when either is missing.
+
+    Source: D-136 (the farm sets workday_end).
+    """
+    if departure is None or workday_end is None:
+        return None
+    return departure < workday_end
+
+
+def hours_worked(arrival: time | None, departure: time | None) -> Decimal | None:
+    """Hours worked = departure - arrival, in hours rounded to 0.01 (half up).
+
+    The same rule on a half day: no standard number of hours is assumed. Breaks are not
+    deducted. ``None`` when a time is missing. The departure must be after the arrival.
+
+    Source: D-136.
+    """
+    if arrival is None or departure is None:
+        return None
+    if departure <= arrival:
+        raise CalcInputError("departure_time", "attendance.departure_before_arrival")
+    minutes = (departure.hour - arrival.hour) * 60 + departure.minute - arrival.minute
+    return (Decimal(minutes) / 60).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)

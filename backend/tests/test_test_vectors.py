@@ -27,6 +27,11 @@ EXPECTED_IDS = [
     "pivot.product_kg_liquid",
     "pivot.concentration_g_l_liquid",
     "pivot.nutrient_kg_ha_liquid",
+    "attendance.on_time",
+    "attendance.late",
+    "attendance.left_early",
+    "attendance.no_departure",
+    "attendance.settings_missing",
 ]
 
 
