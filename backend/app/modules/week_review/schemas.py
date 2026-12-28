@@ -128,6 +128,10 @@ class CostOut(ApiModel):
     # False: a fixed cost, left out of the total (D-129).
     labour_counted: bool
     equipment_counted: bool
+    # False: a shared genset's cost that cannot be split is not in this total (D-133).
+    genset_counted: bool
+    # A run on a shared genset has no start time: its running cost is estimated.
+    genset_estimated: bool
 
 
 class AlertsOut(ApiModel):

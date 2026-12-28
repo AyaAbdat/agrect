@@ -1510,7 +1510,8 @@
     "withoutBlock": "Without a block",
     "partial": "Partial: {{items}} without a price",
     "openInPivotLogs": "Open in pivot logs",
-    "gensetNotSplit": "This genset powers several pivots and its diesel and running cost cannot be split, because run hours are missing. That cost is not in this total. The farm total counts it without a block."
+    "gensetNotSplit": "This genset powers several pivots and its diesel and running cost cannot be split, because run hours are missing. That cost is not in this total. The farm total counts it without a block.",
+    "gensetEstimated": "The genset cost is estimated: some runs on a shared genset have no start time. Enter their start times for an exact split."
   },
   "inventories": {
     "sub": "Products, stock and prices",
@@ -1713,7 +1714,8 @@
         "nobody": "Mark at least one person.",
         "check": "Check the marked fields.",
         "forbidden": "You do not have permission to fill in attendance."
-      }
+      },
+      "costNote": "Labour is costed from task and journal hours."
     },
     "norms": {
       "operationType": "Operation type",
@@ -4350,7 +4352,7 @@
     "copyLink": "Copy link",
     "linkCopied": "Link copied",
     "linkReady": "Copy this link",
-    "linkNote": "Anyone with this link can download the file for 7 days.",
+    "linkNote": "Anyone with this link can download the file for 24 hours.",
     "pdfNote": "Copy link and email use the Excel version of this report.",
     "email": "Send by email",
     "emailTo": "To",
@@ -4368,6 +4370,30 @@
       "notSent": "The email was not sent. Download the file or copy the link instead.",
       "share": "Could not share. Download the file instead.",
       "failed": "Could not make the file, try again"
+    },
+    "includeAmounts": "Include amounts",
+    "includeAmountsNote": "Without a tick, the link and the email have no money columns.",
+    "links": {
+      "title": "Export links",
+      "sub": "Who shared a file by link, and when. A link works for 24 hours; you can stop it before.",
+      "empty": "No link has been made yet",
+      "made": "Made by {{name}} on {{date}}",
+      "until": "Works until {{date}}",
+      "ended": "Ended on {{date}}",
+      "revokedOn": "Revoked on {{date}}",
+      "withAmounts": "With amounts",
+      "noAmounts": "Without amounts",
+      "status": {
+        "active": "Active",
+        "expired": "Expired",
+        "revoked": "Revoked"
+      },
+      "revoke": "Revoke",
+      "showAll": "Show all ({{total}})",
+      "confirmTitle": "Revoke this link?",
+      "confirmText": "The link to {{file}} stops working at once. Files already downloaded are not affected.",
+      "error": "Could not revoke the link, try again",
+      "see": "See and revoke links"
     }
   }
 }

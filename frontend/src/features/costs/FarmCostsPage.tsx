@@ -101,6 +101,10 @@ export function FarmCostsPage() {
             equipmentCounted={costsQuery.data.equipment_counted}
           />
 
+          {costsQuery.data.genset_estimated ? (
+            <p className="text-[12px] text-amb">{t("costs.gensetEstimated")}</p>
+          ) : null}
+
           <section className={cardClass}>
             {costsQuery.data.blocks.length === 0 ? (
               <p className="px-2 py-8 text-center text-[13px] text-mut">

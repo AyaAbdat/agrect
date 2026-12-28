@@ -26,7 +26,12 @@ class ExportIn(BaseModel):
     file_name: str | None = Field(default=None, max_length=200)
 
 
-class ExportEmailIn(ExportIn):
+class ExportShareIn(ExportIn):
+    # Files that leave the app hold amounts only when their maker says so.
+    include_amounts: bool = False
+
+
+class ExportEmailIn(ExportShareIn):
     email_to: str = Field(max_length=320)
     subject: str = Field(max_length=200)
 
@@ -60,6 +65,25 @@ class ExportLinkOut(ApiModel):
     url: str
     file_name: str
     expires_at: datetime
+
+
+class ExportLinkRowOut(ApiModel):
+    """One line of the owner's log of links; the link itself cannot be shown again."""
+
+    id: uuid.UUID
+    file_name: str
+    created_by_name: str
+    created_at: datetime
+    expires_at: datetime
+    include_amounts: bool
+    status: Literal["active", "expired", "revoked"]
+    revoked_at: datetime | None
+    revoked_by_name: str | None
+    version: int
+
+
+class ExportLinksOut(ApiModel):
+    links: list[ExportLinkRowOut]
 
 
 class ExportEmailOut(ApiModel):

@@ -189,7 +189,7 @@ def put_pivot(
         machine = db.get(Machine, body.genset_machine_id)
         if machine is None or machine.farm_id != block.farm_id:
             raise AppError("validation_error", 422, {"genset_machine_id": "pivot.genset_not_found"})
-        if machine.category == MachineCategory.implement:
+        if machine.category != MachineCategory.powered:
             raise AppError(
                 "validation_error", 422, {"genset_machine_id": "equipment.implement_no_engine"}
             )

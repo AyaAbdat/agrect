@@ -6,8 +6,9 @@ Sources (data/catalog/sources/*.md, each with its own extraction log):
   preferred  the farm adviser's own list, completed from makers' sheets ("Preferred")
 
 Nothing is filled in: a value missing from a source stays missing. Every composition line, pack
-and dose keeps its source. A dose is only shown when its source is Algerian; the others are
-stored with `dose_hidden_reason` and never leave the API.
+and dose keeps its source. A dose is only shown when its source is Algerian and, for Profert
+products, when the document is Profert Algeria's own; the others are stored with
+`dose_hidden_reason` and never leave the API.
 """
 
 from __future__ import annotations
@@ -38,6 +39,15 @@ FILES = {
 # When two sources describe the same product, the earlier one gives the main values.
 SOURCES = tuple(FILES)
 FOREIGN_LABEL = "foreign_label"
+NOT_OWN_DOCUMENT = "not_own_document"
+
+# Profert Algeria's own documents (extraction log, "Sources"): its website and its printed guides.
+_PROFERT_SITE = "www.profert.dz"
+_PROFERT_DOCUMENTS = (
+    "FT-Céréales-11-2022-Fr.pdf",
+    "Catalogue-phytosanitaire_profert.pdf",
+    "Catalogue-Biocontrole-Fr-2026.pdf",
+)
 
 # Country whose label or index a page describes. An unknown site stops the load.
 _COUNTRY_BY_HOST = {
@@ -167,7 +177,23 @@ def _composition(rows: list[dict[str, Any]] | None, source: str, low: bool) -> l
     ]
 
 
-def _dose(row: dict[str, Any], source: str, country: str, low: bool) -> dict[str, Any]:
+def profert_own(source: str | None, page_url: str | None) -> bool:
+    """True when a dose was read in Profert Algeria's own website or printed guide.
+
+    "website" means the product's page; a document is written "<file> p.<page>". Anything else,
+    and a dose that names no document, is not Profert's own.
+    """
+    if source == "website":
+        return urlparse(page_url or "").netloc == _PROFERT_SITE
+    file = re.sub(r"\s+p\.\s*\d+(\s*-\s*\d+)?$", "", unicodedata.normalize("NFC", source or ""))
+    return file in _PROFERT_DOCUMENTS
+
+
+def _dose(
+    row: dict[str, Any], source: str, country: str | None, low: bool, hidden: str | None = None
+) -> dict[str, Any]:
+    if hidden is None and country != "algeria":
+        hidden = FOREIGN_LABEL
     return {
         "crop": row.get("crop"),
         "target": row.get("target"),
@@ -181,7 +207,7 @@ def _dose(row: dict[str, Any], source: str, country: str, low: bool) -> dict[str
         "source": source,
         "country_source": country,
         "low_confidence": low,
-        "dose_hidden_reason": None if country == "algeria" else FOREIGN_LABEL,
+        "dose_hidden_reason": hidden,
     }
 
 
@@ -246,6 +272,14 @@ def _profert_type(row: dict[str, Any]) -> str:
     return "fertiliser"
 
 
+def _profert_dose(dose: dict[str, Any], url: str | None, low: bool) -> dict[str, Any]:
+    source = dose.get("source")
+    if profert_own(source, url):
+        return _dose(dose, source, "algeria", low)
+    # Whose document it is, and for which country, is not known: hidden like a foreign label.
+    return _dose(dose, source or "unknown", None, low, NOT_OWN_DOCUMENT)
+
+
 def _profert(row: dict[str, Any], images_dir: Path) -> dict[str, Any]:
     url = row["source_url"]
     source = (row.get("field_sources") or {}).get("composition") or "website"
@@ -275,10 +309,8 @@ def _profert(row: dict[str, Any], images_dir: Path) -> dict[str, Any]:
         "image_path": _image("profert", row.get("image_files") or [], images_dir),
         "source_url": url,
         "country_source": "algeria",
-        # Website and printed catalogues of Profert Algeria (extraction log, "Sources").
         "doses": [
-            _dose(dose, dose.get("source") or "website", "algeria", row["low_confidence"])
-            for dose in row.get("dose") or []
+            _profert_dose(dose, url, row["low_confidence"]) for dose in row.get("dose") or []
         ],
     }
     # Read by OCR: every value of the record needs a check against the label.

@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.core.access import route_rule
 from app.modules.pivots import calc
 from app.modules.pivots.models import PivotLog
+from app.modules.registry.models import Block, BlockStatus
 from tests.test_access_api import OWN, _invite, _join, _setup
 from tests.test_cost_settings_api import (
     _machine,
@@ -509,6 +510,135 @@ def test_two_pivots_running_at_the_same_time_are_charged_once(
     assert sum(_amounts(row)["genset"] for row in rows) == 12500
     assert sum(_amounts(row)["diesel"] for row in rows) == 3000
     assert D(_page(client, owner, _farm(farm))["total_dzd"]) == 15500
+
+
+def test_genset_cost_is_estimated_without_start_times(
+    client: TestClient, make_user, make_farm, auth_header: OWN
+) -> None:
+    farm, owner = _setup(make_user, make_farm, auth_header)
+    genset = _machine(client, farm, owner, "Genset", type="other")
+    first = _pivot(client, farm, owner, "Pivot 1", genset)
+    second = _pivot(client, farm, owner, "Pivot 2", genset)
+    other = _pivot(client, farm, owner, "Pivot 3", None)
+    _running(client, farm, owner, genset, "500", "2026-01-01")
+
+    def flags(**days: object) -> dict[str, bool]:
+        rows = _compare(client, owner, farm, **days)["pivots"]
+        return {row["block_name"]: row["genset_estimated"] for row in rows}
+
+    # Only one pivot ran: its hours are the genset's hours, whatever the start.
+    _log(client, owner, first, "2026-05-01", "6")
+    assert flags() == {"Pivot 1": False, "Pivot 2": False, "Pivot 3": False}
+    _log(client, owner, first, "2026-06-10", "12", start_time="06:00")
+    _log(client, owner, second, "2026-06-10", "6", start_time="06:00")
+    june = {"from": "2026-06-01", "to": "2026-06-30"}
+    assert flags(**june) == {"Pivot 1": False, "Pivot 2": False, "Pivot 3": False}
+    whole = {"Pivot 1": True, "Pivot 2": True, "Pivot 3": False}
+    assert flags() == whole  # the run of 1 May has no start time
+    _log(client, owner, second, "2026-06-11", "5")
+    assert flags(**june) == whole
+
+    assert _costs(client, owner, first)["genset_estimated"] is True
+    assert _page(client, owner, f"/v1/blocks/{second}")["genset_estimated"] is True
+    assert _page(client, owner, f"/v1/blocks/{other}")["genset_estimated"] is False
+    page = _page(client, owner, _farm(farm))
+    assert page["genset_estimated"] is True
+    assert {row["name"]: row["genset_estimated"] for row in page["blocks"]} == whole
+    body = {"template": "pivot_costs", "format": "pdf", "language": "en"}
+    period = {"from": "2026-01-01", "to": "2026-12-31"}
+    made = _post_ok(client, owner, f"{_farm(farm)}/exports", {**body, **period})
+    assert any("estimated for: Pivot 1, Pivot 2." in note for note in made["notes"])
+
+    # No running cost counted, nothing estimated.
+    _switches(client, farm, owner, True, False)
+    assert not any(flags().values())
+
+
+def _post_ok(client: TestClient, headers, url: str, body: dict) -> dict:
+    response = client.post(url, headers=headers, json=body)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_genset_link_takes_powered_machines_only(
+    client: TestClient, make_user, make_farm, auth_header: OWN
+) -> None:
+    farm, owner = _setup(make_user, make_farm, auth_header)
+    plough = _machine(client, farm, owner, "Plough", type="other", category="implement")
+    genset = _machine(client, farm, owner, "Genset", type="other")
+    block = _pivot(client, farm, owner, "Pivot 1", genset)
+    now = client.get(f"/v1/blocks/{block}/pivot", headers=owner).json()
+    refused = client.put(
+        f"/v1/blocks/{block}/pivot",
+        headers={**owner, "If-Match": str(now["version"])},
+        json={"name": "Pivot 1", "genset_machine_id": plough["id"]},
+    )
+    assert refused.status_code == 422, refused.text
+    assert refused.json()["fields"] == {"genset_machine_id": "equipment.implement_no_engine"}
+    after = client.get(f"/v1/blocks/{block}/pivot", headers=owner).json()
+    assert after["genset_machine_id"] == genset["id"]
+
+
+def test_week_review_counts_pivot_logs_and_gensets(
+    client: TestClient, db: Session, season: dict
+) -> None:
+    owner, farm, first = season["owner"], season["farm"], season["block"]
+    second = _pivot(client, farm, owner, "Pivot 2", season["genset"])
+    # The review lists finished blocks only.
+    db.execute(update(Block).values(status=BlockStatus.complete))
+    db.commit()
+    # The week of the fertigation run and the refuel, with a run at the same time.
+    _log(client, owner, second, "2026-06-16", "4")
+
+    def review(headers, monday: str) -> dict:
+        found = client.get(f"{_farm(farm)}/week-review?week_start={monday}", headers=headers)
+        assert found.status_code == 200, found.text
+        return found.json()
+
+    def check(week: dict, monday: str, sunday: str) -> None:
+        """The same amounts as the pivot costs page for these seven days."""
+        rows = _compare(client, owner, farm, **{"from": monday, "to": sunday})["pivots"]
+        shown = {row["block"]["name"]: row["cost"] for row in week["blocks"]}
+        for row in rows:
+            cost = shown[row["block_name"]]
+            assert D(cost["total_dzd"]["value"]) == D(row["total_dzd"])
+            assert cost["missing_prices"] == row["missing_prices"]
+            assert cost["genset_estimated"] is row["genset_estimated"]
+            pivot = _amounts(row)
+            week_dzd = {key: D(value) for key, value in cost["by_category"].items()}
+            assert week_dzd.get("genset") == pivot.get("genset")
+            assert week_dzd.get("diesel") == pivot.get("diesel")
+            assert week_dzd.get("product") == pivot.get("inputs")
+        total = sum(D(row["total_dzd"]) for row in rows)
+        assert D(week["farm"]["cost"]["total_dzd"]["value"]) == total
+
+    body = review(owner, "2026-06-15")
+    check(body, "2026-06-15", "2026-06-21")
+    # Urea 100 kg x 120 + 102 L x 35 + 16 h x 500, the runs being on two days.
+    assert D(body["farm"]["cost"]["total_dzd"]["value"]) == 12000 + 3570 + 8000
+    assert body["farm"]["cost"]["genset_estimated"] is True
+    assert D(body["change"]["farm"]["cost.total_dzd"]) == 23570
+    # The same week seen as the week before.
+    check(review(owner, "2026-06-22")["previous_week"], "2026-06-15", "2026-06-21")
+
+    # A refuel in a week without runs belongs to no pivot, but is in the farm's total.
+    _refuel(client, owner, season["genset"], "2026-07-07", "10")
+    loose = review(owner, "2026-07-06")
+    assert {row["cost"]["genset_counted"] for row in loose["blocks"]} == {False}
+    assert D(loose["farm"]["cost"]["total_dzd"]["value"]) == 350
+    assert loose["farm"]["cost"]["genset_counted"] is True
+
+    parts = {"parts": ["growth_harvest", "pivots_gensets"], "money": ["inputs"]}
+    chosen = {"all_blocks": False, "block_ids": [first]}
+    member = _join(client, _invite(client, farm, owner, **parts, **chosen))
+    mine = review(member, "2026-06-15")
+    assert [row["block"]["id"] for row in mine["blocks"]] == [first]
+    cost = mine["farm"]["cost"]
+    assert cost["total_dzd"] is None
+    assert D(cost["by_category"]["product"]) == 12000
+    assert cost["by_category"]["diesel"] is None and cost["by_category"]["genset"] is None
+    hidden = review(member, "2026-07-06")["farm"]["cost"]
+    assert hidden["genset_counted"] is False
 
 
 def test_farm_and_block_pages_agree_with_the_pivots(client: TestClient, season: dict) -> None:

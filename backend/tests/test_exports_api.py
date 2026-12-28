@@ -10,6 +10,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from io import BytesIO
 from urllib.parse import unquote
 from zipfile import ZipFile
+from zoneinfo import ZoneInfo
 
 import pytest
 from docx import Document
@@ -505,7 +506,7 @@ def test_link_is_hashed_expires_and_stops_with_the_farm(
     row = db.scalars(select(ExportLink)).one()
     assert row.token_hash != token and token not in row.token_hash and len(row.token_hash) == 64
     left = row.expires_at - datetime.now(UTC)
-    assert timedelta(days=6, hours=23) < left <= timedelta(days=7)
+    assert timedelta(hours=23, minutes=59) < left <= timedelta(hours=24)
 
     opened = client.get(f"/v1/exports/{token}")
     assert (opened.status_code, _name(opened)) == (200, "My stock.xlsx")
@@ -519,10 +520,100 @@ def test_link_is_hashed_expires_and_stops_with_the_farm(
     db.execute(update(ExportLink).values(expires_at=datetime.now(UTC) - timedelta(seconds=1)))
     db.commit()
     assert client.get(f"/v1/exports/{token}").status_code == 404
-    # The next link clears the expired files.
+    # The next link removes the expired file; the line in the log stays.
     client.post(url, headers=owner, json=_body("stock"))
     db.expire_all()
-    assert len(db.scalars(select(ExportLink)).all()) == 1
+    rows = db.scalars(select(ExportLink).order_by(ExportLink.created_at)).all()
+    assert [row.content is None for row in rows] == [True, False]
+
+
+def _link(client: TestClient, headers, farm, template: str = "stock", **extra: object) -> str:
+    made = client.post(
+        f"/v1/farms/{farm.id}/exports/link", headers=headers, json=_body(template, **extra)
+    )
+    assert made.status_code == 201, made.text
+    return "/v1/exports/" + made.json()["url"].rsplit("/", 1)[1]
+
+
+def _has_money(content: bytes) -> bool:
+    return any("DZD" in str(value) for sheet in _book(content) for value in _cells(sheet))
+
+
+def test_shared_files_hold_amounts_only_when_asked(client: TestClient, farm_year: dict) -> None:
+    farm, owner = farm_year["farm"], farm_year["owner"]
+    parts = ["pivots_gensets", "team_tasks", "pests_spraying"]
+    none = _member(client, farm_year, "noamounts", parts=parts)
+    for template in ("pivot_costs", "attendance", "stock"):
+        # The owner's own download has them; a link does not, unless the box is ticked.
+        assert _has_money(_export(client, owner, farm, _body(template)).content)
+        for extra, shown in (({}, False), ({"include_amounts": True}, True)):
+            for kind in ("xlsx", "pdf"):
+                link = _link(client, owner, farm, template, format=kind, **extra)
+                assert _has_money(client.get(link).content) is shown, (template, extra)
+            client.post(
+                f"/v1/farms/{farm.id}/exports/email",
+                headers=owner,
+                json=_body(template, email_to="a@b.dz", subject="x", **extra),
+            )
+            assert _has_money(mailer.OUTBOX[-1].attachments[0].content) is shown
+        # The box gives nobody amounts they may not see themselves.
+        link = _link(client, none, farm, template, include_amounts=True)
+        assert not _has_money(client.get(link).content)
+
+
+def test_owner_sees_who_shared_and_revokes(
+    client: TestClient, db: Session, farm_year: dict, make_user, make_farm, auth_header
+) -> None:
+    farm, owner = farm_year["farm"], farm_year["owner"]
+    member = _member(client, farm_year, "Sara", parts=["pests_spraying"], can_add=True)
+    first = _link(client, member, farm, file_name="One")
+    second = _link(client, owner, farm, file_name="Two", include_amounts=True)
+    url = f"/v1/farms/{farm.id}/exports/links"
+    listed = client.get(url, headers=owner).json()["links"]
+    assert [(row["file_name"], row["include_amounts"], row["status"]) for row in listed] == [
+        ("Two.xlsx", True, "active"),
+        ("One.xlsx", False, "active"),
+    ]
+    mine = listed[1]
+    assert mine["created_by_name"] == client.get("/v1/me", headers=member).json()["name"]
+    made, ends = (datetime.fromisoformat(mine[key]) for key in ("created_at", "expires_at"))
+    assert ends - made == timedelta(hours=24)
+    assert timedelta(0) <= datetime.now(UTC) - made < timedelta(minutes=5)
+    assert "token" not in json.dumps(listed)
+
+    # Only the farm's owner reads the log or revokes.
+    one = f"{url}/{mine['id']}"
+    stranger = make_user("other@agrect.app", "other-password")
+    theirs = make_farm(stranger, "Other", "35.6", "4.2")
+    other = auth_header(stranger)
+    match = {"If-Match": str(mine["version"])}
+    admin = make_user("support@agrect.app", "support-password")
+    admin.is_admin = True
+    db.commit()
+    support = auth_header(admin)
+    for headers, status in ((member, 403), (other, 404), (support, 403)):
+        assert client.get(url, headers=headers).status_code == status
+        assert client.delete(one, headers={**headers, **match}).status_code == status
+    wrong_farm = f"/v1/farms/{theirs.id}/exports/links/{mine['id']}"
+    assert client.delete(wrong_farm, headers={**other, **match}).status_code == 404
+
+    assert client.delete(one, headers=owner).status_code == 428
+    assert client.delete(one, headers={**owner, "If-Match": "9"}).status_code == 409
+    assert client.get(first).status_code == 200
+    gone = client.delete(one, headers={**owner, **match})
+    assert (gone.status_code, gone.json()["status"]) == (200, "revoked")
+    assert client.get(first).status_code == 404
+    assert client.get(second).status_code == 200
+    db.expire_all()
+    row = db.scalars(select(ExportLink).where(ExportLink.file_name == "One.xlsx")).one()
+    assert row.content is None and row.revoked_by is not None
+
+    # The log keeps the ended links.
+    db.execute(update(ExportLink).values(expires_at=datetime.now(UTC) - timedelta(seconds=1)))
+    db.commit()
+    after = client.get(url, headers=owner).json()["links"]
+    assert [row["status"] for row in after] == ["expired", "revoked"]
+    assert after[1]["revoked_at"] is not None and after[1]["revoked_by_name"]
 
 
 def test_email_attaches_the_file_or_links_the_excel_version(
@@ -554,6 +645,8 @@ def test_email_attaches_the_file_or_links_the_excel_version(
     link = db.scalars(select(ExportLink)).one()
     assert mail.attachments == () and link.file_name.endswith(".xlsx")
     token = mail.text.rsplit("/", 1)[1].strip()
+    end = link.expires_at.astimezone(ZoneInfo(farm.timezone))
+    assert f"until {end:%Y-%m-%d %H:%M}:" in mail.text
     assert client.get(f"/v1/exports/{token}").status_code == 200
 
     # With a key, Brevo gets the file in base64.

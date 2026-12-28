@@ -129,6 +129,56 @@ def test_foreign_doses_never_leave_the_api(
     assert "dose" not in listed
 
 
+def test_profert_doses_only_from_its_own_documents(
+    client: TestClient,
+    db: Session,
+    owner_header: dict[str, str],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    page = "https://www.profert.dz/fr/index.php/produit/x/"
+
+    def dose(source: str | None, unit: str) -> dict:
+        return {"crop": "Blé", "value_min": 1, "value_max": 2, "unit": unit, "source": source}
+
+    def row(name: str, url: str, doses: list[dict]) -> dict:
+        return {
+            "id": name.lower(), "name": name, "brand": None, "category": "Nutrition",
+            "subcategory": None, "source_url": url, "low_confidence": False, "dose": doses,
+        }  # fmt: skip
+
+    own = [
+        dose("website", "own-1"),
+        dose("Catalogue-phytosanitaire_profert.pdf p.33", "own-2"),
+        dose("FT-Céréales-11-2022-Fr.pdf p.59", "own-3"),
+        dose("Catalogue-Biocontrole-Fr-2026.pdf p.21", "own-4"),
+    ]
+    others = [
+        dose("Etiquette-fabricant.pdf p.2", "other-1"),
+        dose("https://www.vapco.net/x", "other-2"),
+        dose("Copie Catalogue-phytosanitaire_profert.pdf p.3", "other-3"),
+        dose(None, "other-4"),
+    ]
+    rows = [
+        row("Mixed", page, own + others),
+        row("Elsewhere", "https://www.maker.example/x", [dose("website", "other-5")]),
+    ]
+    text = f"# x\n```json\n{json.dumps(rows)}\n```\n"
+    (tmp_path / "Profert_database.md").write_text(text, encoding="utf-8")
+    monkeypatch.setattr(product_sources, "SOURCES", ("profert",))
+    load_products(db, tmp_path, tmp_path)
+    db.commit()
+
+    mixed, elsewhere = _row(db, "profert", "mixed"), _row(db, "profert", "elsewhere")
+    reasons = [d["dose_hidden_reason"] for d in mixed.doses]
+    assert reasons == [None] * 4 + ["not_own_document"] * 4
+    shown = client.get(f"/v1/catalog/products/{mixed.id}", headers=owner_header)
+    assert [d["unit"] for d in shown.json()["doses"]] == ["own-1", "own-2", "own-3", "own-4"]
+    assert "other-" not in shown.text and "not_own_document" not in shown.text
+    nothing = client.get(f"/v1/catalog/products/{elsewhere.id}", headers=owner_header).json()
+    assert (nothing["doses"], nothing["doses_status"]) == ([], "not_enough_data")
+
+
 def test_list_search_filters_and_pages(
     client: TestClient, catalog: Session, owner_header: dict[str, str]
 ) -> None:

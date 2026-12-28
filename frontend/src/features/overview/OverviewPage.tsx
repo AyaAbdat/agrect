@@ -5,6 +5,7 @@ import type { TrapList } from "../pests/types"
 import { Link, useParams } from "react-router"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "../../app/auth"
+import { canSee } from "../../lib/access"
 import { apiGet } from "../../lib/api"
 import { formatNumber } from "../../lib/format"
 import { crumbClass } from "../../lib/navStyles"
@@ -54,6 +55,8 @@ import { PivotOverviewPage } from "../pivots/PivotOverviewPage"
 
 const CHART_FROM_OFFSET_DAYS = 21
 const ACTION_HORIZON_DAYS = 6
+/** The tiles fill the row whatever parts the person sees. */
+const TILE_COLUMNS = ["", "grid-cols-1", "grid-cols-2", "grid-cols-3", "grid-cols-4"]
 
 type Translate = (key: string, options?: Record<string, string>) => string
 
@@ -511,6 +514,11 @@ function TodayCard({
   onLog: () => void
 }) {
   const { t } = useTranslation()
+  const { access } = useAuth()
+  // Lines of a part this person has no access to are left out, without asking the server.
+  const seesWater = canSee(access, "irrigation_fertigation")
+  const seesStages = canSee(access, "growth_harvest")
+  const seesSprays = canSee(access, "pests_spraying")
   const farmQuery = useQuery({
     queryKey: ["farm", farmId],
     queryFn: () => apiGet<FarmClock>(`/v1/farms/${farmId}`),
@@ -520,6 +528,7 @@ function TodayCard({
   const adviceQuery = useQuery({
     queryKey: ["irrigation-today", blockId],
     queryFn: () => apiGet<IrrigationToday>(`/v1/blocks/${blockId}/irrigation-today`),
+    enabled: seesWater,
   })
   const forecastQuery = useQuery({
     queryKey: ["weather", farmId, "forecast"],
@@ -532,7 +541,7 @@ function TodayCard({
   const stagesQuery = useQuery({
     queryKey: ["block-stages", blockId, year],
     queryFn: () => readBlockStages(blockId, year ?? 0),
-    enabled: year !== null,
+    enabled: year !== null && seesStages,
   })
   const irrigate = adviceQuery.data === undefined ? null : irrigateLine(adviceQuery.data, lang)
   const hits =
@@ -546,6 +555,7 @@ function TodayCard({
   const reentryQuery = useQuery({
     queryKey: ["reentry", blockId],
     queryFn: () => apiGet<ReentryInfo | null>(`/v1/blocks/${blockId}/reentry`),
+    enabled: seesSprays,
   })
   const reentry = reentryQuery.data ?? null
   const pending =
@@ -627,12 +637,12 @@ function TodayCard({
       {failed ? (
         <CardError
           onRetry={() => {
-            void adviceQuery.refetch()
+            if (seesWater) void adviceQuery.refetch()
             void farmQuery.refetch()
             void forecastQuery.refetch()
             void thresholdsQuery.refetch()
-            void stagesQuery.refetch()
-            void reentryQuery.refetch()
+            if (seesStages) void stagesQuery.refetch()
+            if (seesSprays) void reentryQuery.refetch()
           }}
         />
       ) : null}
@@ -729,7 +739,7 @@ function PlanCard({ blockId, lang }: { blockId: string; lang: string }) {
 export function OverviewPage() {
   const { i18n } = useTranslation()
   const { blockId } = useParams()
-  const { currentFarmId } = useAuth()
+  const { currentFarmId, access } = useAuth()
   const lang = activeLang(i18n.resolvedLanguage ?? i18n.language)
   const [logOpen, setLogOpen] = useState(false)
   const farmId = currentFarmId
@@ -749,6 +759,10 @@ export function OverviewPage() {
   if (block?.irrigation_kind === "pivot") return <PivotOverviewPage block={block} />
   const zone = farmQuery.data?.timezone ?? null
   const today = zone === null ? null : farmToday(zone)
+  const seesWater = canSee(access, "irrigation_fertigation")
+  const seesGrowth = canSee(access, "growth_harvest")
+  const seesPests = canSee(access, "pests_spraying")
+  const tiles = (seesGrowth ? 2 : 0) + (seesWater ? 1 : 0) + (seesPests ? 1 : 0)
   return (
     <div className="flex flex-col gap-4">
       <OverviewHeader
@@ -759,14 +773,20 @@ export function OverviewPage() {
         lang={lang}
         onRetry={() => void blockQuery.refetch()}
       />
-      <div className="grid grid-cols-4 gap-3">
-        <StageTile blockId={blockId} farmId={farmId} lang={lang} />
-        <WaterTile blockId={blockId} lang={lang} />
-        <PestTile blockId={blockId} />
-        <YieldTile blockId={blockId} farmId={farmId} lang={lang} />
-      </div>
-      <div className="grid grid-cols-[minmax(0,1.55fr)_minmax(280px,0.85fr)] items-start gap-3">
-        <WaterChartCard blockId={blockId} farmId={farmId} lang={lang} />
+      {tiles > 0 ? (
+        <div className={`grid gap-3 ${TILE_COLUMNS[tiles]}`}>
+          {seesGrowth ? <StageTile blockId={blockId} farmId={farmId} lang={lang} /> : null}
+          {seesWater ? <WaterTile blockId={blockId} lang={lang} /> : null}
+          {seesPests ? <PestTile blockId={blockId} /> : null}
+          {seesGrowth ? <YieldTile blockId={blockId} farmId={farmId} lang={lang} /> : null}
+        </div>
+      ) : null}
+      <div
+        className={`grid items-start gap-3 ${
+          seesWater ? "grid-cols-[minmax(0,1.55fr)_minmax(280px,0.85fr)]" : ""
+        }`}
+      >
+        {seesWater ? <WaterChartCard blockId={blockId} farmId={farmId} lang={lang} /> : null}
         <TodayCard
           blockId={blockId}
           farmId={farmId}

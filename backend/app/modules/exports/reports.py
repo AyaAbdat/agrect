@@ -1,7 +1,8 @@
 """What each template holds (D-138). Figures come from the services the screens use.
 
 A money column carries its switch (D-124) and is dropped, header included, for a person
-without it: a file never says that something was hidden.
+without it: a file never says that something was hidden. A shared file has none of them unless
+its maker asked for the amounts.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.core.access import OWNER_ACCESS, Access, current_access
+from app.core.access import MONEY, OWNER_ACCESS, Access, current_access
 from app.core.errors import AppError
 from app.modules.auth.models import AppUser
 from app.modules.exports.naming import file_stem, scope_part
@@ -99,8 +100,8 @@ def _access() -> Access:
     return current_access() or OWNER_ACCESS
 
 
-def _visible(columns: list[Column]) -> list[Column]:
-    hidden = _access().money_hidden
+def _visible(columns: list[Column], amounts: bool) -> list[Column]:
+    hidden = _access().money_hidden if amounts else frozenset(MONEY)
     return [
         column
         for column in columns
@@ -142,6 +143,8 @@ class _Request:
     # Chosen blocks; for a chosen-block member, their blocks. None: the whole farm.
     block_names: list[str] | None
     people_names: list[str] | None
+    # False: no money column, whatever the person may see.
+    amounts: bool = True
 
     @property
     def language(self) -> str:
@@ -155,7 +158,10 @@ class _Request:
         return Column(key, self.t(text), **options)
 
     def table(self, title: str, columns: list[Column], rows: list[dict[str, Any]]) -> Table:
-        return Table(self.t(title), _visible(columns), rows, self.t("none"))
+        return Table(self.t(title), _visible(columns, self.amounts), rows, self.t("none"))
+
+    def shows(self, switch: str) -> bool:
+        return self.amounts and switch not in _access().money_hidden
 
     def by_chosen_person(self, worker_id: uuid.UUID | None) -> bool:
         return not self.body.worker_ids or worker_id in self.body.worker_ids
@@ -208,6 +214,9 @@ def _pivot_costs(req: _Request) -> tuple[list[Table], list[str]]:
     unsplit = [row.block_name for row in pivots if not row.genset_counted]
     if unsplit:
         notes.append(req.t("note.genset", names=", ".join(unsplit)))
+    estimated = [row.block_name for row in pivots if row.genset_estimated]
+    if estimated and req.shows("fuel_genset"):
+        notes.append(req.t("note.genset_estimated", names=", ".join(estimated)))
     if not data.labour_counted:
         notes.append(req.t("note.no_labour"))
     if not data.equipment_counted:
@@ -583,8 +592,9 @@ def _checked(db: Session, farm: Farm, body: ExportIn) -> _Request:
     return _Request(db, farm, body, ZoneInfo(farm.timezone), blocks, names, people)
 
 
-def build_report(db: Session, farm: Farm, body: ExportIn) -> Report:
+def build_report(db: Session, farm: Farm, body: ExportIn, *, amounts: bool = True) -> Report:
     req = _checked(db, farm, body)
+    req.amounts = amounts
     kind = {"pivot_costs": "pivots", "attendance": "people"}.get(body.template, "blocks")
     names = req.people_names if kind == "people" else req.block_names
     # The log is filtered by people too: say so in the heading.

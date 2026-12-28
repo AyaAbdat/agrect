@@ -17,7 +17,7 @@ import type { GddPoint, HistoryPoint, HourPoint } from "./types"
 const PRI = "#1B4332"
 const GRN = "#40916C"
 const SEC = "#2D6A4F"
-const tick = { fontSize: 11, fill: "#6B7280" }
+const tick = { fontSize: 11, fill: "#4B5563" }
 
 function axisTick(value: number | string, lang: string): string {
   const parsed = typeof value === "number" ? value : Number(value)

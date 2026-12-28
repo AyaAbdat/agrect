@@ -20,7 +20,7 @@ export function MobileTabs({ blockId, onCapture }: { blockId: string | null; onC
   return (
     <nav
       aria-label={t("mobile.tabs")}
-      className="flex items-end border-t border-line bg-white px-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden"
+      className="relative z-20 flex items-end border-t border-line bg-white px-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden"
     >
       <NavLink to="/today" state={INSTANT} className={({ isActive }) => tabClass(isActive)}>
         <House className="size-5" aria-hidden="true" />

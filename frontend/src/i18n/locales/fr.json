@@ -1510,7 +1510,8 @@
     "withoutBlock": "Sans parcelle",
     "partial": "Partiel : {{items}} sans prix",
     "openInPivotLogs": "Ouvrir dans le journal du pivot",
-    "gensetNotSplit": "Ce groupe électrogène alimente plusieurs pivots et son gasoil et son coût de marche ne peuvent pas être répartis, car des heures de marche manquent. Ce coût n’est pas dans ce total. Le total de l’exploitation le compte sans parcelle."
+    "gensetNotSplit": "Ce groupe électrogène alimente plusieurs pivots et son gasoil et son coût de marche ne peuvent pas être répartis, car des heures de marche manquent. Ce coût n’est pas dans ce total. Le total de l’exploitation le compte sans parcelle.",
+    "gensetEstimated": "Le coût du groupe électrogène est estimé : des marches sur un groupe partagé n'ont pas d'heure de début. Saisissez-les pour un calcul exact."
   },
   "inventories": {
     "sub": "Produits, stock et prix",
@@ -1713,7 +1714,8 @@
         "nobody": "Indiquez au moins une personne.",
         "check": "Vérifiez les champs signalés.",
         "forbidden": "Vous n'avez pas l'autorisation de remplir la présence."
-      }
+      },
+      "costNote": "La main-d'œuvre est comptée à partir des heures des tâches et du journal."
     },
     "norms": {
       "operationType": "Type d'opération",
@@ -4350,7 +4352,7 @@
     "copyLink": "Copier le lien",
     "linkCopied": "Lien copié",
     "linkReady": "Copiez ce lien",
-    "linkNote": "Toute personne ayant ce lien peut télécharger le fichier pendant 7 jours.",
+    "linkNote": "Toute personne ayant ce lien peut télécharger le fichier pendant 24 heures.",
     "pdfNote": "Le lien et l'e-mail utilisent la version Excel de ce rapport.",
     "email": "Envoyer par e-mail",
     "emailTo": "À",
@@ -4368,6 +4370,30 @@
       "notSent": "L'e-mail n'a pas été envoyé. Téléchargez le fichier ou copiez le lien.",
       "share": "Partage impossible. Téléchargez plutôt le fichier.",
       "failed": "Impossible de créer le fichier, réessayez"
+    },
+    "includeAmounts": "Inclure les montants",
+    "includeAmountsNote": "Sans cette case, le lien et l'e-mail n'ont aucune colonne de montants.",
+    "links": {
+      "title": "Liens d'export",
+      "sub": "Qui a partagé un fichier par lien, et quand. Un lien marche 24 heures ; vous pouvez l'arrêter avant.",
+      "empty": "Aucun lien créé pour l'instant",
+      "made": "Créé par {{name}} le {{date}}",
+      "until": "Valable jusqu'au {{date}}",
+      "ended": "Terminé le {{date}}",
+      "revokedOn": "Révoqué le {{date}}",
+      "withAmounts": "Avec montants",
+      "noAmounts": "Sans montants",
+      "status": {
+        "active": "Actif",
+        "expired": "Expiré",
+        "revoked": "Révoqué"
+      },
+      "revoke": "Révoquer",
+      "showAll": "Tout afficher ({{total}})",
+      "confirmTitle": "Révoquer ce lien ?",
+      "confirmText": "Le lien vers {{file}} ne marchera plus. Les fichiers déjà téléchargés ne changent pas.",
+      "error": "Impossible de révoquer le lien, réessayez",
+      "see": "Voir et révoquer les liens"
     }
   }
 }

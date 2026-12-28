@@ -3,9 +3,10 @@ import { useState, type FormEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { ApiError, apiSend } from "../../lib/api"
+import { useAuth } from "../../app/auth"
 import { FormError, inputClass, outlineButton, primaryButton } from "../pivots/ui"
 import { exportErrorKey } from "./errors"
-import { printPath, type ExportLink, type ExportRequest } from "./types"
+import { WITH_AMOUNTS, printPath, type ExportLink, type ExportRequest } from "./types"
 
 /** `blob` is null for a PDF: the browser makes it from the printable page. */
 export type MadeFile = { name: string; blob: Blob | null }
@@ -32,13 +33,16 @@ function EmailForm({
   fileName,
 }: {
   path: string
-  body: ExportRequest
+  body: ExportRequest & { include_amounts: boolean }
   fileName: string
 }) {
   const { t } = useTranslation()
   const [to, setTo] = useState("")
   const [subject, setSubject] = useState(split(fileName)[0].replaceAll("_", " "))
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle")
+  // Another choice of amounts makes another file: it can be sent again.
+  const [sentWith, setSentWith] = useState(body.include_amounts)
+  const sent = state === "sent" && sentWith === body.include_amounts
   const [error, setError] = useState<string | null>(null)
 
   async function onSubmit(event: FormEvent) {
@@ -46,13 +50,14 @@ function EmailForm({
     setError(null)
     setState("sending")
     try {
-      const { sent } = await apiSend<{ sent: boolean }>("POST", `${path}/email`, {
+      const { sent: accepted } = await apiSend<{ sent: boolean }>("POST", `${path}/email`, {
         ...body,
         email_to: to.trim(),
         subject,
       })
-      setState(sent ? "sent" : "idle")
-      if (!sent) setError("exports.errors.notSent")
+      setSentWith(body.include_amounts)
+      setState(accepted ? "sent" : "idle")
+      if (!accepted) setError("exports.errors.notSent")
     } catch (caught) {
       setState("idle")
       setError(exportErrorKey(caught instanceof ApiError ? caught : null))
@@ -88,12 +93,12 @@ function EmailForm({
         />
       </label>
       {error !== null ? <FormError message={error} /> : null}
-      {state === "sent" ? (
+      {sent ? (
         <p role="status" className="text-[13px] font-semibold text-pri">
           {t("exports.sent")}
         </p>
       ) : null}
-      <button type="submit" className={primaryButton} disabled={state !== "idle"}>
+      <button type="submit" className={primaryButton} disabled={state === "sending" || sent}>
         {state === "sending" ? t("exports.sending") : t("exports.send")}
       </button>
     </form>
@@ -117,11 +122,16 @@ export function ExportResult({
   const [linking, setLinking] = useState(false)
   const [link, setLink] = useState<{ url: string; copied: boolean } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [amounts, setAmounts] = useState(false)
+  const { access } = useAuth()
+  const mayAddAmounts = access.money.length > 0 && WITH_AMOUNTS.includes(request.template)
 
   const path = `/v1/farms/${farmId}/exports`
   // The signs a file name cannot have on Windows, like the server does.
   const name = (stem.replace(/[\\/:*?"<>|]+/g, "-").trim() || standard) + extension
   const body: ExportRequest = { ...request, file_name: name }
+  // A link or an email holds amounts only when the person says so.
+  const shareBody = { ...body, include_amounts: mayAddAmounts && amounts }
   const shared = file.blob === null ? null : new File([file.blob], name, { type: file.blob.type })
   const canShare =
     shared !== null && typeof navigator.canShare === "function" && navigator.canShare({ files: [shared] })
@@ -141,7 +151,7 @@ export function ExportResult({
     setError(null)
     setLinking(true)
     try {
-      const { url } = await apiSend<ExportLink>("POST", `${path}/link`, body)
+      const { url } = await apiSend<ExportLink>("POST", `${path}/link`, shareBody)
       // Some browsers refuse the clipboard here: the link is shown to copy by hand.
       const copied = await navigator.clipboard.writeText(url).then(
         () => true,
@@ -209,6 +219,23 @@ export function ExportResult({
           {t("exports.email")}
         </button>
       </div>
+      {mayAddAmounts ? (
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[13px]">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-5 shrink-0 accent-pri"
+            checked={amounts}
+            onChange={(change) => {
+              setAmounts(change.target.checked)
+              setLink(null)
+            }}
+          />
+          <span>
+            <span className="font-semibold">{t("exports.includeAmounts")}</span>
+            <span className="block text-[12px] text-mut">{t("exports.includeAmountsNote")}</span>
+          </span>
+        </label>
+      ) : null}
       {file.blob === null ? <p className="text-[12px] text-mut">{t("exports.pdfNote")}</p> : null}
       {error !== null ? <FormError message={error} /> : null}
       {link !== null ? (
@@ -225,9 +252,17 @@ export function ExportResult({
             onFocus={(event) => event.target.select()}
           />
           <p className="mt-1 text-[12px] text-mut">{t("exports.linkNote")}</p>
+          {access.kind === "owner" ? (
+            <Link
+              to="/settings/farm-details#export-links"
+              className="inline-flex min-h-11 items-center text-[13px] font-semibold text-pri"
+            >
+              {t("exports.links.see")}
+            </Link>
+          ) : null}
         </div>
       ) : null}
-      {mailing ? <EmailForm path={path} body={body} fileName={name} /> : null}
+      {mailing ? <EmailForm path={path} body={shareBody} fileName={name} /> : null}
     </div>
   )
 }

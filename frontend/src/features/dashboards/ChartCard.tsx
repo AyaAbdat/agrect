@@ -43,7 +43,7 @@ import type {
 
 const COLOR_PRIMARY = "#1B4332"
 const COLOR_SECONDARY = "#2563EB"
-const TICK_STYLE = { fontSize: 11, fill: "#6B7280" }
+const TICK_STYLE = { fontSize: 11, fill: "#4B5563" }
 
 function axisTick(value: number | string, lang: string): string {
   const parsed = typeof value === "number" ? value : Number(value)

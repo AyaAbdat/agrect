@@ -5,15 +5,21 @@ from decimal import Decimal
 from app.modules.plans.calc import product_kg
 
 
-def nutrient_kg(total_qty: Decimal, total_unit: str, content_pct: Decimal | None) -> Decimal | None:
+def nutrient_kg(
+    total_qty: Decimal,
+    total_unit: str,
+    content_pct: Decimal | None,
+    density_kg_l: Decimal | None = None,
+) -> Decimal | None:
     """Nutrient mass applied by one operation line: product kg × content % ÷ 100.
 
-    None when the content is unknown or the product is not in kg or g (no density for liquids).
+    Liquids use the product's density from its label. None when the content is unknown, or the
+    product is a count or a liquid without density.
     Source: AGRECT system design — Registry and record modules (Nutrient applied).
     """
     if content_pct is None:
         return None
-    kg = product_kg(total_qty, total_unit)
+    kg = product_kg(total_qty, total_unit, density_kg_l)
     if kg is None:
         return None
     return kg * content_pct / Decimal(100)

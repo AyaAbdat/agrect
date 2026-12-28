@@ -50,6 +50,8 @@ class PivotAmounts:
     shared: bool = False
     # False: a genset it uses has a cost that cannot be split between the pivots.
     genset_counted: bool = True
+    # The running cost is an estimate: pivots shared the genset and a run has no start time.
+    genset_estimated: bool = False
     # Without a price on their day: product names, and resource codes of the genset.
     products_missing: set[str] = field(default_factory=set)
     genset_missing: set[str] = field(default_factory=set)
@@ -79,6 +81,7 @@ class _GensetCost:
     litres: Decimal = Decimal(0)
     diesel: Decimal = Decimal(0)
     running: Decimal = Decimal(0)
+    estimated: bool = False
     missing: set[str] = field(default_factory=set)
 
     @property
@@ -209,11 +212,14 @@ def _genset_costs(
         return costs
     zone = ZoneInfo(farm.timezone)
     runs: dict[uuid.UUID, list[calc.GensetRun]] = defaultdict(list)
+    unknown_start: set[uuid.UUID] = set()
     for logs in out.logs.values():
         for log in logs:
             if log.genset_machine_id is None or log.hours is None:
                 continue
             # Without a start time the run is taken from the start of its farm day.
+            if log.start_at is None:
+                unknown_start.add(log.genset_machine_id)
             began = log.start_at or datetime.combine(log.date, time(), tzinfo=zone)
             runs[log.genset_machine_id].append(
                 calc.GensetRun(
@@ -226,6 +232,9 @@ def _genset_costs(
     for genset_id, rows in runs.items():
         cost = costs[genset_id]
         cost.running, unpriced_h = calc.genset_running_cost(rows)
+        # When one pivot runs alone its hours are the genset's hours, whatever the start.
+        together = len({row.pivot for row in rows}) > 1
+        cost.estimated = together and genset_id in unknown_start and cost.running > 0
         if unpriced_h > 0:
             cost.missing.add(MACHINE_CODE)
     return costs
@@ -245,6 +254,7 @@ def _split_genset(out: LogCosts, cost: _GensetCost, users: dict[uuid.UUID, Decim
             out.pivots[pivot_id].genset_counted = False
         out.unsplit.diesel += cost.diesel
         out.unsplit.genset += cost.running
+        out.unsplit.genset_estimated |= cost.estimated
         out.unsplit.genset_missing |= cost.missing
         return
     else:
@@ -258,6 +268,7 @@ def _split_genset(out: LogCosts, cost: _GensetCost, users: dict[uuid.UUID, Decim
         amounts = out.pivots[pivot_id]
         amounts.diesel += diesel[index]
         amounts.genset += running[index]
+        amounts.genset_estimated |= cost.estimated
         amounts.genset_missing |= cost.missing
         if cost.litres > 0:
             share = calc.genset_share(weights[index], all_hours)

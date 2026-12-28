@@ -39,6 +39,23 @@ export type PrintData = {
   }[]
 }
 
+/** Templates with money columns; only those offer the "include amounts" box. */
+export const WITH_AMOUNTS: ExportTemplate[] = ["pivot_costs", "attendance", "stock"]
+
+/** One line of the owner's log of links. */
+export type ExportLinkRow = {
+  id: string
+  file_name: string
+  created_by_name: string
+  created_at: string
+  expires_at: string
+  include_amounts: boolean
+  status: "active" | "expired" | "revoked"
+  revoked_at: string | null
+  revoked_by_name: string | null
+  version: number
+}
+
 export type ExportLink = { url: string; file_name: string; expires_at: string }
 
 /** The printable page keeps the request in its address, so it can be reloaded. */

@@ -112,6 +112,8 @@ ROUTE_PARTS: _R = [
     (r"/v1/blocks/\*/journal", ANY_MEMBER, None),
     (r"/v1/blocks/\*/stage-at", ANY_MEMBER, None),
     (r"/v1/farms/\*/jobs/status", ANY_MEMBER, None),
+    # The log of export links and revoking one stay with the owner.
+    (r"/v1/farms/\*/exports/links(/\*)?", OWNER_ONLY, None),
     # Exports (D-138): each template checks its own part, blocks and money columns.
     (r"/v1/farms/\*/exports(/(link|email))?", ANY_MEMBER, ANY_MEMBER),
     # Farm settings.

@@ -41,6 +41,7 @@ export function PersonAttendanceCard({ farmId, workerId }: { farmId: string; wor
           />
         ) : null}
       </div>
+      <p className="mt-2 text-[12px] text-mut">{t("team.attendance.costNote")}</p>
       {query.isError ? (
         <LoadError onRetry={() => void query.refetch()} />
       ) : data === undefined ? (

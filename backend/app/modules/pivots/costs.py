@@ -203,6 +203,7 @@ def _figures(
         diesel_l_h=_two(l_h),
         genset_shared=own.shared,
         genset_counted=own.genset_counted,
+        genset_estimated=own.genset_estimated,
         missing_prices=missing,
         unpriced_count=len(missing),
         per_mm_unpriced_count=len(running_missing),

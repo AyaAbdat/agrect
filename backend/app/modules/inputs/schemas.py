@@ -168,6 +168,8 @@ class BlockCostsOut(ApiModel):
     unit_mismatches: list[UnitMismatchOut]
     # False: a genset cost that cannot be split between its pivots is not in this total.
     genset_counted: bool
+    # The genset's running cost is estimated: a run on a shared genset has no start time (D-133).
+    genset_estimated: bool
 
 
 class FarmCostBlockOut(ApiModel):
@@ -177,6 +179,7 @@ class FarmCostBlockOut(ApiModel):
     per_ha_dzd: Decimal | None
     by_source: dict[str, str]
     unpriced_count: int
+    genset_estimated: bool
 
 
 class FarmLevelCostsOut(ApiModel):
@@ -186,6 +189,7 @@ class FarmLevelCostsOut(ApiModel):
     total_dzd: Decimal
     by_source: dict[str, str]
     unpriced_count: int
+    genset_estimated: bool
 
 
 class FarmCostsOut(ApiModel):
@@ -199,6 +203,8 @@ class FarmCostsOut(ApiModel):
     missing_prices: list[str]
     unpriced_count: int
     unit_mismatches: list[UnitMismatchOut]
+    # The genset's running cost is estimated: a run on a shared genset has no start time (D-133).
+    genset_estimated: bool
 
 
 # --- cost settings (D-129) ---

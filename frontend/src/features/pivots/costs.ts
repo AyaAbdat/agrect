@@ -18,6 +18,8 @@ export type PivotCostFigures = {
   diesel_l_h: string | null
   genset_shared: boolean
   genset_counted: boolean
+  /** The genset amount is estimated: a run on a shared genset has no start time. */
+  genset_estimated: boolean
   missing_prices: string[]
   /** Above 0 the figure is partial; per mm counts only the running costs' items. */
   unpriced_count: number

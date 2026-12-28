@@ -77,7 +77,10 @@ function CompareTable({ data }: { data: PivotCompare }) {
                 <td className={cell}>{num(row.mm_applied, 1)}</td>
                 {sources.map((source) => (
                   <td key={source.id} className={cell}>
-                    {money(row, source.id in row.totals_dzd ? row.totals_dzd[source.id] : null)}
+                    <span className="flex flex-col items-end gap-1">
+                      {money(row, source.id in row.totals_dzd ? row.totals_dzd[source.id] : null)}
+                      {source.id === "genset" && row.genset_estimated ? <Tag kind="estimated" /> : null}
+                    </span>
                   </td>
                 ))}
               </tr>
@@ -86,6 +89,9 @@ function CompareTable({ data }: { data: PivotCompare }) {
         </table>
       </div>
       <p className="mt-3 text-[12px] text-mut">{t("pivotCosts.perMmNote")}</p>
+      {data.pivots.some((row) => row.genset_estimated) ? (
+        <p className="mt-1 text-[12px] text-amb">{t("costs.gensetEstimated")}</p>
+      ) : null}
     </section>
   )
 }

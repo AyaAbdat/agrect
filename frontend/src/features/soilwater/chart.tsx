@@ -20,7 +20,7 @@ const PRI = "#1B4332"
 const RAIN = "#7EB6D9"
 const IRRIGATION = "#40916C"
 const AMBER = "#b45309"
-const tick = { fontSize: 11, fill: "#6B7280" }
+const tick = { fontSize: 11, fill: "#4B5563" }
 
 export type WaterPoint = {
   label: string

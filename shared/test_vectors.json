@@ -22,7 +22,8 @@
   ],
   "records": [
     {"id": "records.harvest_crates", "input": {"quantity": "250", "unit": "crate", "unit_weight_kg": "18", "area_ha": "1.50"}, "expected": {"kg": "4500", "kg_ha": "3000"}},
-    {"id": "records.product_concentration", "input": {"rate_ml_per_100l": "150", "water_l_ha": "1000", "area_ha": "2.00"}, "expected": {"total_l": "3.0"}}
+    {"id": "records.product_concentration", "input": {"rate_ml_per_100l": "150", "water_l_ha": "1000", "area_ha": "2.00"}, "expected": {"total_l": "3.0"}},
+    {"id": "records.nutrient_kg_ha_liquid", "input": {"quantity_l": "30", "density_kg_l": "1.32", "analysis_pct": "30", "area_ha": "1.5"}, "expected": {"nutrient_kg": "11.88", "nutrient_kg_ha": "7.92"}}
   ],
   "pivot": [
     {"id": "pivot.hours_estimated", "input": {"calibration_speed_pct": "100", "calibration_hours_per_circle": "12", "speed_pct": "60"}, "expected": {"hours_per_circle": "20.00"}},

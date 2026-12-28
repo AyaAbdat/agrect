@@ -98,6 +98,7 @@ function Breakdown({ costs }: { costs: PivotCosts }) {
               <span className="flex min-w-0 items-center gap-2">
                 <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: row.color }} aria-hidden="true" />
                 {row.label}
+                {row.id === "genset" && costs.genset_estimated ? <Tag kind="estimated" /> : null}
               </span>
               <span className="shrink-0 tabular-nums">
                 <bdi>{row.text}</bdi> {row.dzd !== null ? t("common.dzd") : null}
@@ -141,6 +142,9 @@ function Facts({ costs }: { costs: PivotCosts }) {
       <p className="mt-3 text-[12px] text-mut">{t("pivotCosts.perMmNote")}</p>
       {costs.genset_shared && costs.genset_counted ? (
         <p className="mt-1 text-[12px] text-mut">{t("pivotCosts.sharedNote")}</p>
+      ) : null}
+      {costs.genset_estimated ? (
+        <p className="mt-1 text-[12px] text-amb">{t("costs.gensetEstimated")}</p>
       ) : null}
       {!costs.genset_counted ? (
         <p className="mt-1 text-[12px] text-amb">{t("costs.gensetNotSplit")}</p>

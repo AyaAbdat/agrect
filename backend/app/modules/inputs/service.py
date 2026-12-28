@@ -1005,7 +1005,7 @@ def _scan_by_block(
 _LOG_SOURCE = {"inputs": CostSource.product.value, "diesel": "diesel", "genset": "genset"}
 
 
-def _add_log_costs(by_source: dict[str, Decimal], amounts: PivotAmounts) -> None:
+def add_log_costs(by_source: dict[str, Decimal], amounts: PivotAmounts) -> None:
     for source, dzd in amounts.by_source().items():
         key = _LOG_SOURCE[source]
         by_source[key] = by_source.get(key, Decimal(0)) + dzd
@@ -1069,7 +1069,7 @@ def block_costs(db: Session, block: Block, season: int | None) -> BlockCostsOut:
         by_source[line.source.value] = by_source.get(line.source.value, Decimal(0)) + line.dzd
     prices = load_price_book(db, farm.id)
     own = _season_log_costs(db, farm, prices, year).blocks.get(block.id, PivotAmounts())
-    _add_log_costs(by_source, own)
+    add_log_costs(by_source, own)
     total = sum(by_source.values(), Decimal(0))
     per_ha: Decimal | None = None
     if block.net_area_ha is not None and block.net_area_ha > 0:
@@ -1111,6 +1111,7 @@ def block_costs(db: Session, block: Block, season: int | None) -> BlockCostsOut:
         unpriced_count=len(missing_prices),
         unit_mismatches=newest_first(mismatches + own.mismatches),
         genset_counted=own.genset_counted,
+        genset_estimated=own.genset_estimated,
     )
 
 
@@ -1142,11 +1143,14 @@ def farm_costs(db: Session, farm: Farm, season: int | None) -> FarmCostsOut:
         by_src[line.source.value] = by_src.get(line.source.value, Decimal(0)) + line.dzd
     from_logs = {**log_costs.blocks, None: log_costs.unsplit}
     for key, amounts in from_logs.items():
-        _add_log_costs(sources[key], amounts)
+        add_log_costs(sources[key], amounts)
 
     def missing_of(key: uuid.UUID | None) -> list[str]:
         logged = from_logs[key].missing if key in from_logs else set()
         return merge_missing(scans.get(key, ([], []))[0], logged)
+
+    def estimated(key: uuid.UUID | None) -> bool:
+        return key in from_logs and from_logs[key].genset_estimated
 
     missing_prices: list[str] = []
     mismatches: list[UnitMismatchOut] = []
@@ -1174,6 +1178,7 @@ def farm_costs(db: Session, farm: Farm, season: int | None) -> FarmCostsOut:
                 per_ha_dzd=per_ha,
                 by_source=_formatted(by_source),
                 unpriced_count=len(missing),
+                genset_estimated=estimated(block.id),
             )
         )
     access = current_access()
@@ -1184,7 +1189,10 @@ def farm_costs(db: Session, farm: Farm, season: int | None) -> FarmCostsOut:
         farm_total += loose
         missing_prices = merge_missing(missing_prices, missing)
         without_block = FarmLevelCostsOut(
-            total_dzd=loose, by_source=_formatted(sources[None]), unpriced_count=len(missing)
+            total_dzd=loose,
+            by_source=_formatted(sources[None]),
+            unpriced_count=len(missing),
+            genset_estimated=estimated(None),
         )
     farm_per_ha = calc.cost_per_ha(farm_total, farm_area) if farm_area > 0 else None
     return FarmCostsOut(
@@ -1198,6 +1206,8 @@ def farm_costs(db: Session, farm: Farm, season: int | None) -> FarmCostsOut:
         missing_prices=missing_prices,
         unpriced_count=len(missing_prices),
         unit_mismatches=newest_first(mismatches),
+        genset_estimated=any(row.genset_estimated for row in block_rows)
+        or (without_block is not None and without_block.genset_estimated),
     )
 
 

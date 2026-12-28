@@ -73,7 +73,7 @@ def _card(row: CatalogProduct) -> dict[str, Any]:
 
 
 def _visible_doses(row: CatalogProduct) -> list[dict[str, Any]]:
-    """Only doses of an Algerian source; the others are never returned, whatever the reader."""
+    """Only doses of an Algerian source (D-137); the others never leave, whatever the reader."""
     return [
         dose
         for dose in row.doses

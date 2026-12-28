@@ -207,6 +207,8 @@ class PivotCostFigures(BaseModel):
     genset_shared: bool
     # False: they cannot be split between the pivots; not in the totals.
     genset_counted: bool
+    # The genset's running cost is estimated: a run on a shared genset has no start time (D-133).
+    genset_estimated: bool
     missing_prices: list[str]
     # Above 0 the figure is partial: this many items have no price (D-133). Per mm counts
     # only the running costs' items.

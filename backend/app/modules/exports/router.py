@@ -1,6 +1,8 @@
+import uuid
+from typing import Annotated
 from urllib.parse import quote
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Header
 from fastapi.responses import Response
 
 from app.core.deps import CurrentFarm, CurrentUser, Db
@@ -9,14 +11,19 @@ from app.modules.exports.schemas import (
     ExportEmailOut,
     ExportIn,
     ExportLinkOut,
+    ExportLinkRowOut,
+    ExportLinksOut,
+    ExportShareIn,
     PrintOut,
 )
 from app.modules.exports.service import (
     ExportFile,
     create_link,
     email_export,
+    list_links,
     make_export,
     open_link,
+    revoke_link,
 )
 
 farm_router = APIRouter(prefix="/farms/{farm_id}/exports", tags=["exports"])
@@ -44,8 +51,28 @@ def post_export(body: ExportIn, farm: CurrentFarm, db: Db) -> Response | PrintOu
 
 
 @farm_router.post("/link", response_model=ExportLinkOut, status_code=201)
-def post_export_link(body: ExportIn, farm: CurrentFarm, user: CurrentUser, db: Db) -> ExportLinkOut:
+def post_export_link(
+    body: ExportShareIn, farm: CurrentFarm, user: CurrentUser, db: Db
+) -> ExportLinkOut:
     return create_link(db, farm, user, body)
+
+
+@farm_router.get("/links", response_model=ExportLinksOut)
+def get_export_links(farm: CurrentFarm, db: Db) -> ExportLinksOut:
+    """Who shared which file and when (owner only)."""
+    return list_links(db, farm)
+
+
+@farm_router.delete("/links/{link_id}", response_model=ExportLinkRowOut)
+def delete_export_link(
+    link_id: uuid.UUID,
+    farm: CurrentFarm,
+    user: CurrentUser,
+    db: Db,
+    if_match: Annotated[str | None, Header(alias="If-Match")] = None,
+) -> ExportLinkRowOut:
+    """Revokes the link: it stops working at once (owner only)."""
+    return revoke_link(db, farm, user, link_id, if_match)
 
 
 @farm_router.post("/email", response_model=ExportEmailOut)
@@ -57,5 +84,5 @@ def post_export_email(
 
 @public_router.get("/{token}")
 def get_export(token: str, db: Db) -> Response:
-    """No sign-in: the random token is the key, for 7 days."""
+    """No sign-in: the random token is the key, for 24 hours."""
     return _download(open_link(db, token))

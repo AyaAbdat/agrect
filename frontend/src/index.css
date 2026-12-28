@@ -11,7 +11,8 @@
   --color-mint: #d8f3dc;
   --color-hl: #d5e5d9;
   --color-text: #111827;
-  --color-mut: #6b7280;
+  /* Secondary text: 4.5:1 or more on every light background used (D-139). */
+  --color-mut: #4b5563;
   --color-line: #e5e7eb;
   --color-bg: #f4f6f3;
   --color-amb: #b45309;
@@ -73,7 +74,7 @@
   --secondary: #2d6a4f;
   --secondary-foreground: #ffffff;
   --muted: #f4f6f3;
-  --muted-foreground: #6b7280;
+  --muted-foreground: #4b5563;
   --accent: #d8f3dc;
   --accent-foreground: #1b4332;
   --destructive: #dc2626;
@@ -131,6 +132,10 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  ::placeholder {
+    color: var(--color-mut);
+    opacity: 1;
   }
   html {
     @apply font-sans;

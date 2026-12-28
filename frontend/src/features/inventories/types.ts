@@ -76,6 +76,7 @@ export type BlockCosts = {
   unpriced_count: number
   unit_mismatches: UnitMismatch[]
   genset_counted: boolean
+  genset_estimated: boolean
 }
 
 export type FarmCostBlock = {
@@ -91,6 +92,8 @@ export type FarmCosts = {
   season: number
   blocks: FarmCostBlock[]
   /** Jobs without a block and unsplit genset costs; null for people who see only some blocks. */
+  /** The genset part of the total is estimated: a run on a shared genset has no start time. */
+  genset_estimated: boolean
   without_block: { total_dzd: string; by_source: Record<string, string>; unpriced_count: number } | null
   labour_counted: boolean
   equipment_counted: boolean

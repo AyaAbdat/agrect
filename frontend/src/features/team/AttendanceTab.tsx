@@ -159,6 +159,7 @@ function AttendanceDays({ farmId, timezone }: { farmId: string; timezone: string
             <ExportButton key={`${from}:${to}`} template="attendance" from={from} to={to} />
           </div>
         ) : null}
+        <p className="mt-2 text-[12px] text-mut">{t("team.attendance.costNote")}</p>
         {!rangeValid ? (
           <FieldError message="team.errors.rangeInvalid" />
         ) : summaryQuery.isError ? (

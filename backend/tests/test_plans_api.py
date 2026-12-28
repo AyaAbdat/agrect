@@ -1,5 +1,6 @@
 """Crop plan (create, plan vs actual, edits with reason, deviations) and maintenance plan."""
 
+import json
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -9,6 +10,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import REPO_ROOT
 from app.modules.alerts.models import Alert
 from app.modules.auth.models import AppUser
 from app.modules.catalog.models import StageDef
@@ -25,6 +27,7 @@ from app.modules.operations.models import (
 )
 from app.modules.phenology.models import PredictionLabel, StagePrediction
 from app.modules.plans import calc
+from app.modules.records import calc as records_calc
 from tests.test_operations_api import _ops_block, _owner, _valve_ids
 from tests.test_timeline_api import _irrigate, _observe, _season, _stage_codes
 from tests.vectors import D
@@ -98,6 +101,59 @@ def test_calc_weeks_and_nutrient() -> None:
     assert calc.line_nutrient_kg_ha(D("30000"), "g", D("1.5"), D("46")) == D("9.2")
     assert calc.line_nutrient_kg_ha(D("30"), "l", D("1.5"), D("46")) is None
     assert calc.line_nutrient_kg_ha(D("30"), "kg", D("1.5"), None) is None
+
+
+def test_liquid_nutrients_use_the_label_density() -> None:
+    data = json.loads((REPO_ROOT / "shared" / "test_vectors.json").read_text(encoding="utf-8"))
+    (case,) = [row for row in data["records"] if row["id"] == "records.nutrient_kg_ha_liquid"]
+    litres, density, pct, area = (
+        D(case["input"][key]) for key in ("quantity_l", "density_kg_l", "analysis_pct", "area_ha")
+    )
+    total, per_ha = (D(case["expected"][key]) for key in ("nutrient_kg", "nutrient_kg_ha"))
+    assert records_calc.nutrient_kg(litres, "l", pct, density) == total
+    assert records_calc.nutrient_kg(litres * 1000, "ml", pct, density) == total
+    assert calc.line_nutrient_kg_ha(litres, "l", area, pct, density) == per_ha
+    # Never assumed; never applied to kg lines or counts.
+    assert records_calc.nutrient_kg(litres, "l", pct) is None
+    assert records_calc.nutrient_kg(litres, "kg", pct, density) == D("9")
+    assert records_calc.nutrient_kg(litres, "unit", pct, density) is None
+
+
+def test_plan_actuals_count_a_liquid_fertiliser(
+    client: TestClient,
+    db: Session,
+    make_user: Callable[[str, str], AppUser],
+    make_farm: Callable[..., Farm],
+    auth_header: Callable[[AppUser], dict[str, str]],
+) -> None:
+    farm, headers, user = _owner(make_user, make_farm, auth_header, "liquid@agrect.app")
+    block_id = str(_ops_block(client, farm, headers)["id"])
+    season = _season(db, farm, block_id, date(2026, 3, 4))
+    _observe(db, farm, user, season, _stage_codes(db)[0], date(2026, 3, 18))
+    uan = _product(db, farm, "UAN", ProductKind.fertiliser, "30")
+    uan.unit = ProductUnit.l
+    _operation(db, farm, user, block_id, date(2026, 3, 18), OperationType.fertigation, uan, "30")
+    for line in db.scalars(select(OperationProduct).where(OperationProduct.product_id == uan.id)):
+        line.rate_unit = line.total_unit = ProductUnit.l
+    db.commit()
+
+    assert _create(client, block_id, headers, "stages", 2026).status_code == 201
+
+    def nitrogen() -> tuple[object, object]:
+        plan = client.get(
+            f"/v1/blocks/{block_id}/crop-plan?season_year=2026", headers=headers
+        ).json()
+        week = next(row for row in plan["weeks"] if row["week_start"] == "2026-03-16")
+        found = client.get(
+            f"/v1/farms/{farm.id}/records/fertiliser?from=2026-01-01&to=2026-12-31",
+            headers=headers,
+        ).json()
+        return week["actual"]["n_kg_ha"], found["records"][0]["n_kg_ha"]
+
+    assert nitrogen() == (None, None)
+    uan.density_kg_l = Decimal("1.32")
+    db.commit()
+    assert [D(str(value)) for value in nitrogen()] == [D("7.92"), D("7.92")]
 
 
 def test_crop_plan_from_stages_plan_vs_actual_and_deviations(

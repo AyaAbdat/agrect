@@ -12,7 +12,7 @@ from __future__ import annotations
 import uuid
 from collections import Counter, defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any
@@ -32,7 +32,14 @@ from app.modules.harvest.models import HarvestEntry
 from app.modules.inputs.models import CostLine
 from app.modules.inputs.operation_rates import unrated_labour
 from app.modules.inputs.rates import RateBook, farm_switches
-from app.modules.inputs.service import PriceBook, load_price_book, scan_operations
+from app.modules.inputs.service import (
+    PriceBook,
+    add_log_costs,
+    load_price_book,
+    merge_missing,
+    newest_first,
+    scan_operations,
+)
 from app.modules.labour.models import LabourLog
 from app.modules.operations import calc as operations_calc
 from app.modules.operations.models import Operation, OperationProduct, OperationSafety
@@ -43,6 +50,7 @@ from app.modules.phenology.models import (
     StageObservation,
     StagePrediction,
 )
+from app.modules.pivots.log_costs import LogCosts, PivotAmounts, load_log_costs
 from app.modules.registry.models import Block, BlockStatus
 from app.modules.soilwater.calc import water_left
 from app.modules.soilwater.models import (
@@ -129,6 +137,8 @@ class _Data:
     jobs: list[FarmTask]
     prices: PriceBook
     switches: RateBook
+    # Pivot logs and gensets (D-133) of each week, by its Monday.
+    log_costs: dict[date, LogCosts]
     alerts: list[Alert]
 
 
@@ -408,6 +418,7 @@ def _load(db: Session, farm: Farm, previous: _Week, current: _Week) -> _Data:
         jobs=[],
         prices=PriceBook([]),
         switches=farm_switches(farm),
+        log_costs={},
         alerts=alerts,
     )
     if not blocks:
@@ -452,6 +463,10 @@ def _load(db: Session, farm: Farm, previous: _Week, current: _Week) -> _Data:
         ).all()
     )
     data.prices = load_price_book(db, farm.id)
+    data.log_costs = {
+        week.start: load_log_costs(db, farm, data.prices, week.start, week.end)
+        for week in (previous, current)
+    }
     return data
 
 
@@ -656,10 +671,14 @@ def _cost(
     operations: list[Operation],
     block_names: dict[uuid.UUID, str],
     jobs: list[FarmTask],
+    logged: list[PivotAmounts],
 ) -> CostOut:
+    """Cost lines plus what pivot logs and gensets cost, as on the farm and block pages (D-133)."""
     by_category: dict[str, Decimal] = defaultdict(lambda: ZERO)
     for line in lines:
         by_category[line.source.value] += line.dzd
+    for amounts in logged:
+        add_log_costs(by_category, amounts)
     missing, mismatches = scan_operations(
         operations,
         data.prices,
@@ -670,12 +689,16 @@ def _cost(
         jobs,
     )
     return CostOut(
-        total_dzd=_metric(sum((line.dzd for line in lines), ZERO), "DZD", "calculated"),
+        total_dzd=_metric(sum(by_category.values(), ZERO), "DZD", "calculated"),
         by_category={key: format(value, "f") for key, value in sorted(by_category.items())},
-        missing_prices=missing,
-        unit_mismatches=mismatches,
+        missing_prices=merge_missing(missing, *(amounts.missing for amounts in logged)),
+        unit_mismatches=newest_first(
+            mismatches + [row for amounts in logged for row in amounts.mismatches]
+        ),
         labour_counted=data.switches.count_labour,
         equipment_counted=data.switches.count_equipment,
+        genset_counted=all(amounts.genset_counted for amounts in logged),
+        genset_estimated=any(amounts.genset_estimated for amounts in logged),
     )
 
 
@@ -718,6 +741,7 @@ def _review(data: _Data, week: _Week) -> WeekOut:
     costs = [line for line in data.costs if week.has(line.date)]
     jobs = [job for job in data.jobs if job.job_date is not None and week.has(job.job_date)]
     climate = _climate(data, week)
+    logs = data.log_costs.get(week.start, LogCosts())
     blocks: list[BlockWeekOut] = []
     harvested_area = ZERO
     for block in data.blocks:
@@ -752,12 +776,19 @@ def _review(data: _Data, week: _Week) -> WeekOut:
                     block_ops,
                     names,
                     block_jobs,
+                    [logs.blocks[block.id]] if block.id in logs.blocks else [],
                 ),
                 alerts=_alerts([row for row in data.alerts if row.block_id == block.id], week),
             )
         )
     farm_kg = sum((entry.kg for entry in harvest), ZERO)
     farm_rain = _sum(data.weather[day].rain_mm for day in week.days() if day in data.weather)
+    farm_logs = [logs.blocks[block.id] for block in data.blocks if block.id in logs.blocks]
+    access = current_access()
+    if access is None or access.all_blocks:
+        # A genset cost no pivot got is in the farm's total, as on the farm cost page.
+        farm_logs = [replace(amounts, genset_counted=True) for amounts in farm_logs]
+        farm_logs.append(logs.unsplit)
     farm = FarmWeekOut(
         water=FarmWaterOut(
             irrigation_m3=_metric(
@@ -776,7 +807,7 @@ def _review(data: _Data, week: _Week) -> WeekOut:
             ),
         ),
         work=_work(data, operations, jobs),
-        cost=_cost(data, costs, operations, names, jobs),
+        cost=_cost(data, costs, operations, names, jobs, farm_logs),
         alerts=_alerts(data.alerts, week),
     )
     return WeekOut(week_start=week.start, week_end=week.end, blocks=blocks, farm=farm)

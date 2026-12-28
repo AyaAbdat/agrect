@@ -269,7 +269,7 @@ def fertiliser_records(
                 ("p", line.product.nutrient_p2o5_pct),
                 ("k", line.product.nutrient_k2o_pct),
             ):
-                kg = calc.nutrient_kg(line.total_qty, unit, pct)
+                kg = calc.nutrient_kg(line.total_qty, unit, pct, line.product.density_kg_l)
                 if kg is not None:
                     per_op[key] = (per_op[key] or Decimal(0)) + kg
         for key, value in per_op.items():

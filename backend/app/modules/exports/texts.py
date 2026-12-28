@@ -126,6 +126,13 @@ _T: dict[str, tuple[str, str, str]] = {
         "Les éléments sans prix ne sont pas comptés : les coûts de ces lignes sont partiels.",
         "العناصر بلا سعر غير محسوبة: تكاليف هذه الأسطر جزئية.",
     ),
+    "note.genset_estimated": (
+        "The genset cost is estimated for: {names}. Some runs on a shared genset have no start "
+        "time.",
+        "Le coût du groupe électrogène est estimé pour : {names}. Des tours sur un groupe partagé "
+        "n'ont pas d'heure de début.",
+        "تكلفة المولد مقدّرة بالنسبة إلى: {names}. بعض دورات المولد المشترك بلا وقت بدء.",
+    ),
     "note.genset": (
         "The genset cost could not be split for: {names}. It is not in their total.",
         "Le coût du groupe électrogène n'a pas pu être réparti pour : {names}. Il n'est pas dans "
@@ -167,9 +174,9 @@ _T: dict[str, tuple[str, str, str]] = {
         "أرسل إليك {who} هذا الملف من {farm}. وهو مرفق بهذه الرسالة.",
     ),
     "mail.link": (
-        "{who} sent you this file from {farm}. Download it here until {day}:",
-        "{who} vous envoie ce fichier de {farm}. Téléchargez-le ici jusqu'au {day} :",
-        "أرسل إليك {who} هذا الملف من {farm}. حمّله من هنا حتى {day}:",
+        "{who} sent you this file from {farm}. Download it here until {day} {time}:",
+        "{who} vous envoie ce fichier de {farm}. Téléchargez-le ici jusqu'au {day} à {time} :",
+        "أرسل إليك {who} هذا الملف من {farm}. حمّله من هنا حتى {day} الساعة {time}:",
     ),
 }
 

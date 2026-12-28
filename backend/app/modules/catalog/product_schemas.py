@@ -64,7 +64,9 @@ class CatalogClaimOut(ApiModel):
 
 
 class CatalogDoseOut(ApiModel):
-    """A dose of an Algerian source. Doses of other countries' labels have no output at all."""
+    """A dose of an Algerian source; for Profert products, of Profert Algeria's own document.
+
+    The other doses have no output at all."""
 
     crop: str | None
     target: str | None

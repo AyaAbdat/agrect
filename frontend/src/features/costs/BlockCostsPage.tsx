@@ -9,6 +9,7 @@ import { shownMoney } from "../inventories/money"
 import type { BlockCosts } from "../inventories/types"
 import { formatMediumDate } from "../weather/format"
 import { LoadError, PageSkeleton, cardClass } from "../weather/ui"
+import { Tag } from "../pivots/ui"
 import { FixedCostNotes, MissingPricesPanel, PartialTag, UnitMismatchesPanel } from "./panels"
 
 const SOURCES = ["product", "water", "labour", "machine", "fuel", "diesel", "genset", "energy"] as const
@@ -95,6 +96,9 @@ export function BlockCostsPage() {
             equipmentCounted={costsQuery.data.equipment_counted}
           />
 
+          {costsQuery.data.genset_estimated ? (
+            <p className="text-[12px] text-amb">{t("costs.gensetEstimated")}</p>
+          ) : null}
           {!costsQuery.data.genset_counted ? (
             <p className="text-[12px] text-amb">{t("costs.gensetNotSplit")}</p>
           ) : null}
@@ -105,7 +109,10 @@ export function BlockCostsPage() {
               {SOURCES.filter((source) => costsQuery.data.by_source[source] !== undefined).map(
                 (source) => (
                   <li key={source} className="flex items-center justify-between">
-                    <span>{t(`costs.sources.${source}`)}</span>
+                    <span className="flex items-center gap-2">
+                      {t(`costs.sources.${source}`)}
+                      {source === "genset" && costsQuery.data.genset_estimated ? <Tag kind="estimated" /> : null}
+                    </span>
                     <span dir="ltr">
                       {shownMoney(costsQuery.data, costsQuery.data.by_source[source], lang, t)} {t("common.dzd")}
                     </span>

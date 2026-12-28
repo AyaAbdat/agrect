@@ -255,6 +255,7 @@ def _actuals(
             Product.nutrient_n_pct,
             Product.nutrient_p2o5_pct,
             Product.nutrient_k2o_pct,
+            Product.density_kg_l,
         )
         .join(OperationProduct, OperationProduct.operation_id == Operation.id)
         .join(Product, Product.id == OperationProduct.product_id)
@@ -270,7 +271,9 @@ def _actuals(
             ("p", row.nutrient_p2o5_pct),
             ("k", row.nutrient_k2o_pct),
         ):
-            value = calc.line_nutrient_kg_ha(row.total_qty, unit, row.area_ha, pct)
+            value = calc.line_nutrient_kg_ha(
+                row.total_qty, unit, row.area_ha, pct, row.density_kg_l
+            )
             bucket[key] = calc.add_optional(bucket[key], value)
         if row.type in _TREATMENT_TYPES and row.name not in treatments[week]:
             treatments[week].append(row.name)
