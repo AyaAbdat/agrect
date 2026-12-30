@@ -46,6 +46,36 @@ class UnitsOut(BaseModel):
     humidity_deficit: HumidityDeficitUnit
 
 
+class WeatherValue(enum.StrEnum):
+    """Values a person can pick for the Today weather card and the top bar (D-141)."""
+
+    temp = "temp"
+    rh = "rh"
+    wind = "wind"
+    rain = "rain"
+    et0 = "et0"
+    vpd = "vpd"
+    radiation = "radiation"
+    dewpoint = "dewpoint"
+    frost_h = "frost_h"
+    rad_sum = "rad_sum"  # today's radiation total, offered on desktop
+
+
+WEATHER_VALUES_MAX = 5
+DEFAULT_TODAY_VALUES = ["temp", "rh", "wind", "rain", "et0"]
+DEFAULT_STRIP_VALUES = ["temp", "rh", "wind", "radiation", "rad_sum"]
+
+
+class WeatherValuesOut(BaseModel):
+    today: list[WeatherValue]
+    strip: list[WeatherValue]
+
+
+class WeatherValuesPatch(BaseModel):
+    today: list[WeatherValue] | None = None
+    strip: list[WeatherValue] | None = None
+
+
 class UnitsPatch(BaseModel):
     light: LightUnit | None = None
     humidity_deficit: HumidityDeficitUnit | None = None
@@ -61,6 +91,7 @@ class MeOut(BaseModel):
     role: Literal["owner", "staff", "admin"] = "owner"
     has_photo: bool = False
     units: UnitsOut
+    weather_values: WeatherValuesOut | None = None
     version: int
     farms: list[FarmSummary]
 
@@ -72,3 +103,4 @@ class MePatch(BaseModel):
     phone: str | None = None
     language: Language | None = None
     units: UnitsPatch | None = None
+    weather_values: WeatherValuesPatch | None = None

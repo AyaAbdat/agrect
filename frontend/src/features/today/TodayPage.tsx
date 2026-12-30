@@ -2,14 +2,13 @@ import { useQueries, useQuery } from "@tanstack/react-query"
 import { Plus } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Link } from "react-router"
+import { Link, useNavigate } from "react-router"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "../../app/auth"
 import { FarmBrand } from "../../app/FarmBrand"
 import { apiGet } from "../../lib/api"
 import { formatNumber } from "../../lib/format"
 import { crumbClass } from "../../lib/navStyles"
-import { UNIT_MM, UNIT_TEMP_C, UNIT_WIND_M_S } from "../../lib/units"
 import { activeLang, cropLabel, localizedName, type BlockListItem, type BlockStatus } from "../blocks/types"
 import { runParts } from "../soilwater/display"
 import type { FarmIrrigationToday, IrrigationToday } from "../soilwater/types"
@@ -23,11 +22,13 @@ import type {
   ForecastDay,
   ForecastOut,
   GddSettingListItem,
-  NowOut,
   Thresholds,
 } from "../weather/types"
 import { PageHeader, SourceTag, cardClass, outlineBtn, primaryBtn } from "../weather/ui"
 import { AttendanceDueCard } from "./AttendanceDueCard"
+import { BlocksSatellite } from "./BlocksSatellite"
+import { WeatherValuesEditor } from "../weather/WeatherValuesEditor"
+import { useWeatherValues } from "../weather/values"
 import { GettingStartedCard } from "./GettingStartedCard"
 
 type FarmToday = {
@@ -135,18 +136,18 @@ function WeatherCard({
   lang: string
 }) {
   const { t } = useTranslation()
-  const nowQuery = useQuery({
-    queryKey: ["weather", farmId, "now"],
-    queryFn: () => apiGet<NowOut>(`/v1/farms/${farmId}/weather/now`),
-    refetchInterval: 10 * 60 * 1000,
-  })
+  const [editOpen, setEditOpen] = useState(false)
+  const wide = typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches
+  const { values, nowQuery } = useWeatherValues(farmId, timeZone, "today", lang)
+  // Today's radiation total is a desktop value (D-141); a phone leaves it out.
+  const shown = values.filter((item) => wide || !item.desktopOnly)
   const now = nowQuery.data
   const time =
     now === undefined || now.issued_at === null || timeZone === null
       ? t("common.missing")
       : formatHour(now.issued_at, timeZone)
   return (
-    <section className={`${cardClass} min-w-0 flex-1`}>
+    <section className={`${cardClass} min-w-0 flex-1`} data-testid="today-weather">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -155,29 +156,34 @@ function WeatherCard({
           </div>
           <p className="mt-1 text-[13px] text-mut">{t("today.weatherSub")}</p>
         </div>
-        {blockId !== null ? (
-          <Link
-            to={`/blocks/${blockId}/weather`}
-            className="shrink-0 text-[13px] font-semibold text-pri"
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            className="h-8 rounded-full border border-line px-3 text-[12px] font-semibold"
+            onClick={() => setEditOpen(true)}
           >
-            {t("today.openWeather")}
-          </Link>
-        ) : null}
+            {t("weatherValues.edit")}
+          </button>
+          {blockId !== null ? (
+            <Link to={`/blocks/${blockId}/weather`} className="text-[13px] font-semibold text-pri">
+              {t("today.openWeather")}
+            </Link>
+          ) : null}
+        </div>
       </div>
       {nowQuery.isLoading ? <BodySkeleton /> : null}
       {nowQuery.isError ? <InlineError onRetry={() => void nowQuery.refetch()} /> : null}
       {now !== undefined ? (
         <div className="mt-4 flex flex-col gap-3">
-          <div className="grid grid-cols-5 gap-2">
-            <MetricTile label={t("weather.now")} value={show(now.temp_c, 1, lang)} unit={UNIT_TEMP_C} />
-            <MetricTile label={t("top.rh")} value={show(now.rh_pct, 0, lang)} unit="%" />
-            <MetricTile label={t("weather.wind")} value={show(now.wind_ms, 1, lang)} unit={UNIT_WIND_M_S} />
-            <MetricTile label={t("weather.rainToday")} value={show(now.rain_mm, 1, lang)} unit={UNIT_MM} />
-            <MetricTile label={t("weather.et0Today")} value={show(now.et0_mm, 2, lang)} unit={UNIT_MM} />
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+            {shown.map((item) => (
+              <MetricTile key={item.key} label={t(item.labelKey)} value={item.value} unit={item.unit} />
+            ))}
           </div>
           {now.stale ? <p className="text-[12px] text-amb">{t("today.stale", { time })}</p> : null}
         </div>
       ) : null}
+      <WeatherValuesEditor open={editOpen} onClose={() => setEditOpen(false)} place="today" />
     </section>
   )
 }
@@ -629,8 +635,28 @@ function EmptyBlocks() {
   )
 }
 
+const VIEW_KEY = "agrect.todayBlocksView"
+
+function storedView(): "list" | "satellite" {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "satellite" ? "satellite" : "list"
+  } catch {
+    return "list"
+  }
+}
+
 function BlocksCard({ farmId, lang }: { farmId: string; lang: string }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [view, setView] = useState<"list" | "satellite">(storedView)
+  function choose(next: "list" | "satellite") {
+    setView(next)
+    try {
+      localStorage.setItem(VIEW_KEY, next)
+    } catch {
+      // Private mode: the choice lasts for this visit only.
+    }
+  }
   const blocksQuery = useQuery({
     queryKey: ["blocks", farmId],
     queryFn: () => apiGet<BlockListItem[]>(`/v1/farms/${farmId}/blocks`),
@@ -649,10 +675,33 @@ function BlocksCard({ farmId, lang }: { farmId: string; lang: string }) {
   const stages = useStageNow(farmId, cropIds)
   const loading = blocksQuery.isLoading || (cropIds.length > 0 && degree.loading && !degree.error)
   return (
-    <section className={`${cardClass} min-w-0 flex-1`}>
-      <h2 className="text-[16px] font-bold">{t("nav.blocks")}</h2>
-      <p className="mt-1 text-[13px] text-mut">{t("today.blocksSub")}</p>
-      {loading ? <BodySkeleton tall /> : null}
+    <section className={`${cardClass} min-w-0 flex-1`} data-testid="today-blocks">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-[16px] font-bold">{t("nav.blocks")}</h2>
+          <p className="mt-1 text-[13px] text-mut">{t("today.blocksSub")}</p>
+        </div>
+        <div role="tablist" aria-label={t("today.blocksView")} className="inline-flex shrink-0 rounded-full bg-[#EEF1EE] p-1">
+          {(["list", "satellite"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              role="tab"
+              aria-selected={view === option}
+              onClick={() => choose(option)}
+              className={`h-8 rounded-full px-3.5 text-[12px] font-semibold ${
+                view === option ? "bg-white text-text shadow-sm" : "text-mut"
+              }`}
+            >
+              {t(option === "list" ? "today.viewList" : "today.viewSatellite")}
+            </button>
+          ))}
+        </div>
+      </div>
+      {view === "satellite" && blocksQuery.isSuccess && blocks.length > 0 ? (
+        <BlocksSatellite farmId={farmId} blocks={blocks} onOpenAlerts={() => void navigate("/alerts")} />
+      ) : null}
+      {view === "list" && loading ? <BodySkeleton tall /> : null}
       {blocksQuery.isError ? <InlineError onRetry={() => void blocksQuery.refetch()} /> : null}
       {!loading && blocksQuery.isSuccess && cropIds.length > 0 && degree.error ? (
         <div className="mt-3">
@@ -670,7 +719,7 @@ function BlocksCard({ farmId, lang }: { farmId: string; lang: string }) {
           <InlineError onRetry={stages.retry} />
         </div>
       ) : null}
-      {!loading && blocksQuery.isSuccess && blocks.length > 0 ? (
+      {view === "list" && !loading && blocksQuery.isSuccess && blocks.length > 0 ? (
         <BlockRows
           blocks={blocks}
           lang={lang}
@@ -734,6 +783,27 @@ export function TodayPage() {
         failed={farmQuery.isError}
         onRetry={() => void farmQuery.refetch()}
       />
+      {/* Build 3 (D-141): Blocks is the first card, the weather card sits below it
+          (phone: Blocks, Weather, Alerts, Due; desktop: Alerts and Due in the side column). */}
+      <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 max-lg:order-1">
+          <BlocksCard farmId={farmId} lang={lang} />
+        </div>
+        <div className="flex min-w-0 max-lg:order-3 [&>section]:w-full">
+          <AlertsCard farmId={farmId} lang={lang} onSetThresholds={() => setThresholdsOpen(true)} />
+        </div>
+        <div className="flex min-w-0 max-lg:order-2">
+          <WeatherCard
+            farmId={farmId}
+            timeZone={farmQuery.data?.timezone ?? null}
+            blockId={blocksQuery.isSuccess ? weatherBlock?.id ?? null : null}
+            lang={lang}
+          />
+        </div>
+        <div className="flex min-w-0 max-lg:order-4 [&>section]:w-full">
+          <DueCard />
+        </div>
+      </div>
       <AttendanceDueCard farmId={farmId} />
       {access.kind === "owner" ? (
         <GettingStartedCard
@@ -742,19 +812,6 @@ export function TodayPage() {
           onOpenThresholds={() => setThresholdsOpen(true)}
         />
       ) : null}
-      <div className="flex min-w-0 items-start gap-4">
-        <WeatherCard
-          farmId={farmId}
-          timeZone={farmQuery.data?.timezone ?? null}
-          blockId={blocksQuery.isSuccess ? weatherBlock?.id ?? null : null}
-          lang={lang}
-        />
-        <AlertsCard farmId={farmId} lang={lang} onSetThresholds={() => setThresholdsOpen(true)} />
-      </div>
-      <div className="flex min-w-0 items-start gap-4">
-        <BlocksCard farmId={farmId} lang={lang} />
-        <DueCard />
-      </div>
       <ThresholdsDrawer farmId={farmId} open={thresholdsOpen} onOpenChange={setThresholdsOpen} />
     </div>
   )

@@ -91,3 +91,44 @@ def test_units_are_stored_only(
     assert unknown.status_code == 422
     # No conversion: weather values keep their stored units whatever the preference.
     assert client.get("/v1/me", headers=headers).json()["version"] == 3
+
+
+def test_weather_values_picked_for_today_and_top_bar(
+    client: TestClient,
+    make_user: Callable[[str, str], AppUser],
+    auth_header: Callable[[AppUser], dict[str, str]],
+) -> None:
+    """D-141: up to 5 values per place; defaults until the person picks."""
+    user = make_user("weather-values@agrect.app", "weather-password")
+    headers = auth_header(user)
+    assert client.get("/v1/me", headers=headers).json()["weather_values"] == {
+        "today": ["temp", "rh", "wind", "rain", "et0"],
+        "strip": ["temp", "rh", "wind", "radiation", "rad_sum"],
+    }
+    picked = client.patch(
+        "/v1/me",
+        headers={**headers, "If-Match": "1"},
+        json={"weather_values": {"today": ["frost_h", "vpd", "temp"]}},
+    )
+    assert picked.status_code == 200, picked.text
+    assert picked.json()["weather_values"] == {
+        "today": ["frost_h", "vpd", "temp"],
+        "strip": ["temp", "rh", "wind", "radiation", "rad_sum"],
+    }
+    too_many = client.patch(
+        "/v1/me",
+        headers={**headers, "If-Match": "2"},
+        json={"weather_values": {"strip": ["temp", "rh", "wind", "rain", "et0", "vpd"]}},
+    )
+    assert too_many.status_code == 422
+    assert too_many.json()["fields"] == {"weather_values.strip": "me.weather_values_invalid"}
+    for bad in ([], ["temp", "temp"]):
+        refused = client.patch(
+            "/v1/me", headers={**headers, "If-Match": "2"}, json={"weather_values": {"today": bad}}
+        )
+        assert refused.status_code == 422
+    unknown = client.patch(
+        "/v1/me", headers={**headers, "If-Match": "2"}, json={"weather_values": {"today": ["snow"]}}
+    )
+    assert unknown.status_code == 422
+    assert client.get("/v1/me", headers=headers).json()["version"] == 2

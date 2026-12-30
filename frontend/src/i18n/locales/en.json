@@ -615,7 +615,20 @@
     },
     "attendanceDue": "Attendance for today not done",
     "attendanceDueSub": "The workday has started. Mark who is present.",
-    "attendanceFill": "Fill in attendance"
+    "attendanceFill": "Fill in attendance",
+    "blocksView": "Blocks view",
+    "viewList": "List",
+    "viewSatellite": "Satellite",
+    "marker": {
+      "alert": "alerts: {{count}}",
+      "notice": "notifications: {{count}}",
+      "capture": "captures to review: {{count}}"
+    },
+    "legend": {
+      "alert": "Alerts",
+      "notice": "Notifications",
+      "capture": "Captures to review"
+    }
   },
   "soil": {
     "crumb": "Blocks › {{block}}",
@@ -4420,5 +4433,25 @@
     "weekend": "Weekend (Fri–Sat)",
     "clear": "Clear",
     "today": "Today"
+  },
+  "weatherValues": {
+    "edit": "Edit",
+    "titleToday": "Weather on Today",
+    "titleStrip": "Weather in the top bar",
+    "sub": "Pick up to {{max}} values. The order you pick is the order shown.",
+    "count": "{{count}} of {{max}} picked",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "allOnWeather": "Every value stays on the Weather page.",
+    "error": "Could not save. Try again.",
+    "chip": "Weather · {{count}}",
+    "openWeather": "Open Weather",
+    "moreHidden": "{{count}} more values — open Weather",
+    "radSumToday": "Radiation total today",
+    "rainShort": "Rain",
+    "et0Short": "ET₀",
+    "dewShort": "Dew point",
+    "frostShort": "Frost"
   }
 }

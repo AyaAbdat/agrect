@@ -337,7 +337,7 @@ function Tile({
 }) {
   const body = (
     <div className={`${cardClass} flex min-h-[96px] flex-col gap-1 p-3 ${to ? "hover:border-pri" : ""}`}>
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-1">
         <span className="text-[12px] text-mut">{label}</span>
         <SourceTag kind={source} />
       </div>
@@ -363,7 +363,7 @@ function FrostTile({
   const missing = hours === null || hours === undefined
   return (
     <div className={`${cardClass} flex min-h-[96px] flex-col gap-1 p-3`}>
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-1">
         <span className="text-[12px] text-mut">{t("weather.frostHoursToday")}</span>
         {missing ? null : <SourceTag kind="calculated" />}
       </div>

@@ -70,6 +70,10 @@ def test_me_lists_farm(
         "language": "fr",
         "role": "owner",
         "units": {"light": "j_cm2", "humidity_deficit": "g_m3"},
+        "weather_values": {
+            "today": ["temp", "rh", "wind", "rain", "et0"],
+            "strip": ["temp", "rh", "wind", "radiation", "rad_sum"],
+        },
         "version": 1,
         "has_photo": False,
         "farms": [

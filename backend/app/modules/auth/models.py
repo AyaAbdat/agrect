@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, String, func, text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
 from app.core.db import Base
@@ -32,6 +32,8 @@ class AppUser(Base):
     humidity_deficit_unit: Mapped[str] = mapped_column(
         String(12), nullable=False, default="g_m3", server_default=text("'g_m3'")
     )
+    # Weather values the person picked (D-141): {"today": [...], "strip": [...]}, null = defaults.
+    weather_values: Mapped[dict[str, list[str]] | None] = mapped_column(JSONB, nullable=True)
     version: Mapped[int] = mapped_column(nullable=False, default=1, server_default=text("1"))
     # Shared Agrect admin account (Mohammed and Aya): sees every client, read-only farm view.
     is_admin: Mapped[bool] = mapped_column(

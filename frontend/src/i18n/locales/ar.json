@@ -615,7 +615,20 @@
     },
     "attendanceDue": "لم يُسجَّل حضور اليوم",
     "attendanceDueSub": "بدأ يوم العمل. سجّل الحاضرين.",
-    "attendanceFill": "تسجيل الحضور"
+    "attendanceFill": "تسجيل الحضور",
+    "blocksView": "عرض القطع",
+    "viewList": "قائمة",
+    "viewSatellite": "قمر صناعي",
+    "marker": {
+      "alert": "تنبيهات: {{count}}",
+      "notice": "إشعارات: {{count}}",
+      "capture": "تسجيلات للمراجعة: {{count}}"
+    },
+    "legend": {
+      "alert": "التنبيهات",
+      "notice": "الإشعارات",
+      "capture": "تسجيلات للمراجعة"
+    }
   },
   "soil": {
     "crumb": "القطع › {{block}}",
@@ -4420,5 +4433,25 @@
     "weekend": "عطلة الأسبوع (الجمعة–السبت)",
     "clear": "مسح",
     "today": "اليوم"
+  },
+  "weatherValues": {
+    "edit": "تعديل",
+    "titleToday": "الطقس في صفحة اليوم",
+    "titleStrip": "الطقس في الشريط العلوي",
+    "sub": "اختر حتى {{max}} قيم. تظهر بالترتيب الذي تختاره.",
+    "count": "تم اختيار {{count}} من {{max}}",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ…",
+    "allOnWeather": "تبقى كل القيم في صفحة الطقس.",
+    "error": "تعذّر الحفظ. حاول مرة أخرى.",
+    "chip": "الطقس · {{count}}",
+    "openWeather": "فتح الطقس",
+    "moreHidden": "{{count}} قيم أخرى — فتح الطقس",
+    "radSumToday": "مجموع الإشعاع اليوم",
+    "rainShort": "المطر",
+    "et0Short": "ET₀",
+    "dewShort": "نقطة الندى",
+    "frostShort": "الصقيع"
   }
 }

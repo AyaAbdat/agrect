@@ -3,7 +3,7 @@ import { useState } from "react"
 import { ChevronDown, Menu, Settings } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router"
-import { activeLang, selectedBlockId, type BlockListItem } from "../features/blocks/types"
+import { selectedBlockId, type BlockListItem } from "../features/blocks/types"
 import { apiGet } from "../lib/api"
 import { useAuth } from "./auth"
 import { useInstallPrompt } from "./useInstallPrompt"
@@ -35,16 +35,7 @@ import {
   navItemClass,
   sectionLabelClass,
 } from "../lib/navStyles"
-import { formatNumber } from "../lib/format"
-import {
-  UNIT_RAD_SUM_J_CM2,
-  UNIT_RADIATION_W_M2,
-  UNIT_RH_PERCENT,
-  UNIT_TEMP_C,
-  UNIT_WIND_M_S,
-} from "../lib/units"
-import { asNumber } from "../features/weather/format"
-import type { NowOut } from "../features/weather/types"
+import { WeatherStrip } from "./WeatherStrip"
 import { showChecklist } from "../features/today/checklistVisibility"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { ScreenMotion } from "./ScreenMotion"
@@ -52,42 +43,6 @@ import { MobileBlockTabs, MobileTabs, OfflineBanner } from "./MobileChrome"
 
 const pillClass =
   "inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-[12px] font-semibold"
-
-function OutsideStrip({ farmId }: { farmId: string | null }) {
-  const { t, i18n } = useTranslation()
-  const lang = activeLang(i18n.resolvedLanguage ?? i18n.language)
-  const nowQuery = useQuery({
-    queryKey: ["weather", farmId, "now"],
-    queryFn: () => apiGet<NowOut>(`/v1/farms/${farmId}/weather/now`),
-    enabled: farmId !== null,
-    refetchInterval: 10 * 60 * 1000,
-  })
-  const now = nowQuery.data
-  const ready = now !== undefined
-  function show(value: string | null | undefined, digits: number): string {
-    if (!ready) return formatNumber(null, digits, lang)
-    return formatNumber(asNumber(value), digits, lang)
-  }
-  const parts = [
-    { label: t("top.outside"), value: show(now?.temp_c, 1), unit: UNIT_TEMP_C },
-    { label: t("top.rh"), value: show(now?.rh_pct, 0), unit: UNIT_RH_PERCENT },
-    { label: t("top.wind"), value: show(now?.wind_ms, 1), unit: UNIT_WIND_M_S },
-    { label: t("top.radiation"), value: show(now?.rad_wm2, 0), unit: UNIT_RADIATION_W_M2 },
-    { label: t("top.sumToday"), value: show(now?.rad_sum_jcm2_today, 0), unit: UNIT_RAD_SUM_J_CM2 },
-  ]
-  return (
-    <div className={`${pillClass} min-w-0 gap-1 overflow-x-auto border border-line`}>
-      {parts.map((part, index) => (
-        <span key={part.label} className="inline-flex items-center gap-1">
-          {index > 0 ? <span className="text-mut">·</span> : null}
-          <span className="text-mut">{part.label}</span>
-          <span>{part.value}</span>
-          <span>{part.unit}</span>
-        </span>
-      ))}
-    </div>
-  )
-}
 
 export function AppShell() {
   const { t, i18n } = useTranslation()
@@ -102,8 +57,15 @@ export function AppShell() {
     enabled: currentFarmId !== null,
   })
   const blocks = blocksQuery.data ?? []
+  const farmClockQuery = useQuery({
+    queryKey: ["farm", currentFarmId],
+    queryFn: () => apiGet<{ timezone: string }>(`/v1/farms/${currentFarmId}`),
+    enabled: currentFarmId !== null,
+  })
   const chosenId = selectedBlockId(pathname)
   const selected = blocks.find((block) => block.id === chosenId) ?? null
+  const weatherBlockId =
+    selected?.id ?? blocks.find((block) => block.status !== "archived")?.id ?? null
   const avatar =
     user !== null && user.email.length > 0
       ? user.email.charAt(0).toUpperCase()
@@ -198,7 +160,7 @@ export function AppShell() {
   )
 
   return (
-    <div className="grid h-dvh grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] bg-bg text-text lg:min-w-[1100px] lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[64px_minmax(0,1fr)]">
+    <div className="grid h-dvh grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] bg-bg text-text lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[64px_minmax(0,1fr)]">
       <aside className="row-span-2 hidden h-full flex-col border-e border-line bg-white px-3 pb-3 lg:flex">
         <div className="flex h-16 shrink-0 items-center gap-2.5">
           <FarmBrand />
@@ -233,10 +195,14 @@ export function AppShell() {
           </span>
           <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
         </Link>
-        <div className="hidden min-w-0 xl:flex">
-          <OutsideStrip farmId={currentFarmId} />
+        <div className="hidden min-w-0 flex-1 lg:flex">
+          <WeatherStrip
+            farmId={currentFarmId}
+            timeZone={farmClockQuery.data?.timezone ?? null}
+            weatherTo={weatherBlockId === null ? "/blocks" : `/blocks/${weatherBlockId}/weather`}
+          />
         </div>
-        <div className="flex-1" />
+        <div className="flex-1 lg:hidden" />
         <button
           type="button"
           className={`${pillClass} border border-[#C7D2C9] text-pri max-lg:hidden`}

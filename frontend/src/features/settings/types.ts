@@ -23,6 +23,8 @@ export type MeProfile = {
   role?: "owner" | "staff" | "admin" | null
   has_photo?: boolean
   units?: UserUnits | null
+  /** D-141: weather values picked for the Today card and the top bar. */
+  weather_values?: { today: string[]; strip: string[] } | null
   version?: number
   farms: FarmSummary[]
 }

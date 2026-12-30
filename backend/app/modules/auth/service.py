@@ -10,6 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.modules.auth.models import AppUser
 from app.modules.auth.schemas import (
+    DEFAULT_STRIP_VALUES,
+    DEFAULT_TODAY_VALUES,
+    WEATHER_VALUES_MAX,
     FarmSummary,
     HumidityDeficitUnit,
     Language,
@@ -17,6 +20,8 @@ from app.modules.auth.schemas import (
     MeOut,
     MePatch,
     UnitsOut,
+    WeatherValue,
+    WeatherValuesOut,
 )
 from app.modules.farms.models import Farm
 from app.modules.labour.models import Worker
@@ -81,10 +86,19 @@ def me_out(db: Session, user: AppUser) -> MeOut:
             light=LightUnit(user.light_unit),
             humidity_deficit=HumidityDeficitUnit(user.humidity_deficit_unit),
         ),
+        weather_values=_weather_values_out(user),
         version=user.version,
         role=role,
         has_photo=user.photo_path is not None,
         farms=summaries,
+    )
+
+
+def _weather_values_out(user: AppUser) -> WeatherValuesOut:
+    saved = user.weather_values or {}
+    return WeatherValuesOut(
+        today=[WeatherValue(v) for v in saved.get("today", DEFAULT_TODAY_VALUES)],
+        strip=[WeatherValue(v) for v in saved.get("strip", DEFAULT_STRIP_VALUES)],
     )
 
 
@@ -105,8 +119,23 @@ def update_me(db: Session, user: AppUser, body: MePatch, if_match: str | None) -
     phone = _clean(body.phone)
     if "phone" in sent and phone is not None and not _E164.match(phone):
         errors["phone"] = "me.phone_invalid"
+    picked = body.weather_values if "weather_values" in sent else None
+    if picked is not None:
+        for place in ("today", "strip"):
+            values = getattr(picked, place)
+            if values is None:
+                continue
+            if not 1 <= len(values) <= WEATHER_VALUES_MAX or len(set(values)) != len(values):
+                errors[f"weather_values.{place}"] = "me.weather_values_invalid"
     if errors:
         raise AppError("validation_error", 422, errors)
+    if picked is not None:
+        merged = dict(user.weather_values or {})
+        for place in ("today", "strip"):
+            values = getattr(picked, place)
+            if values is not None:
+                merged[place] = [value.value for value in values]
+        user.weather_values = merged
     if "name" in sent:
         user.name = name
     if "phone" in sent:

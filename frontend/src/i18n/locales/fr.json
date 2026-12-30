@@ -615,7 +615,20 @@
     },
     "attendanceDue": "Présence du jour non faite",
     "attendanceDueSub": "La journée de travail a commencé. Indiquez qui est présent.",
-    "attendanceFill": "Remplir la présence"
+    "attendanceFill": "Remplir la présence",
+    "blocksView": "Vue des parcelles",
+    "viewList": "Liste",
+    "viewSatellite": "Satellite",
+    "marker": {
+      "alert": "alertes : {{count}}",
+      "notice": "notifications : {{count}}",
+      "capture": "saisies à revoir : {{count}}"
+    },
+    "legend": {
+      "alert": "Alertes",
+      "notice": "Notifications",
+      "capture": "Saisies à revoir"
+    }
   },
   "soil": {
     "crumb": "Blocs › {{block}}",
@@ -4420,5 +4433,25 @@
     "weekend": "Week-end (ven.–sam.)",
     "clear": "Effacer",
     "today": "Aujourd’hui"
+  },
+  "weatherValues": {
+    "edit": "Modifier",
+    "titleToday": "Météo sur Aujourd’hui",
+    "titleStrip": "Météo dans la barre du haut",
+    "sub": "Choisissez jusqu’à {{max}} valeurs. Elles s’affichent dans l’ordre choisi.",
+    "count": "{{count}} sur {{max}} choisies",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "allOnWeather": "Toutes les valeurs restent sur la page Météo.",
+    "error": "Échec de l’enregistrement. Réessayez.",
+    "chip": "Météo · {{count}}",
+    "openWeather": "Ouvrir la météo",
+    "moreHidden": "{{count}} valeurs de plus — ouvrir la météo",
+    "radSumToday": "Rayonnement cumulé aujourd’hui",
+    "rainShort": "Pluie",
+    "et0Short": "ET₀",
+    "dewShort": "Point de rosée",
+    "frostShort": "Gel"
   }
 }
