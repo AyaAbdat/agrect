@@ -28,6 +28,7 @@ import {
   outlineBtn,
   primaryBtn,
 } from "../weather/ui";
+import { DateInput } from "../../components/DateInput"
 
 type RecordType = "document" | "lab_analysis" | "equipment_check";
 type Tab =
@@ -232,8 +233,7 @@ function RecordForm({
       <div className="grid grid-cols-2 gap-2.5">
         <label className="block">
           <FieldLabel label={t("compliance.fields.date")} tag="optional" />
-          <input
-            type="date"
+          <DateInput
             dir="ltr"
             className={fieldClass}
             value={recordDate}
@@ -249,8 +249,7 @@ function RecordForm({
             }
             tag="optional"
           />
-          <input
-            type="date"
+          <DateInput
             dir="ltr"
             className={fieldClass}
             value={dueOn}

@@ -2,7 +2,7 @@
 
 ## Current state
 
-Design polish done (P8, D-139)
+Urgent fixes of 30 Dec done (D-140)
 
 ## Done
 
@@ -80,6 +80,7 @@ Design polish done (P8, D-139)
 - P6a exports: costs per pivot, irrigation and fertigation log, attendance and input stock in Excel, Word or PDF (print page); period, block and staff filters; fr/ar/en; share, download, email, 24-hour link (migrations 0054 and 0055, D-138)
 - P8 design polish: 12 px minimum text, one secondary text colour, 44 px tap areas, 16 px fields on phones, notch paddings, screen and sheet motion with reduced-motion support (D-139)
 - Fixes after the 28 Dec run: export links end after 24 h, owner log and revoke, amounts only when ticked; Profert doses only from its own documents; darker grey text; going back slides the left screen out; drip overview hides sections without access; week review costs include pivot logs and gensets; genset cost labelled estimated without start times; liquid products count in nutrients with their density
+- Urgent fixes of 30 Dec: no scores in open field (plain plan-vs-actual rows), photos and voice notes allowed by the CSP, journal and alerts refresh without reload, new login subtitle, Sunday–Saturday weeks with Friday–Saturday shaded in AGRECT's own calendar, Journal by operation with Period and Operation filters, phone layout checked from links (D-140)
 
 ## Next
 

@@ -16,6 +16,7 @@ import { asNumber, formatMediumDate, isDecimal, wireDecimal } from "../weather/f
 import { FieldError, FieldLabel, fieldClass, outlineBtn, primaryBtn } from "../weather/ui"
 import { stageErrorKey } from "./errors"
 import type { ObservationItem, SeasonOut } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 type StageChoice = {
   id: string
@@ -201,8 +202,7 @@ export function ConfirmStageDrawer({
         </label>
         <label className="block">
           <FieldLabel label={t("stages.dateSeen")} tag="required" />
-          <input
-            type="date"
+          <DateInput
             dir="ltr"
             lang="en"
             max={today}

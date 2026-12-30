@@ -16,6 +16,7 @@ from app.core import doneby
 from app.core.access import block_allowed, visible_blocks_clause
 from app.core.errors import AppError
 from app.core.events import publish, subscribe
+from app.core.weeks import sunday_of
 from app.modules.auth.models import AppUser
 from app.modules.catalog.models import SoilTextureClass
 from app.modules.catalog.schemas import LocalizedName
@@ -1184,12 +1185,12 @@ def _period_bounds(
 ) -> tuple[date | None, date | None]:
     """Farm-local window for a balance period.
 
-    Week is Monday through Sunday of the week that contains ``today``. Month
+    Week is Sunday through Saturday of the week that contains ``today``. Month
     is that calendar month. Season starts on ``soil.full_on``, or on the first
     balance day when the soil has no full date, and has no end.
     """
     if period == "week":
-        start = today - timedelta(days=today.weekday())
+        start = sunday_of(today)
         return start, start + timedelta(days=6)
     if period == "month":
         start = today.replace(day=1)

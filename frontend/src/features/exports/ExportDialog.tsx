@@ -17,6 +17,7 @@ import {
   type ExportTemplate,
   type PrintData,
 } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 const FORM_ID = "export-form"
 const PERIODS = ["week", "month", "season", "custom"] as const
@@ -257,8 +258,7 @@ export function ExportDialog({
               {(["from", "to"] as const).map((side) => (
                 <label key={side} className="min-w-36 flex-1">
                   <span className="mb-1 block text-[12px] text-mut">{t(`exports.${side}`)}</span>
-                  <input
-                    type="date"
+                  <DateInput
                     dir="ltr"
                     lang="en"
                     className={inputClass}

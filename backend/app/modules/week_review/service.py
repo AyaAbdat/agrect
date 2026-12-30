@@ -1,4 +1,4 @@
-"""Week review: what happened on a farm in one Monday–Sunday week, per block and in total.
+"""Week review: what happened on a farm in one Sunday–Saturday week, per block and in total.
 
 Reads stored rows only, never fetches weather. The week asked for and the week
 before are loaded in one pass and split in memory, so the query count is fixed
@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.access import current_access, visible_blocks_clause
 from app.core.errors import AppError
+from app.core.weeks import is_week_start, sunday_of
 from app.modules.alerts.models import Alert
 from app.modules.catalog.models import StageDef
 from app.modules.equipment.models import MachineUse
@@ -104,8 +105,8 @@ ZERO = Decimal(0)
 class _Week:
     start: date
     end: date
-    begin_at: datetime  # Monday 00:00 farm-local, as UTC
-    end_at: datetime  # the next Monday 00:00 farm-local, as UTC
+    begin_at: datetime  # Sunday 00:00 farm-local, as UTC
+    end_at: datetime  # the next Sunday 00:00 farm-local, as UTC
 
     def days(self) -> list[date]:
         return [self.start + timedelta(days=offset) for offset in range(7)]
@@ -137,7 +138,7 @@ class _Data:
     jobs: list[FarmTask]
     prices: PriceBook
     switches: RateBook
-    # Pivot logs and gensets (D-133) of each week, by its Monday.
+    # Pivot logs and gensets (D-133) of each week, by its Sunday.
     log_costs: dict[date, LogCosts]
     alerts: list[Alert]
 
@@ -178,9 +179,9 @@ def _week(farm: Farm, start: date) -> _Week:
 def _week_start(farm: Farm, week_start: date | None) -> date:
     if week_start is None:
         today = datetime.now(UTC).astimezone(ZoneInfo(farm.timezone)).date()
-        return today - timedelta(days=today.weekday()) - WEEK
-    if week_start.weekday() != 0:
-        raise AppError("validation_error", 422, {"week_start": "week_review.not_monday"})
+        return sunday_of(today) - WEEK
+    if not is_week_start(week_start):
+        raise AppError("validation_error", 422, {"week_start": "week_review.not_sunday"})
     return week_start
 
 

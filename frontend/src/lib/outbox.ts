@@ -68,6 +68,14 @@ function notify() {
   for (const listener of listeners) listener()
 }
 
+const deliveredListeners = new Set<() => void>()
+
+/** Called after a flush sent at least one kept entry, so screens can refetch. */
+export function onOutboxDelivered(listener: () => void): () => void {
+  deliveredListeners.add(listener)
+  return () => deliveredListeners.delete(listener)
+}
+
 export function subscribeOutbox(listener: () => void): () => void {
   listeners.add(listener)
   return () => listeners.delete(listener)
@@ -153,6 +161,7 @@ export async function sendOrKeep<T>(
 export async function flushOutbox(): Promise<void> {
   if (flushing || !navigator.onLine) return
   flushing = true
+  let delivered = 0
   try {
     const me = currentUser()
     if (me === null) return
@@ -161,6 +170,7 @@ export async function flushOutbox(): Promise<void> {
       try {
         await deliver(item)
         await removeOutboxItem(item.id)
+        delivered += 1
       } catch (err: unknown) {
         if (offlineError(err)) break
         if (err instanceof ApiError && err.status === 401) break
@@ -170,6 +180,7 @@ export async function flushOutbox(): Promise<void> {
   } finally {
     flushing = false
     notify()
+    if (delivered > 0) for (const listener of deliveredListeners) listener()
   }
 }
 

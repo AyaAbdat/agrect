@@ -6,6 +6,7 @@ import { ApiError, apiSend } from "../../lib/api"
 import { FieldError, FieldLabel, fieldClass, outlineBtn, primaryBtn } from "../weather/ui"
 import { stageErrorKey } from "./errors"
 import type { SeasonOut } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 const FORM_ID = "sowing-date"
 
@@ -84,8 +85,7 @@ export function SowingDrawer({
       <form id={FORM_ID} className="flex flex-col gap-4" onSubmit={(event) => void onSubmit(event)}>
         <label className="block">
           <FieldLabel label={t("stages.sowingDate")} tag="required" />
-          <input
-            type="date"
+          <DateInput
             dir="ltr"
             lang="en"
             className={fieldClass}

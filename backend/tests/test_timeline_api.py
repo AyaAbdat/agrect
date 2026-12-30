@@ -125,8 +125,8 @@ def test_timeline_two_blocks(
     _harvest(db, farm, user, north, date(2026, 8, 20), 2, "900")
     _harvest(db, farm, user, north, date(2026, 8, 10), 1, "1200.5")
     valve = _valve_ids(db, north)[0]
-    # Wed 3 Jun and Sun 7 Jun -> week of Mon 1 Jun; Mon 8 Jun -> next week.
-    for day in (date(2026, 6, 3), date(2026, 6, 7), date(2026, 6, 8)):
+    # Wed 3 Jun and Sat 6 Jun -> week of Sun 31 May; Sun 7 Jun -> next week.
+    for day in (date(2026, 6, 3), date(2026, 6, 6), date(2026, 6, 7)):
         _irrigate(db, farm, user, north, valve, day)
     db.commit()
 
@@ -181,8 +181,8 @@ def test_timeline_two_blocks(
     assert n["first_harvest_date"] == "2026-08-10"
     assert n["operations"] == []
     assert n["irrigation_weeks"] == [
-        {"week_start": "2026-06-01", "count": 2},
-        {"week_start": "2026-06-08", "count": 1},
+        {"week_start": "2026-05-31", "count": 2},
+        {"week_start": "2026-06-07", "count": 1},
     ]
 
     s = rows["South"]

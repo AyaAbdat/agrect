@@ -6,6 +6,7 @@ import { isDecimal, wireDecimal } from "../weather/format"
 import { FieldError, FieldLabel, fieldClass, outlineBtn, primaryBtn } from "../weather/ui"
 import { teamErrorState } from "./errors"
 import type { MaintenanceItem } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 const FORM_ID = "machine-maintenance-form"
 
@@ -182,8 +183,7 @@ export function MaintenanceDrawer({
 
         <label className="block">
           <FieldLabel label={t("team.machines.maintenance.lastDoneDate")} tag="optional" />
-          <input
-            type="date"
+          <DateInput
             dir="ltr"
             lang="en"
             className={fieldClass}

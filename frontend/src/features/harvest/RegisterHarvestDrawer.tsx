@@ -42,6 +42,7 @@ import type {
   HarvestUnit,
   QualityField,
 } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 const FORM_ID = "register-harvest"
 
@@ -373,8 +374,7 @@ export function RegisterHarvestDrawer({
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
             <FieldLabel label={t("harvest.date")} tag="required" />
-            <input
-              type="date"
+            <DateInput
               dir="ltr"
               lang="en"
               className={fieldClass}

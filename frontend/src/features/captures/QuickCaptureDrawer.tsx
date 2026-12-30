@@ -427,8 +427,12 @@ export function QuickCaptureDrawer({
         }
       }
 
-      await queryClient.invalidateQueries({ queryKey: ["journal"] })
-      await queryClient.invalidateQueries({ queryKey: ["captures", farmId] })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["journal"] }),
+        queryClient.invalidateQueries({ queryKey: ["captures", farmId] }),
+        queryClient.invalidateQueries({ queryKey: ["operations", farmId] }),
+        queryClient.invalidateQueries({ queryKey: ["alerts", farmId] }),
+      ])
       onSaved?.()
       onOpenChange(false)
     } catch (error: unknown) {

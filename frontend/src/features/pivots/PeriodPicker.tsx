@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { Period } from "./costs"
 import { Field, FormError, inputClass } from "./ui"
+import { DateInput } from "../../components/DateInput"
 
 const CUSTOM = "custom"
 
@@ -48,16 +49,14 @@ export function PeriodPicker({ onChange }: { onChange: (period: Period | null) =
       {choice === CUSTOM ? (
         <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">
           <Field label={t("pivotCosts.from")}>
-            <input
-              type="date"
+            <DateInput
               className={inputClass}
               value={from}
               onChange={(event) => changeDates(event.target.value, to)}
             />
           </Field>
           <Field label={t("pivotCosts.to")}>
-            <input
-              type="date"
+            <DateInput
               className={inputClass}
               value={to}
               onChange={(event) => changeDates(from, event.target.value)}

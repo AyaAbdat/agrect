@@ -31,6 +31,7 @@ import type {
   MetricOption,
   RangePreset,
 } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 const FORM_ID = "dashboard-chart-form"
 const NONE_VALUE = "__none__"
@@ -466,8 +467,7 @@ export function ChartDrawer({
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <FieldLabel label={t("dashboards.from")} tag="required" />
-              <input
-                type="date"
+              <DateInput
                 dir="ltr"
                 lang="en"
                 className={fieldClass}
@@ -479,8 +479,7 @@ export function ChartDrawer({
             </label>
             <label className="block">
               <FieldLabel label={t("dashboards.to")} tag="required" />
-              <input
-                type="date"
+              <DateInput
                 dir="ltr"
                 lang="en"
                 className={fieldClass}

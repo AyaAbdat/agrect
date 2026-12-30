@@ -22,6 +22,7 @@ import {
 } from "../weather/ui"
 import { IfCanAdd } from "../../components/IfCanAdd"
 import { ExportButton } from "../exports/ExportButton"
+import { DateInput } from "../../components/DateInput"
 
 type Tab = "spray" | "fertiliser" | "irrigation" | "products"
 type Period = "this" | "last" | "custom"
@@ -317,8 +318,8 @@ export function RecordsPage() {
           </ChoiceChip>
           {period === "custom" ? (
             <>
-              <input type="date" dir="ltr" className={`${fieldClass} w-[150px]`} value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} />
-              <input type="date" dir="ltr" className={`${fieldClass} w-[150px]`} value={customTo} onChange={(e) => setCustomTo(e.target.value)} />
+              <DateInput dir="ltr" className={`${fieldClass} w-[150px]`} value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} />
+              <DateInput dir="ltr" className={`${fieldClass} w-[150px]`} value={customTo} onChange={(e) => setCustomTo(e.target.value)} />
             </>
           ) : null}
           <span className="mx-1 h-5 w-px bg-line" />

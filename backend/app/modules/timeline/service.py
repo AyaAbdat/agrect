@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.core.access import visible_blocks_clause
 from app.core.errors import AppError
+from app.core.weeks import sunday_of
 from app.modules.catalog.models import Crop, StageDef
 from app.modules.farms.models import Farm
 from app.modules.harvest.models import HarvestEntry
@@ -153,7 +154,7 @@ def _operations(
 def _irrigation_weeks(
     db: Session, farm: Farm, block_ids: list[uuid.UUID], start: date, end: date
 ) -> dict[uuid.UUID, list[TimelineIrrigationWeekOut]]:
-    """Irrigation events per farm-local week (Monday start), counted per block."""
+    """Irrigation events per farm-local week (Sunday start), counted per block."""
     zone = ZoneInfo(farm.timezone)
     first = datetime.combine(start, time(0), tzinfo=zone).astimezone(UTC)
     last = datetime.combine(end + timedelta(days=1), time(0), tzinfo=zone).astimezone(UTC)
@@ -169,8 +170,7 @@ def _irrigation_weeks(
     for block_id, started in starts:
         aware = started if started.tzinfo is not None else started.replace(tzinfo=UTC)
         local_day = aware.astimezone(zone).date()
-        monday = local_day - timedelta(days=local_day.weekday())
-        counts[block_id][monday] += 1
+        counts[block_id][sunday_of(local_day)] += 1
     return {
         block_id: [
             TimelineIrrigationWeekOut(week_start=week, count=count)

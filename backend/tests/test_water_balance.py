@@ -746,7 +746,7 @@ def test_water_balance_period_week_month_and_season(
         params={"period": "week"},
     )
     assert week.status_code == 200
-    week_start = today - timedelta(days=today.weekday())
+    week_start = today - timedelta(days=(today.weekday() + 1) % 7)
     week_end = week_start + timedelta(days=6)
     week_dates = [row["date"] for row in week.json()["rows"]]
     assert week_dates

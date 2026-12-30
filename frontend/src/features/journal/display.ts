@@ -12,6 +12,7 @@ import type {
   RateBasis,
   SourceKind,
 } from "./types"
+import { weekNumber } from "../../lib/weeks"
 
 const TYPE_KEYS: Record<OperationType, string> = {
   fertigation: "journal.types.fertigation",
@@ -64,13 +65,9 @@ export function journalTypesQuery(filter: JournalTypeFilter): string | null {
   return FILTER_QUERY[filter]
 }
 
+/** Week of the year in farm weeks (Sunday to Saturday, urgent fix 5). */
 export function isoWeekNumber(isoDate: string): number {
-  const [year, month, day] = isoDate.split("-").map(Number)
-  const utc = new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1))
-  const dayNum = utc.getUTCDay() || 7
-  utc.setUTCDate(utc.getUTCDate() + 4 - dayNum)
-  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1))
-  return Math.ceil(((utc.getTime() - yearStart.getTime()) / 86400000 + 1) / 7)
+  return weekNumber(isoDate)
 }
 
 export function isoWeekText(isoDate: string, lang: string): string {
@@ -323,18 +320,6 @@ export function totalOnAreaText(
     unit: unitLabel(scaled.unit, t),
     area,
   })
-}
-
-export function groupByOperationType(items: JournalItem[]): { key: string; items: JournalItem[] }[] {
-  const buckets = new Map<string, JournalItem[]>()
-  for (const item of items) {
-    const key =
-      item.kind === "operation" && item.operation_type !== null ? item.operation_type : item.kind
-    const list = buckets.get(key) ?? []
-    list.push(item)
-    buckets.set(key, list)
-  }
-  return [...buckets.entries()].map(([key, rows]) => ({ key, items: rows }))
 }
 
 export function waterLitersFromM3(m3Text: string): string | null {

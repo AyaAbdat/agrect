@@ -68,7 +68,7 @@
   },
   "login": {
     "title": "Connexion",
-    "subtitle": "Votre exploitation, vos blocs et vos serres au même endroit.",
+    "subtitle": "Votre exploitation et vos parcelles au même endroit.",
     "email": "E-mail",
     "password": "Mot de passe",
     "submit": "Connexion",
@@ -995,7 +995,16 @@
     "planCrop": "Culture",
     "costTile": "Coût cette saison",
     "trapsAbove": "{{above}} piège(s) sur {{traps}}",
-    "trapsAboveSub": "au seuil ou au-dessus"
+    "trapsAboveSub": "au seuil ou au-dessus",
+    "planPlanned": "prévu",
+    "planDone": "fait",
+    "noPlan": "Pas encore de plan cultural pour cette saison.",
+    "openPlan": "Ouvrir le plan cultural",
+    "planToDate": "Saison {{season}} à ce jour",
+    "planWater": "Eau",
+    "planFertiliser": "Fertilisation",
+    "planStage": "Stade (cette semaine)",
+    "planNutrients": "Fertilisation : N · P₂O₅ · K₂O."
   },
   "harvest": {
     "sub": "Enregistrement et prévision",
@@ -1104,17 +1113,13 @@
   },
   "journal": {
     "title": "Journal",
-    "sub": "Chaque opération avec culture, variété et dose.",
+    "sub": "Chaque opération avec sa dose.",
     "exportPdf": "Exporter (PDF)",
     "newEntry": "Nouvelle entrée",
-    "tabByCrop": "Par culture",
-    "tabByOperation": "Par opération",
     "filterAll": "Tout",
     "moreTypes": "Plus",
     "more": "Plus",
-    "weeksFilter": "Semaines",
     "thisWeek": "Cette semaine",
-    "clearWeeks": "Effacer",
     "isoWeek": "Semaine {{week}}",
     "emptyTitle": "Aucune entrée",
     "emptyText": "Enregistrez un traitement, une fertigation, une récolte ou une note.",
@@ -1131,7 +1136,6 @@
     "save": "Enregistrer",
     "saveEntry": "Enregistrer l'entrée",
     "operationType": "Type d'opération",
-    "varietySubblock": "Variété / sous-bloc",
     "valves": "Vannes",
     "dateWeek": "Date et semaine",
     "growthStage": "Stade de croissance",
@@ -1334,7 +1338,18 @@
       "footerNote": "Les valeurs marquées Calculé sont calculées par AGRECT à partir des données saisies. Généré depuis https://app.agrect.com."
     },
     "density": "Densité (kg/L), selon l’étiquette",
-    "densityHint": "Laissez vide si l’étiquette ne l’indique pas : les valeurs par ha de ce produit affichent alors Données insuffisantes."
+    "densityHint": "Laissez vide si l’étiquette ne l’indique pas : les valeurs par ha de ce produit affichent alors Données insuffisantes.",
+    "periodLabel": "Période",
+    "periodAny": "Semaines",
+    "last2Weeks": "2 dernières semaines",
+    "last4Weeks": "4 dernières semaines",
+    "exactDates": "Dates exactes",
+    "operationLabel": "Opération",
+    "operationAll": "Toutes opérations",
+    "dateFrom": "Du",
+    "dateTo": "Au",
+    "allEntries": "Toutes les entrées",
+    "allEntriesHint": "Les plus récentes d’abord. Choisissez une opération pour ne voir qu’elle."
   },
   "station": {
     "sub": "Pompes qui irriguent vos blocs",
@@ -1715,7 +1730,9 @@
         "check": "Vérifiez les champs signalés.",
         "forbidden": "Vous n'avez pas l'autorisation de remplir la présence."
       },
-      "costNote": "La main-d'œuvre est comptée à partir des heures des tâches et du journal."
+      "costNote": "La main-d'œuvre est comptée à partir des heures des tâches et du journal.",
+      "weekOf": "Semaine du {{from}} au {{to}}",
+      "weekTotals": "{{days}} jours de présence · {{hours}} h"
     },
     "norms": {
       "operationType": "Type d'opération",
@@ -1991,7 +2008,7 @@
   },
   "weekReview": {
     "crumb": "Analyses",
-    "sub": "Chaque lundi · prévu vs réalisé par parcelle",
+    "sub": "Chaque dimanche · prévu vs réalisé par parcelle",
     "phase2": "Phase 2",
     "approveAndPublish": "Approuver et publier",
     "approveHint": "L'approbation et la publication arrivent en phase 2 avec les plans et les rôles d'équipe.",
@@ -4395,5 +4412,13 @@
       "error": "Impossible de révoquer le lien, réessayez",
       "see": "Voir et révoquer les liens"
     }
+  },
+  "dateInput": {
+    "choose": "Choisir une date",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "weekend": "Week-end (ven.–sam.)",
+    "clear": "Effacer",
+    "today": "Aujourd’hui"
   }
 }

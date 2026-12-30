@@ -15,6 +15,7 @@ import { soilErrorKey } from "./errors"
 import { refreshWater } from "./refresh"
 import type { IrrigationEvent, IrrigationPreview } from "./types"
 import { sendOrKeep } from "../../lib/outbox"
+import { DateInput } from "../../components/DateInput"
 
 const FORM_ID = "log-irrigation"
 
@@ -249,8 +250,7 @@ export function LogIrrigationDrawer({
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
             <FieldLabel label={t("soil.date")} tag="required" />
-            <input
-              type="date"
+            <DateInput
               dir="ltr"
               lang="en"
               className={fieldClass}

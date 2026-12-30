@@ -4,6 +4,7 @@ import { Drawer } from "../../components/Drawer"
 import { ApiError, apiSend } from "../../lib/api"
 import { FieldError, FieldLabel, fieldClass, outlineBtn, primaryBtn } from "../weather/ui"
 import type { MaintenancePlanItem } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 const ASSET_KINDS = ["pump", "filter", "valve", "sprayer", "water_source", "other"] as const
 
@@ -146,8 +147,7 @@ function AssetItemForm({
         </label>
         <label className="block">
           <FieldLabel label={t("plans.maintenance.colLastDone")} tag="optional" />
-          <input
-            type="date"
+          <DateInput
             className={fieldClass}
             dir="ltr"
             value={lastDone}

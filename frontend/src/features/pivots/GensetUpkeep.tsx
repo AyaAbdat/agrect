@@ -14,6 +14,7 @@ import { IfCanAdd } from "../../components/IfCanAdd"
 import { errorMessages, upkeepKey, useUpkeep } from "./api"
 import type { UpkeepEntry, UpkeepKind } from "./types"
 import { Field, FormError, inputClass, optionalPositive, outlineButton, primaryButton, useNumber } from "./ui"
+import { DateInput } from "../../components/DateInput"
 
 export const UPKEEP_KINDS: UpkeepKind[] = ["refuel", "oil_change", "parts", "repair"]
 
@@ -105,7 +106,7 @@ export function UpkeepModal({
     >
       <div className="flex flex-col gap-3">
         <Field label={t("pivots.logs.date")} error={errors.date}>
-          <input className={inputClass} type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          <DateInput className={inputClass} value={date} onChange={(event) => setDate(event.target.value)} />
         </Field>
         {kind === "refuel" ? (
           <Field label={t("pivots.upkeep.fuel")} unit={UNIT_L} tag="required" error={errors.fuel_l}>

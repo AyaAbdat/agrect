@@ -5,6 +5,7 @@ import { Drawer } from "../../components/Drawer"
 import { activeLang } from "../blocks/types"
 import { outlineBtn, primaryBtn } from "../weather/ui"
 import type { JournalKind } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 const KIND_OPTIONS: { kind: JournalKind; labelKey: string }[] = [
   { kind: "operation", labelKey: "journal.print.includeOperations" },
@@ -75,8 +76,7 @@ function ExportJournalForm({
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1">
             <span className="text-[12px] text-mut">{t("journal.print.from")}</span>
-            <input
-              type="date"
+            <DateInput
               dir="ltr"
               lang="en"
               className="h-9 rounded-[10px] border border-[#C7D2C9] bg-white px-3 text-[13px]"
@@ -86,8 +86,7 @@ function ExportJournalForm({
           </label>
           <label className="flex flex-col gap-1">
             <span className="text-[12px] text-mut">{t("journal.print.to")}</span>
-            <input
-              type="date"
+            <DateInput
               dir="ltr"
               lang="en"
               className="h-9 rounded-[10px] border border-[#C7D2C9] bg-white px-3 text-[13px]"

@@ -190,9 +190,8 @@ const PestsPage = lazy(() =>
   import("./features/pests/PestsPage").then((m) => ({ default: m.PestsPage })),
 )
 const TrapPage = lazy(() => import("./features/pests/TrapPage").then((m) => ({ default: m.TrapPage })))
-const ScoresPage = lazy(() =>
-  import("./features/scores/ScoresPage").then((m) => ({ default: m.ScoresPage })),
-)
+// Scores belong to the greenhouse workspace only (urgent fix 1, 30 Dec 2026):
+// the page and its API stay in the codebase, unreachable from open field.
 const AuditPrintPage = lazy(() =>
   import("./features/compliance/AuditPrintPage").then((m) => ({ default: m.AuditPrintPage })),
 )
@@ -329,7 +328,7 @@ export function App() {
           <Route path="/team" element={suspended(<TeamPage />)} />
           <Route path="/plans" element={suspended(<PlansPage />)} />
           <Route path="/records" element={suspended(<RecordsPage />)} />
-          <Route path="/scores" element={suspended(<ScoresPage />)} />
+          <Route path="/scores" element={<Navigate to="/today" replace />} />
           <Route path="/compliance" element={suspended(<CompliancePage />)} />
           {plansNav
             .filter((item) => item.phase === "phase2")

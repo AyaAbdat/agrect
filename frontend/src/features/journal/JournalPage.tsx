@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link, useParams, useSearchParams } from "react-router"
 import {
@@ -11,7 +11,14 @@ import {
 import { useAuth } from "../../app/auth"
 import { canAdd } from "../../lib/access"
 import { apiGet, apiSend } from "../../lib/api"
-import { activeLang, type BlockDetail, type BlockListItem } from "../blocks/types"
+import { showDecimal, varietyName } from "../blocks/display"
+import {
+  activeLang,
+  cropLabel,
+  type BlockDetail,
+  type BlockListItem,
+  type CatalogVariety,
+} from "../blocks/types"
 import { CaptureMedia } from "../captures/CaptureMedia"
 import { CapturePlace } from "../captures/CapturePlace"
 import { captureErrorState } from "../captures/errors"
@@ -29,10 +36,9 @@ import type { HarvestEntry, HarvestList } from "../harvest/types"
 import { ConfirmDialog } from "../station/dialog"
 import { LogIrrigationDrawer } from "../soilwater/LogIrrigationDrawer"
 import type { FarmClock, IrrigationEvent, IrrigationEvents } from "../soilwater/types"
-import { weekRange } from "../soilwater/period"
+import { lastWeeksRange, weekRange } from "../../lib/weeks"
 import { farmToday, formatMediumDate } from "../weather/format"
 import {
-  ChoiceChip,
   LoadError,
   PageHeader,
   PageSkeleton,
@@ -41,7 +47,6 @@ import {
   primaryBtn,
 } from "../weather/ui"
 import {
-  groupByOperationType,
   isoWeekText,
   itemTypeKey,
   journalDetailsText,
@@ -49,7 +54,6 @@ import {
   journalTypesQuery,
   labourDetailsText,
   machinesDetailsText,
-  operationTypeKey,
   sourceBadgeClass,
   sourceKey,
   warningKey,
@@ -61,18 +65,20 @@ import type {
   JournalItem,
   JournalList,
   JournalTypeFilter,
-  JournalViewTab,
   Operation,
   OperationList,
   OperationType,
 } from "./types"
+import { DateInput } from "../../components/DateInput"
 
-const CHIP_FILTERS: JournalTypeFilter[] = [
+/** Operation filter (urgent fix 5): starts on All; one operation shows only its entries. */
+const OPERATION_FILTERS: JournalTypeFilter[] = [
   "all",
+  "irrigation",
   "fertigation",
+  "scouting",
   "treatment",
   "foliar",
-  "irrigation",
   "weed",
   "pruning",
   "thinning",
@@ -81,6 +87,34 @@ const CHIP_FILTERS: JournalTypeFilter[] = [
   "waiting_review",
   "more",
 ]
+
+type JournalPeriod = "" | "this_week" | "last_2_weeks" | "last_4_weeks" | "exact"
+
+function operationFilterKey(filter: JournalTypeFilter): string {
+  switch (filter) {
+    case "all":
+      return "journal.operationAll"
+    case "treatment":
+      return "journal.types.treatment"
+    case "weed":
+      return "journal.types.weed"
+    case "thinning":
+      return "journal.types.thinning"
+    case "foliar":
+      return "journal.types.foliar"
+    case "stages":
+      return "journal.kind.stage"
+    case "waiting_review":
+      return "captures.waitingForReview"
+    case "more":
+      return "journal.moreTypes"
+    default:
+      return `journal.types.${filter}`
+  }
+}
+
+const filterSelectClass =
+  "h-10 w-full min-w-0 rounded-[10px] border border-[#C7D2C9] bg-white px-3 text-[13px] max-lg:h-9 max-lg:rounded-full max-lg:font-semibold"
 
 function JournalSourceTag({ kind }: { kind: JournalItem["source"] }) {
   const { t } = useTranslation()
@@ -103,15 +137,26 @@ function journalPath(blockId: string, from: string | null, to: string | null, ty
   return query === "" ? `/v1/blocks/${blockId}/journal` : `/v1/blocks/${blockId}/journal?${query}`
 }
 
+/** Urgent fix 3: entries from other devices show up without a reload. */
+const LIVE = {
+  refetchOnMount: "always",
+  refetchOnWindowFocus: "always",
+  refetchInterval: 30_000,
+} as const
+
 export function JournalPage() {
   const { t, i18n } = useTranslation()
   const { blockId } = useParams()
   const { currentFarmId, access } = useAuth()
   const mayAdd = canAdd(access, "pests_spraying", "add_logs")
   const queryClient = useQueryClient()
+  // Opening the Journal also refreshes the Alerts count, so both agree.
+  useEffect(() => {
+    if (currentFarmId !== null) void queryClient.invalidateQueries({ queryKey: ["alerts", currentFarmId, "count"] })
+  }, [queryClient, currentFarmId])
   const lang = activeLang(i18n.resolvedLanguage ?? i18n.language)
   const farmId = currentFarmId
-  const [tab, setTab] = useState<JournalViewTab>("crop")
+  const [period, setPeriod] = useState<JournalPeriod>("")
   const [filter, setFilter] = useState<JournalTypeFilter>("all")
   const [weekFrom, setWeekFrom] = useState<string>("")
   const [weekTo, setWeekTo] = useState<string>("")
@@ -153,17 +198,39 @@ export function JournalPage() {
     queryFn: () => apiGet<BlockDetail>(`/v1/blocks/${blockId}`),
     enabled: blockId !== undefined,
   })
+  // The variety shows once, in the block details at the top (urgent fix 5).
+  const detailCropId = blockQuery.data?.crop?.id ?? null
+  const varietiesQuery = useQuery({
+    queryKey: ["catalog", "varieties", detailCropId],
+    queryFn: () => apiGet<CatalogVariety[]>(`/v1/catalog/crops/${detailCropId}/varieties`),
+    enabled: detailCropId !== null,
+  })
   const today = farmQuery.data === undefined ? null : farmToday(farmQuery.data.timezone)
   const typesParam = journalTypesQuery(filter)
-  const fromParam = weekFrom.trim() === "" ? null : weekFrom
-  const toParam = weekTo.trim() === "" ? null : weekTo
+  // Weeks run Sunday to Saturday (urgent fix 5).
+  const presetRange =
+    today === null
+      ? null
+      : period === "this_week"
+        ? weekRange(today)
+        : period === "last_2_weeks"
+          ? lastWeeksRange(today, 2)
+          : period === "last_4_weeks"
+            ? lastWeeksRange(today, 4)
+            : null
+  const fromParam =
+    presetRange !== null ? presetRange.from : period === "exact" && weekFrom.trim() !== "" ? weekFrom : null
+  const toParam =
+    presetRange !== null ? presetRange.to : period === "exact" && weekTo.trim() !== "" ? weekTo : null
   const journalQuery = useQuery({
+    ...LIVE,
     queryKey: ["journal", blockId, fromParam, toParam, typesParam],
     queryFn: () =>
       apiGet<JournalList>(journalPath(blockId ?? "", fromParam, toParam, typesParam)),
     enabled: blockId !== undefined,
   })
   const operationsQuery = useQuery({
+    ...LIVE,
     queryKey: ["operations", farmId, blockId, fromParam, toParam],
     queryFn: () => {
       const params = new URLSearchParams()
@@ -179,16 +246,19 @@ export function JournalPage() {
     [operationsQuery.data],
   )
   const eventsQuery = useQuery({
+    ...LIVE,
     queryKey: ["irrigation-events", blockId, "all"],
     queryFn: () => apiGet<IrrigationEvents>(`/v1/blocks/${blockId}/irrigation-events`),
     enabled: blockId !== undefined,
   })
   const harvestQuery = useQuery({
+    ...LIVE,
     queryKey: ["harvest", blockId],
     queryFn: () => apiGet<HarvestList>(`/v1/blocks/${blockId}/harvest`),
     enabled: blockId !== undefined,
   })
   const capturesQuery = useQuery({
+    ...LIVE,
     queryKey: ["captures", farmId, blockId],
     queryFn: () =>
       apiGet<CaptureListOut>(
@@ -224,7 +294,6 @@ export function JournalPage() {
       return isWaitingForReview(cap?.review_status ?? item.review_status)
     })
   }, [rawItems, filter, captureById])
-  const grouped = useMemo(() => groupByOperationType(items), [items])
 
   if (blockId === undefined || farmId === null) return null
   if (
@@ -376,13 +445,6 @@ export function JournalPage() {
     await queryClient.invalidateQueries({ queryKey: ["maintenance-due", farmId] })
     setDeleting(false)
     setPendingDelete(null)
-  }
-
-  function setThisWeek() {
-    if (today === null) return
-    const range = weekRange(today)
-    setWeekFrom(range.from)
-    setWeekTo(range.to)
   }
 
   function RowList({ rows }: { rows: JournalItem[] }) {
@@ -595,6 +657,11 @@ export function JournalPage() {
         crumb={t("nav.block")}
         title={t("journal.title")}
         sub={t("journal.sub")}
+        details={t("blocks.setupSub", {
+          crop: cropLabel(block.crop, lang) ?? t("common.missing"),
+          variety: varietyName(block.plantings[0], varietiesQuery.data ?? []) ?? t("common.missing"),
+          area: showDecimal(block.net_area_ha, 2, lang, t("common.missing")),
+        })}
         actions={
           <>
             <button type="button" className={outlineBtn} onClick={() => setExportOpen(true)}>
@@ -609,86 +676,63 @@ export function JournalPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-2">
-        <ChoiceChip selected={tab === "crop"} onClick={() => setTab("crop")}>
-          {t("journal.tabByCrop")}
-        </ChoiceChip>
-        <ChoiceChip selected={tab === "operation"} onClick={() => setTab("operation")}>
-          {t("journal.tabByOperation")}
-        </ChoiceChip>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {CHIP_FILTERS.map((chip) => (
-          <ChoiceChip
-            key={chip}
-            selected={filter === chip}
-            onClick={() => setFilter(chip)}
-            badge={chip === "more" ? t("journal.more") : undefined}
+      <div className="grid grid-cols-2 items-end gap-2 lg:flex lg:flex-wrap lg:gap-3">
+        <label className="block min-w-0 lg:w-[214px]">
+          <span className="mb-1.5 hidden text-[13px] font-semibold lg:block">
+            {t("journal.periodLabel")}
+          </span>
+          <select
+            className={filterSelectClass}
+            aria-label={t("journal.periodLabel")}
+            value={period}
+            onChange={(change) => setPeriod(change.target.value as JournalPeriod)}
           >
-            {chip === "treatment"
-              ? t("journal.types.treatment")
-              : chip === "weed"
-                ? t("journal.types.weed")
-                : chip === "thinning"
-                  ? t("journal.types.thinning")
-                  : chip === "stages"
-                    ? t("journal.kind.stage")
-                    : chip === "waiting_review"
-                      ? t("captures.waitingForReview")
-                      : chip === "more"
-                        ? t("journal.moreTypes")
-                        : t(
-                            chip === "all"
-                              ? "journal.filterAll"
-                              : chip === "foliar"
-                                ? "journal.types.foliar"
-                                : chip === "irrigation"
-                                  ? "journal.types.irrigation"
-                                  : chip === "harvest"
-                                    ? "journal.types.harvest"
-                                    : `journal.types.${chip}`,
-                          )}
-          </ChoiceChip>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="block">
-          <span className="mb-1.5 block text-[13px] font-semibold">{t("journal.weeksFilter")}</span>
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="date"
-              dir="ltr"
-              lang="en"
-              className="h-9 rounded-[10px] border border-[#C7D2C9] bg-white px-3 text-[13px]"
-              value={weekFrom}
-              onChange={(change) => setWeekFrom(change.target.value)}
-            />
-            <span className="text-mut">–</span>
-            <input
-              type="date"
-              dir="ltr"
-              lang="en"
-              className="h-9 rounded-[10px] border border-[#C7D2C9] bg-white px-3 text-[13px]"
-              value={weekTo}
-              onChange={(change) => setWeekTo(change.target.value)}
-            />
-            <button type="button" className={outlineBtn} onClick={setThisWeek}>
-              {t("journal.thisWeek")}
-            </button>
-            <button
-              type="button"
-              className={outlineBtn}
-              onClick={() => {
-                setWeekFrom("")
-                setWeekTo("")
-              }}
-            >
-              {t("journal.clearWeeks")}
-            </button>
-          </div>
+            <option value="">{t("journal.periodAny")}</option>
+            <option value="this_week">{t("journal.thisWeek")}</option>
+            <option value="last_2_weeks">{t("journal.last2Weeks")}</option>
+            <option value="last_4_weeks">{t("journal.last4Weeks")}</option>
+            <option value="exact">{t("journal.exactDates")}</option>
+          </select>
         </label>
+        <label className="block min-w-0 lg:w-[214px]">
+          <span className="mb-1.5 hidden text-[13px] font-semibold lg:block">
+            {t("journal.operationLabel")}
+          </span>
+          <select
+            className={filterSelectClass}
+            aria-label={t("journal.operationLabel")}
+            value={filter}
+            onChange={(change) => setFilter(change.target.value as JournalTypeFilter)}
+          >
+            {OPERATION_FILTERS.map((option) => (
+              <option key={option} value={option}>
+                {t(operationFilterKey(option))}
+              </option>
+            ))}
+          </select>
+        </label>
+        {period === "exact" ? (
+          <div className="col-span-2 grid grid-cols-2 gap-2 lg:flex lg:gap-3">
+            <label className="block min-w-0 lg:w-[180px]">
+              <span className="mb-1.5 block text-[13px] font-semibold">{t("journal.dateFrom")}</span>
+              <DateInput
+                className={filterSelectClass}
+                value={weekFrom}
+                max={weekTo || undefined}
+                onChange={(change) => setWeekFrom(change.target.value)}
+              />
+            </label>
+            <label className="block min-w-0 lg:w-[180px]">
+              <span className="mb-1.5 block text-[13px] font-semibold">{t("journal.dateTo")}</span>
+              <DateInput
+                className={filterSelectClass}
+                value={weekTo}
+                min={weekFrom || undefined}
+                onChange={(change) => setWeekTo(change.target.value)}
+              />
+            </label>
+          </div>
+        ) : null}
       </div>
 
       {captureBannerError !== null ? (
@@ -701,6 +745,8 @@ export function JournalPage() {
       ) : null}
 
       <section className={cardClass}>
+        <h2 className="text-[15px] font-bold">{t("journal.allEntries")}</h2>
+        <p className="text-[12px] text-mut">{t("journal.allEntriesHint")}</p>
         {empty ? (
           <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
             <p className="text-[16px] font-bold">{t("journal.emptyTitle")}</p>
@@ -711,26 +757,8 @@ export function JournalPage() {
               </button>
             ) : null}
           </div>
-        ) : tab === "crop" ? (
-          RowList({ rows: items })
         ) : (
-          <div className="flex flex-col gap-4">
-            {grouped.map((group) => (
-              <div key={group.key}>
-                <h3 className="text-[14px] font-bold">
-                  {t(
-                    group.key === "irrigation" ||
-                      group.key === "harvest" ||
-                      group.key === "stage" ||
-                      group.key === "capture"
-                      ? `journal.kind.${group.key}`
-                      : operationTypeKey(group.key as OperationType),
-                  )}
-                </h3>
-                {RowList({ rows: group.items })}
-              </div>
-            ))}
-          </div>
+          RowList({ rows: items })
         )}
       </section>
 

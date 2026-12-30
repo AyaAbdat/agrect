@@ -25,6 +25,7 @@ import { mm2 } from "./display"
 import { soilErrorKey } from "./errors"
 import { refreshWater } from "./refresh"
 import type { DepthBand, FarmClock, SoilCheckPreview, SoilFeel } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 const feels: { id: SoilFeel; label: string; help: string }[] = [
   { id: "dry", label: "soil.feelDry", help: "soil.feelDryHelp" },
@@ -135,8 +136,7 @@ export function SoilCheckPage() {
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
           <label className="block max-w-sm">
             <FieldLabel label={t("soil.date")} />
-            <input
-              type="date"
+            <DateInput
               dir="ltr"
               lang="en"
               className={fieldClass}

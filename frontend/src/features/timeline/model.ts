@@ -1,5 +1,5 @@
 import type { LocalizedName } from "../blocks/types"
-import { isoWeekNumber } from "../journal/display"
+import { addDays, weekNumber } from "../../lib/weeks"
 import type { OperationType } from "../journal/types"
 
 export type TimelineSpan = "this" | "two"
@@ -331,24 +331,20 @@ export function buildOpMarkers(
   return out
 }
 
+/** Bounds of a Sunday–Saturday week (urgent fix 5); its year and number follow its Saturday. */
 function weekIsoBounds(weekStart: string): {
   startIso: string
   endIso: string
   isoYear: number
   isoWeek: number
 } | null {
-  const parts = parseIsoParts(weekStart)
-  if (parts === null) return null
-  const monday = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]))
-  const thursday = new Date(monday)
-  thursday.setUTCDate(monday.getUTCDate() + 3)
-  const sunday = new Date(monday)
-  sunday.setUTCDate(monday.getUTCDate() + 6)
+  if (parseIsoParts(weekStart) === null) return null
+  const endIso = addDays(weekStart, 6)
   return {
-    startIso: monday.toISOString().slice(0, 10),
-    endIso: sunday.toISOString().slice(0, 10),
-    isoYear: thursday.getUTCFullYear(),
-    isoWeek: isoWeekNumber(weekStart),
+    startIso: weekStart,
+    endIso,
+    isoYear: Number(endIso.slice(0, 4)),
+    isoWeek: weekNumber(endIso),
   }
 }
 

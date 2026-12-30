@@ -24,6 +24,7 @@ import {
 } from "../weather/ui";
 import { PersonAttendanceCard } from "./PersonAttendanceCard";
 import type { PersonDetail, Qualification, QualificationKind } from "./types";
+import { DateInput } from "../../components/DateInput"
 
 const KINDS: QualificationKind[] = [
   "spray_applicator",
@@ -151,8 +152,7 @@ function QualificationForm({
       <div className="grid grid-cols-2 gap-2.5">
         <label className="block">
           <FieldLabel label={t("people.qual.date")} tag="required" />
-          <input
-            type="date"
+          <DateInput
             dir="ltr"
             className={fieldClass}
             value={obtained}
@@ -162,8 +162,7 @@ function QualificationForm({
         </label>
         <label className="block">
           <FieldLabel label={t("people.qual.expires")} tag="optional" />
-          <input
-            type="date"
+          <DateInput
             dir="ltr"
             className={fieldClass}
             value={expires}

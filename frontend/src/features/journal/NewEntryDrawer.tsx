@@ -5,13 +5,11 @@ import { useTranslation } from "react-i18next"
 import { Drawer } from "../../components/Drawer"
 import { apiGet, apiSend } from "../../lib/api"
 import { formatNumber } from "../../lib/format"
-import { varietyName } from "../blocks/display"
 import {
   activeLang,
   localizedName,
   type BlockDetail,
   type BlockValve,
-  type CatalogVariety,
 } from "../blocks/types"
 import type { MachineList, WorkerList } from "../team/types"
 import { asNumber, farmToday, formatHour, isDecimal, wireDecimal } from "../weather/format"
@@ -51,6 +49,7 @@ import type {
 } from "./types"
 import { sendOrKeep } from "../../lib/outbox"
 import { IfCanAdd } from "../../components/IfCanAdd"
+import { DateInput } from "../../components/DateInput"
 
 const FORM_ID = "journal-new-entry"
 
@@ -226,14 +225,6 @@ export function NewEntryDrawer({
     queryFn: () => apiGet<StageAt>(`/v1/blocks/${blockId}/stage-at?date=${date}`),
     enabled: open && date !== "",
   })
-  const cropId = block.crop?.id ?? null
-  const varietiesQuery = useQuery({
-    queryKey: ["catalog", "varieties", cropId],
-    queryFn: () => apiGet<CatalogVariety[]>(`/v1/catalog/crops/${cropId}/varieties`),
-    enabled: open && cropId !== null,
-  })
-  const variety =
-    varietyName(block.plantings[0], varietiesQuery.data ?? []) ?? t("common.missing")
   const products = productsQuery.data?.products ?? []
   const productById = new Map(products.map((row) => [row.id, row]))
   const selectedProducts = productRows
@@ -667,11 +658,6 @@ export function NewEntryDrawer({
             </div>
           </div>
 
-          <label className="block">
-            <FieldLabel label={t("journal.varietySubblock")} />
-            <input className={`${fieldClass} bg-[#F7F8F7]`} readOnly value={variety} />
-          </label>
-
           <div>
             <FieldLabel label={t("journal.valves")} tag="required" />
             <div className="flex flex-wrap gap-2">
@@ -690,8 +676,7 @@ export function NewEntryDrawer({
 
           <label className="block">
             <FieldLabel label={t("journal.dateWeek")} tag="required" />
-            <input
-              type="date"
+            <DateInput
               dir="ltr"
               lang="en"
               className={fieldClass}

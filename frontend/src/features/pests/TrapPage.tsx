@@ -23,6 +23,7 @@ import {
 import { TrapForm } from "./TrapForm"
 import { STATUS_PILL, type TrapDetail } from "./types"
 import { sendOrKeep } from "../../lib/outbox"
+import { DateInput } from "../../components/DateInput"
 
 function Tile({ label, value, foot }: { label: string; value: string; foot?: string }) {
   return (
@@ -179,7 +180,7 @@ export function TrapPage() {
           >
             <div>
               <FieldLabel label={t("pests.fields.date")} />
-              <input type="date" className={fieldClass} max={today} value={day || today} onChange={(e) => setDay(e.target.value)} />
+              <DateInput className={fieldClass} max={today} value={day || today} onChange={(e) => setDay(e.target.value)} />
             </div>
             <div>
               <FieldLabel label={t("pests.fields.count")} tag="required" />

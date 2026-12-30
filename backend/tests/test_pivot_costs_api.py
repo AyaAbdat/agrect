@@ -590,14 +590,14 @@ def test_week_review_counts_pivot_logs_and_gensets(
     # The week of the fertigation run and the refuel, with a run at the same time.
     _log(client, owner, second, "2026-06-16", "4")
 
-    def review(headers, monday: str) -> dict:
-        found = client.get(f"{_farm(farm)}/week-review?week_start={monday}", headers=headers)
+    def review(headers, sunday_start: str) -> dict:
+        found = client.get(f"{_farm(farm)}/week-review?week_start={sunday_start}", headers=headers)
         assert found.status_code == 200, found.text
         return found.json()
 
-    def check(week: dict, monday: str, sunday: str) -> None:
+    def check(week: dict, sunday_start: str, saturday: str) -> None:
         """The same amounts as the pivot costs page for these seven days."""
-        rows = _compare(client, owner, farm, **{"from": monday, "to": sunday})["pivots"]
+        rows = _compare(client, owner, farm, **{"from": sunday_start, "to": saturday})["pivots"]
         shown = {row["block"]["name"]: row["cost"] for row in week["blocks"]}
         for row in rows:
             cost = shown[row["block_name"]]
@@ -612,18 +612,18 @@ def test_week_review_counts_pivot_logs_and_gensets(
         total = sum(D(row["total_dzd"]) for row in rows)
         assert D(week["farm"]["cost"]["total_dzd"]["value"]) == total
 
-    body = review(owner, "2026-06-15")
-    check(body, "2026-06-15", "2026-06-21")
+    body = review(owner, "2026-06-14")
+    check(body, "2026-06-14", "2026-06-20")
     # Urea 100 kg x 120 + 102 L x 35 + 16 h x 500, the runs being on two days.
     assert D(body["farm"]["cost"]["total_dzd"]["value"]) == 12000 + 3570 + 8000
     assert body["farm"]["cost"]["genset_estimated"] is True
     assert D(body["change"]["farm"]["cost.total_dzd"]) == 23570
     # The same week seen as the week before.
-    check(review(owner, "2026-06-22")["previous_week"], "2026-06-15", "2026-06-21")
+    check(review(owner, "2026-06-21")["previous_week"], "2026-06-14", "2026-06-20")
 
     # A refuel in a week without runs belongs to no pivot, but is in the farm's total.
     _refuel(client, owner, season["genset"], "2026-07-07", "10")
-    loose = review(owner, "2026-07-06")
+    loose = review(owner, "2026-07-05")
     assert {row["cost"]["genset_counted"] for row in loose["blocks"]} == {False}
     assert D(loose["farm"]["cost"]["total_dzd"]["value"]) == 350
     assert loose["farm"]["cost"]["genset_counted"] is True
@@ -631,13 +631,13 @@ def test_week_review_counts_pivot_logs_and_gensets(
     parts = {"parts": ["growth_harvest", "pivots_gensets"], "money": ["inputs"]}
     chosen = {"all_blocks": False, "block_ids": [first]}
     member = _join(client, _invite(client, farm, owner, **parts, **chosen))
-    mine = review(member, "2026-06-15")
+    mine = review(member, "2026-06-14")
     assert [row["block"]["id"] for row in mine["blocks"]] == [first]
     cost = mine["farm"]["cost"]
     assert cost["total_dzd"] is None
     assert D(cost["by_category"]["product"]) == 12000
     assert cost["by_category"]["diesel"] is None and cost["by_category"]["genset"] is None
-    hidden = review(member, "2026-07-06")["farm"]["cost"]
+    hidden = review(member, "2026-07-05")["farm"]["cost"]
     assert hidden["genset_counted"] is False
 
 

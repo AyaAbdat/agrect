@@ -39,11 +39,14 @@ export function PageHeader({
   crumb,
   title,
   sub,
+  details,
   actions,
 }: {
   crumb: string
   title: string
   sub?: string
+  /** Block details line (crop · variety · area), shown once at the top. */
+  details?: string
   actions?: ReactNode
 }) {
   return (
@@ -52,6 +55,7 @@ export function PageHeader({
         <p className={crumbClass}>{crumb}</p>
         <h1 className="text-[24px] font-bold leading-tight">{title}</h1>
         {sub !== undefined ? <p className="mt-1 text-mut">{sub}</p> : null}
+        {details !== undefined ? <p className="mt-0.5 text-[13px] font-semibold">{details}</p> : null}
       </div>
       {actions !== undefined ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
     </header>

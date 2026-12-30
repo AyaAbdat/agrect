@@ -41,8 +41,8 @@ export function AlertsPill({
     queryKey: ["alerts", farmId, "count"],
     queryFn: () => apiGet<AlertCount>(`/v1/farms/${farmId}/alerts/count`),
     enabled: farmId !== null,
-    refetchInterval: 5 * 60 * 1000,
-    refetchOnWindowFocus: true,
+    refetchInterval: 60 * 1000,
+    refetchOnWindowFocus: "always",
   })
 
   const data = countQuery.data

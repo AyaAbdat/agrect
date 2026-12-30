@@ -8,6 +8,7 @@ import { WORKER_ROLES, type WorkerRole } from "../team/types"
 import { isDecimal, wireDecimal } from "../weather/format"
 import type { MachineRate, WorkerRate } from "./costSettings"
 import { inventoryErrorState } from "./errors"
+import { DateInput } from "../../components/DateInput"
 
 const FORM_ID = "cost-rate"
 
@@ -183,8 +184,7 @@ export function RateDrawer({
           />
         </Field>
         <Field label={t("inventories.prices.validFrom")} tag="required" error={errors.valid_from}>
-          <input
-            type="date"
+          <DateInput
             dir="ltr"
             className={inputClass}
             value={validFrom}

@@ -68,7 +68,7 @@
   },
   "login": {
     "title": "Log in",
-    "subtitle": "Your farm, blocks and houses in one place.",
+    "subtitle": "Your farm and blocks in one place.",
     "email": "Email",
     "password": "Password",
     "submit": "Log in",
@@ -995,7 +995,16 @@
     "planCrop": "Crop",
     "costTile": "Cost this season",
     "trapsAbove": "{{above}} of {{traps}} traps",
-    "trapsAboveSub": "at or above your threshold"
+    "trapsAboveSub": "at or above your threshold",
+    "planPlanned": "plan",
+    "planDone": "done",
+    "noPlan": "No crop plan for this season yet.",
+    "openPlan": "Open the crop plan",
+    "planToDate": "Season {{season}} to date",
+    "planWater": "Water",
+    "planFertiliser": "Fertiliser",
+    "planStage": "Growth stage (this week)",
+    "planNutrients": "Fertiliser: N · P₂O₅ · K₂O."
   },
   "harvest": {
     "sub": "Registration and forecast",
@@ -1104,17 +1113,13 @@
   },
   "journal": {
     "title": "Journal",
-    "sub": "Every operation with crop, variety and dose.",
+    "sub": "Every operation with dose.",
     "exportPdf": "Export (PDF)",
     "newEntry": "New entry",
-    "tabByCrop": "By crop",
-    "tabByOperation": "By operation",
     "filterAll": "All",
     "moreTypes": "More",
     "more": "More",
-    "weeksFilter": "Weeks",
     "thisWeek": "This week",
-    "clearWeeks": "Clear",
     "isoWeek": "Week {{week}}",
     "emptyTitle": "No entries yet",
     "emptyText": "Log a treatment, fertigation, harvest or note. Photos and voice notes wait for review.",
@@ -1131,7 +1136,6 @@
     "save": "Save",
     "saveEntry": "Save entry",
     "operationType": "Operation type",
-    "varietySubblock": "Variety / sub-block",
     "valves": "Valves",
     "dateWeek": "Date and week",
     "growthStage": "Growth stage",
@@ -1334,7 +1338,18 @@
       "footerNote": "Values labelled Calculated are computed by AGRECT from the entered data. Generated from https://app.agrect.com."
     },
     "density": "Density (kg/L), from the label",
-    "densityHint": "Leave empty if the label does not give it: per-ha values for this product then show Not enough data."
+    "densityHint": "Leave empty if the label does not give it: per-ha values for this product then show Not enough data.",
+    "periodLabel": "Period",
+    "periodAny": "Weeks",
+    "last2Weeks": "Last 2 weeks",
+    "last4Weeks": "Last 4 weeks",
+    "exactDates": "Exact dates",
+    "operationLabel": "Operation",
+    "operationAll": "All operations",
+    "dateFrom": "From",
+    "dateTo": "To",
+    "allEntries": "All entries",
+    "allEntriesHint": "Newest first. Pick an operation to see only that one."
   },
   "station": {
     "sub": "Pumps that irrigate your blocks",
@@ -1715,7 +1730,9 @@
         "check": "Check the marked fields.",
         "forbidden": "You do not have permission to fill in attendance."
       },
-      "costNote": "Labour is costed from task and journal hours."
+      "costNote": "Labour is costed from task and journal hours.",
+      "weekOf": "Week {{from}} – {{to}}",
+      "weekTotals": "{{days}} days at work · {{hours}} h"
     },
     "norms": {
       "operationType": "Operation type",
@@ -1991,7 +2008,7 @@
   },
   "weekReview": {
     "crumb": "Insights",
-    "sub": "Every Monday · plan vs actual per block",
+    "sub": "Every Sunday · plan vs actual per block",
     "phase2": "Phase 2",
     "approveAndPublish": "Approve and publish",
     "approveHint": "Approval and publishing arrive in Phase 2 with plans and team roles.",
@@ -4395,5 +4412,13 @@
       "error": "Could not revoke the link, try again",
       "see": "See and revoke links"
     }
+  },
+  "dateInput": {
+    "choose": "Choose a date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "weekend": "Weekend (Fri–Sat)",
+    "clear": "Clear",
+    "today": "Today"
   }
 }

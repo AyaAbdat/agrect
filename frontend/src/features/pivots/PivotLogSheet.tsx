@@ -22,6 +22,7 @@ import type {
   PivotLogWrite,
 } from "./types"
 import { Field, FormError, Tag, cardClass, inputClass, optionalPositive, outlineButton, primaryButton, useNumber } from "./ui"
+import { DateInput } from "../../components/DateInput"
 
 type ProductRow = { key: string; product_id: string; quantity: string }
 
@@ -341,7 +342,7 @@ export function PivotLogSheet({
         <div className="flex flex-col gap-3 pb-2">
           <div className="grid grid-cols-2 gap-3">
             <Field label={t("pivots.logs.date")} error={errors.date}>
-              <input className={inputClass} type="date" value={draft.date} onChange={(event) => set("date", event.target.value)} />
+              <DateInput className={inputClass} value={draft.date} onChange={(event) => set("date", event.target.value)} />
             </Field>
             <Field label={t("pivots.logs.start")} tag="optional">
               <input className={inputClass} type="time" value={draft.time} onChange={(event) => set("time", event.target.value)} />

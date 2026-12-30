@@ -8,6 +8,7 @@ import { FieldError, FieldLabel } from "../weather/ui"
 import { inventoryErrorState } from "./errors"
 import { isHourPrice } from "./costSettings"
 import type { Price, PriceResource } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 const FORM_ID = "inventory-price"
 
@@ -174,8 +175,7 @@ export function PriceDrawer({
         </label>
         <label className="block">
           <FieldLabel label={t("inventories.prices.validFrom")} tag="required" />
-          <input
-            type="date"
+          <DateInput
             className={inputClass}
             dir="ltr"
             value={validFrom}

@@ -17,7 +17,6 @@ export const farmNav: NavItem[] = [
   { to: "/blocks", labelKey: "nav.blocks", phase: "mvp", part: "blocks_maps" },
   { to: "/station", labelKey: "nav.station", phase: "mvp", part: "irrigation_fertigation" },
   { to: "/season-timeline", labelKey: "nav.seasonTimeline", phase: "mvp", part: "growth_harvest" },
-  { to: "/scores", labelKey: "nav.scores", phase: "mvp", part: "growth_harvest" },
   { to: "/compare", labelKey: "nav.compare", phase: "mvp", part: "growth_harvest" },
   { to: "/dashboards", labelKey: "nav.dashboards", phase: "mvp", part: "growth_harvest" },
   { to: "/week-review", labelKey: "nav.weekReview", phase: "mvp", part: "growth_harvest" },

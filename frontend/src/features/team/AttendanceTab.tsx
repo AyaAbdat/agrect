@@ -13,6 +13,7 @@ import { attendanceKey, type AttendanceSheet, type AttendanceSummary, type Workd
 import { AttendanceSheetForm } from "./AttendanceSheetForm"
 import { TotalsLine } from "./attendanceUi"
 import { ExportButton } from "../exports/ExportButton"
+import { DateInput } from "../../components/DateInput"
 
 function WorkdayLine({ workday, mayChange }: { workday: WorkdayTimes; mayChange: boolean }) {
   const { t } = useTranslation()
@@ -98,8 +99,7 @@ function AttendanceDays({ farmId, timezone }: { farmId: string; timezone: string
           </div>
           <label className="flex w-full items-center gap-2 text-[13px] sm:w-auto">
             <span className="font-semibold text-mut">{t("team.attendance.date")}</span>
-            <input
-              type="date"
+            <DateInput
               dir="ltr"
               lang="en"
               max={today}
@@ -142,8 +142,7 @@ function AttendanceDays({ farmId, timezone }: { farmId: string; timezone: string
             ).map(([name, value, set]) => (
               <label key={name} className="min-w-0 sm:flex sm:items-center sm:gap-2">
                 <span className="font-semibold text-mut">{t(`team.attendance.${name}`)}</span>
-                <input
-                  type="date"
+                <DateInput
                   dir="ltr"
                   lang="en"
                   className={dateClass}

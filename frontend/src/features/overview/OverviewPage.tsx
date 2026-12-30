@@ -6,7 +6,9 @@ import { Link, useParams } from "react-router"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "../../app/auth"
 import { canSee } from "../../lib/access"
-import { apiGet } from "../../lib/api"
+import { ApiError, apiGet } from "../../lib/api"
+import type { CropPlanOut } from "../plans/types"
+import type { CropStages } from "../stages/types"
 import { formatNumber } from "../../lib/format"
 import { crumbClass } from "../../lib/navStyles"
 import { UNIT_MM } from "../../lib/units"
@@ -169,15 +171,6 @@ function stageSoon(stages: BlockStages, today: string, lang: string): { stage: s
   const end = shiftIsoDate(today, ACTION_HORIZON_DAYS)
   if (row.date < today || row.date > end) return null
   return { stage: localizedName(next.name, lang), date: formatMediumDate(row.date, lang) }
-}
-
-function PhaseTag() {
-  const { t } = useTranslation()
-  return (
-    <span className="shrink-0 rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[12px] font-semibold text-mut">
-      {t("settings.phase2")}
-    </span>
-  )
 }
 
 function CardSkeleton({ className = "mt-3 h-16" }: { className?: string }) {
@@ -697,41 +690,129 @@ function JournalCard({ blockId, lang }: { blockId: string; lang: string }) {
   )
 }
 
-function PlanCard({ blockId, lang }: { blockId: string; lang: string }) {
+type PlanRows = {
+  water: { plan: number | null; actual: number | null }
+  nutrients: { plan: (number | null)[]; actual: (number | null)[] }
+  stage: { plan: string | null; actual: string | null }
+}
+
+function sumOf(values: (string | null)[]): number | null {
+  const present = values.filter((v): v is string => v !== null).map(Number)
+  return present.length === 0 ? null : present.reduce((a, b) => a + b, 0)
+}
+
+/** Season to date: plan weeks from 1 January up to the current week, and their actuals. */
+function planRows(plan: CropPlanOut, today: string): PlanRows {
+  const weeks = plan.weeks.filter((w) => w.week_start <= today)
+  const current = weeks.length === 0 ? null : weeks[weeks.length - 1]
+  const keys = ["n_kg_ha", "p_kg_ha", "k_kg_ha"] as const
+  return {
+    water: {
+      plan: sumOf(weeks.map((w) => w.plan.irrigation_mm)),
+      actual: sumOf(weeks.map((w) => w.actual.irrigation_mm)),
+    },
+    nutrients: {
+      plan: keys.map((k) => sumOf(weeks.map((w) => w.plan[k]))),
+      actual: keys.map((k) => sumOf(weeks.map((w) => w.actual[k]))),
+    },
+    stage: { plan: current?.plan.stage_code ?? null, actual: current?.actual.stage_confirmed ?? null },
+  }
+}
+
+function PlanCard({
+  blockId,
+  cropId,
+  today,
+  lang,
+}: {
+  blockId: string
+  cropId: string | null
+  today: string | null
+  lang: string
+}) {
   const { t } = useTranslation()
+  const season = today === null ? null : Number(today.slice(0, 4))
   const costsQuery = useQuery({
     queryKey: ["block-costs", blockId, "overview"],
     queryFn: () => apiGet<BlockCosts>(`/v1/blocks/${blockId}/costs`),
   })
+  const planQuery = useQuery({
+    queryKey: ["crop-plan", blockId, season],
+    queryFn: async () => {
+      try {
+        return await apiGet<CropPlanOut>(`/v1/blocks/${blockId}/crop-plan?season_year=${season}`)
+      } catch (error: unknown) {
+        if (error instanceof ApiError && error.status === 404) return null
+        throw error
+      }
+    },
+    enabled: season !== null,
+  })
+  const stagesQuery = useQuery({
+    queryKey: ["catalog", "stages", cropId],
+    queryFn: () => apiGet<CropStages>(`/v1/catalog/crops/${cropId}/stages`),
+    enabled: cropId !== null,
+  })
   const perHa = costsQuery.data?.per_ha_dzd ?? null
+  const rows = planQuery.data && today !== null ? planRows(planQuery.data, today) : null
+  const num = (value: number | null) => (value === null ? "—" : formatNumber(value, 0, lang))
+  const stageName = (code: string | null) => {
+    if (code === null) return "—"
+    const found = stagesQuery.data?.stages.find((s) => s.code === code)
+    return found === undefined ? code : localizedName(found.name, lang)
+  }
+  const triple = (values: (number | null)[]) => values.map(num).join(" · ")
+  const line = (label: string, plan: string, actual: string, unit?: string) => (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-x-3 border-b border-line py-2 last:border-b-0">
+      <span className="text-mut">{label}</span>
+      <span className="text-end">
+        <span className="text-[12px] text-mut">{t("overview.planPlanned")} </span>
+        <bdi dir="ltr">{plan}</bdi>
+      </span>
+      <span className="text-end font-semibold">
+        <span className="text-[12px] font-normal text-mut">{t("overview.planDone")} </span>
+        <bdi dir="ltr">
+          {actual}
+          {unit ? <span className="text-[12px] font-normal text-mut"> {unit}</span> : null}
+        </bdi>
+      </span>
+    </div>
+  )
   return (
     <section className={cardClass}>
       <h2 className="text-[15px] font-bold">{t("overview.planTitle")}</h2>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <Link to={`/blocks/${blockId}/costs`} className="block rounded-xl bg-[#F7F8F7] p-3">
-          <p className="flex items-center justify-between gap-2 text-[12px] text-mut">
-            {t("overview.costTile")}
-            <SourceTag kind="calculated" />
-          </p>
-          <p className="mt-2 text-[18px] font-bold" dir="ltr">
-            {costsQuery.isSuccess ? `${shownMoney(costsQuery.data, perHa, lang, t)} ${t("common.dzd")}` : t("common.missing")}
-          </p>
-          <p className="text-[12px] text-mut">{t("costs.perHa")}</p>
-          {costsQuery.data?.labour_counted === false ? (
-            <p className="mt-1 text-[12px] text-mut">{t("costs.labourFixed")}</p>
-          ) : null}
-          {costsQuery.data?.equipment_counted === false ? (
-            <p className="mt-1 text-[12px] text-mut">{t("costs.equipmentFixed")}</p>
-          ) : null}
-        </Link>
-        <div className="rounded-xl bg-[#F7F8F7] p-3">
-          <p className="flex items-center justify-between gap-2 text-[12px] text-mut">
-            {t("overview.planCrop")}
-            <PhaseTag />
-          </p>
-          <p className="mt-2 text-[18px] font-bold">{t("common.missing")}</p>
+      {planQuery.isPending && season !== null ? null : rows === null ? (
+        <p className="mt-2 text-[13px] text-mut">
+          {t("overview.noPlan")}{" "}
+          <Link to={`/plans?block_id=${blockId}`} className="font-semibold text-pri">
+            {t("overview.openPlan")}
+          </Link>
+        </p>
+      ) : (
+        <div className="mt-2 text-[13px]">
+          <p className="mb-1 text-[12px] text-mut">{t("overview.planToDate", { season })}</p>
+          {line(t("overview.planWater"), num(rows.water.plan), num(rows.water.actual), "mm")}
+          {line(t("overview.planFertiliser"), triple(rows.nutrients.plan), triple(rows.nutrients.actual), "kg/ha")}
+          {line(t("overview.planStage"), stageName(rows.stage.plan), stageName(rows.stage.actual))}
+          <p className="mt-1 text-[12px] text-mut">{t("overview.planNutrients")}</p>
         </div>
-      </div>
+      )}
+      <Link to={`/blocks/${blockId}/costs`} className="mt-3 block rounded-xl bg-[#F7F8F7] p-3">
+        <p className="flex items-center justify-between gap-2 text-[12px] text-mut">
+          {t("overview.costTile")}
+          <SourceTag kind="calculated" />
+        </p>
+        <p className="mt-2 text-[18px] font-bold" dir="ltr">
+          {costsQuery.isSuccess ? `${shownMoney(costsQuery.data, perHa, lang, t)} ${t("common.dzd")}` : t("common.missing")}
+        </p>
+        <p className="text-[12px] text-mut">{t("costs.perHa")}</p>
+        {costsQuery.data?.labour_counted === false ? (
+          <p className="mt-1 text-[12px] text-mut">{t("costs.labourFixed")}</p>
+        ) : null}
+        {costsQuery.data?.equipment_counted === false ? (
+          <p className="mt-1 text-[12px] text-mut">{t("costs.equipmentFixed")}</p>
+        ) : null}
+      </Link>
     </section>
   )
 }
@@ -797,7 +878,7 @@ export function OverviewPage() {
       </div>
       <div className="grid grid-cols-2 items-start gap-3">
         <JournalCard blockId={blockId} lang={lang} />
-        <PlanCard blockId={blockId} lang={lang} />
+        <PlanCard blockId={blockId} cropId={block?.crop?.id ?? null} today={today} lang={lang} />
       </div>
       {block !== undefined && zone !== null && today !== null ? (
         <LogIrrigationDrawer

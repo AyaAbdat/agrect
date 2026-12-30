@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { I18nextProvider } from "react-i18next"
 import { BrowserRouter } from "react-router"
 import { i18n } from "../i18n"
+import { onOutboxDelivered } from "../lib/outbox"
 import { AuthProvider } from "./auth"
 
 const queryClient = new QueryClient({
@@ -13,6 +14,9 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+// An entry kept offline was just sent: refetch whatever is on screen (journal, alerts…).
+onOutboxDelivered(() => void queryClient.invalidateQueries())
 
 export function Providers({ children }: { children: ReactNode }) {
   return (

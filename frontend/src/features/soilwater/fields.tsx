@@ -1,5 +1,6 @@
 import type { UseFormRegisterReturn } from "react-hook-form"
 import { FieldError, FieldLabel, fieldClass } from "../weather/ui"
+import { DateInput } from "../../components/DateInput"
 
 export function Help({ children }: { children: string }) {
   return <p className="mt-1 text-[12px] text-mut">{children}</p>
@@ -58,8 +59,7 @@ export function DateField({
   return (
     <label className="block min-w-0">
       <FieldLabel label={label} tag="required" />
-      <input
-        type="date"
+      <DateInput
         dir="ltr"
         lang="en"
         className={fieldClass}

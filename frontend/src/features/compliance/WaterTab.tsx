@@ -24,6 +24,7 @@ import {
   primaryBtn,
 } from "../weather/ui";
 import { FILE_ACCEPT, openFile } from "./files";
+import { DateInput } from "../../components/DateInput"
 
 type Source = {
   id: string;
@@ -336,8 +337,7 @@ export function WaterTab({
                   label={t("compliance.water.fields.expires")}
                   tag="optional"
                 />
-                <input
-                  type="date"
+                <DateInput
                   className={fieldClass}
                   value={expires}
                   onChange={(e) => setExpires(e.target.value)}

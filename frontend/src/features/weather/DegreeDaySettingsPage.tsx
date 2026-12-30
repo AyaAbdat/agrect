@@ -39,6 +39,7 @@ import {
   outlineBtn,
   primaryBtn,
 } from "./ui"
+import { DateInput } from "../../components/DateInput"
 
 const schema = z.object({
   crop_id: z.string().min(1, "weather.errors.cropRequired"),
@@ -374,7 +375,7 @@ export function DegreeDaySettingsPage() {
             </div>
             <label className="block">
               <FieldLabel label={t("weather.startDate")} tag="required" />
-              <input type="date" className={fieldClass} {...form.register("start_date")} />
+              <DateInput className={fieldClass} {...form.register("start_date")} />
               <FieldError message={form.formState.errors.start_date?.message} />
             </label>
           </div>

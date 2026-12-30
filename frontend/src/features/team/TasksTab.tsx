@@ -20,6 +20,7 @@ import { DoneByField, doneByText } from "./DoneByField"
 import { FinishTaskModal, JobFields, JobSummary, jobBody, jobDraft, type Job } from "./JobFields"
 import { teamErrorState } from "./errors"
 import type { DoneBy, WorkerList } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 type Status = "todo" | "doing" | "done"
 type Task = {
@@ -159,7 +160,7 @@ function TaskForm({
       </div>
       <label className="block">
         <FieldLabel label={t("tasks.fields.due")} tag="optional" />
-        <input type="date" dir="ltr" className={fieldClass} value={due} onChange={(e) => setDue(e.target.value)} />
+        <DateInput dir="ltr" className={fieldClass} value={due} onChange={(e) => setDue(e.target.value)} />
       </label>
       <FieldError message={error} />
       <div className="flex justify-end gap-2">

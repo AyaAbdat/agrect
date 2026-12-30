@@ -32,6 +32,7 @@ import { MaintenanceDrawer } from "./MaintenanceDrawer"
 import { UpkeepSection } from "../pivots/GensetUpkeep"
 import type { MachineDetail, MaintenanceItem } from "./types"
 import { IfCanAdd } from "../../components/IfCanAdd"
+import { DateInput } from "../../components/DateInput"
 
 function seasonYears(): number[] {
   const current = new Date().getFullYear()
@@ -564,8 +565,7 @@ export function MachineDetailPage() {
             >
               <label className="block">
                 <FieldLabel label={t("inventories.date")} tag="required" />
-                <input
-                  type="date"
+                <DateInput
                   dir="ltr"
                   lang="en"
                   className={fieldClass}

@@ -6,6 +6,7 @@ import { ApiError, apiSend } from "../../lib/api"
 import { decimalInput, isDecimal, wireDecimal } from "../weather/format"
 import { ChoiceChip, FieldError, FieldLabel, cardClass, fieldClass, outlineBtn, primaryBtn } from "../weather/ui"
 import { KINDS, type Trap, type TrapDetail, type TrapKind } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 export function TrapForm({
   blockId,
@@ -162,7 +163,7 @@ export function TrapForm({
       </div>
       <div>
         <FieldLabel label={t("pests.fields.lure")} tag="optional" />
-        <input type="date" className={fieldClass} value={lure} onChange={(e) => setLure(e.target.value)} />
+        <DateInput className={fieldClass} value={lure} onChange={(e) => setLure(e.target.value)} />
         <FieldError message={errors.lure_replaced_on} />
       </div>
       <div>

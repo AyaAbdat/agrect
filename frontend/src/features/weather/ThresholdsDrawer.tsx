@@ -12,6 +12,7 @@ import { thresholdErrorKey } from "./errors"
 import { decimalInput, isDecimal, wireDecimal } from "./format"
 import type { Thresholds } from "./types"
 import { FieldError, FieldLabel, fieldClass, primaryBtn } from "./ui"
+import { DateInput } from "../../components/DateInput"
 
 const schema = z.object({
   frost_c: z.string().refine((value) => value.trim() === "" || isDecimal(value), "weather.errors.number"),
@@ -143,7 +144,7 @@ export function ThresholdsDrawer({
         </label>
         <label className="block">
           <FieldLabel label={t("weather.chillStart")} tag="optional" />
-          <input type="date" className={fieldClass} {...form.register("chill_season_start")} />
+          <DateInput className={fieldClass} {...form.register("chill_season_start")} />
           <FieldError message={form.formState.errors.chill_season_start?.message} />
         </label>
         <FieldError message={formError ?? undefined} />

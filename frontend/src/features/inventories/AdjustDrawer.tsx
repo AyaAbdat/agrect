@@ -5,6 +5,7 @@ import { ApiError, apiSend } from "../../lib/api"
 import type { Product } from "../journal/types"
 import { FieldError, FieldLabel, fieldClass, outlineBtn, primaryBtn } from "../weather/ui"
 import { inventoryErrorState } from "./errors"
+import { DateInput } from "../../components/DateInput"
 
 const FORM_ID = "inventory-adjust"
 
@@ -119,8 +120,7 @@ export function AdjustDrawer({
         </label>
         <label className="block">
           <FieldLabel label={t("inventories.date")} tag="required" />
-          <input
-            type="date"
+          <DateInput
             className={fieldClass}
             dir="ltr"
             value={date}

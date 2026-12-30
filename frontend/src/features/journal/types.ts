@@ -177,7 +177,6 @@ export type ProductRow = {
   rate_basis: RateBasis
   water_m3_ha: string
 }
-export type JournalViewTab = "crop" | "operation"
 export type JournalTypeFilter =
   | "all"
   | "fertigation"

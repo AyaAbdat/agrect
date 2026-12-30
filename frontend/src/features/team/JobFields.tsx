@@ -13,6 +13,7 @@ import { asNumber, formatMediumDate, isDecimal, wireDecimal } from "../weather/f
 import { DoneByField } from "./DoneByField"
 import { teamErrorState } from "./errors"
 import type { MachineCategory } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 type TaskMachine = { id: string; name: string; category: MachineCategory }
 
@@ -112,8 +113,7 @@ export function JobFields({
           />
         </Field>
         <Field label={t("tasks.job.date")} tag="optional" error={errors.job_date}>
-          <input
-            type="date"
+          <DateInput
             dir="ltr"
             className={inputClass}
             value={draft.date}

@@ -23,6 +23,7 @@ import {
   type MachineStatus,
   type MachineType,
 } from "./types"
+import { DateInput } from "../../components/DateInput"
 
 const FORM_ID = "team-machine-form"
 
@@ -244,8 +245,7 @@ export function MachineDrawer({
 
             <label className="block">
               <FieldLabel label={t("team.machines.readingDate")} tag="optional" />
-              <input
-                type="date"
+              <DateInput
                 dir="ltr"
                 lang="en"
                 className={inputClass}
@@ -330,8 +330,7 @@ export function MachineDrawer({
         ) : null}
         <label className="block">
           <FieldLabel label={t("team.machines.purchaseDate")} tag="optional" />
-          <input
-            type="date"
+          <DateInput
             dir="ltr"
             lang="en"
             className={inputClass}

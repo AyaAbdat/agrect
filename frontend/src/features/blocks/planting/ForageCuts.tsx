@@ -12,6 +12,7 @@ import type { DoneBy } from "../../team/types"
 import { farmToday, formatMediumDate } from "../../weather/format"
 import { activeLang } from "../types"
 import { InlineError } from "../wizard/wizardUi"
+import { DateInput } from "../../../components/DateInput"
 
 type Cut = { id: string; date: string; notes: string | null; done_by: DoneBy; version: number }
 
@@ -98,7 +99,7 @@ function CutModal({ blockId, cut, today, onClose }: { blockId: string; cut: Cut 
     >
       <div className="flex flex-col gap-3">
         <Field label={t("blocks.cuts.date")} tag="required" error={errors.date}>
-          <input className={inputClass} type="date" max={today} value={date} onChange={(event) => setDate(event.target.value)} />
+          <DateInput className={inputClass} max={today} value={date} onChange={(event) => setDate(event.target.value)} />
         </Field>
         <Field label={t("pivots.logs.notes")} tag="optional">
           <textarea className={cn(inputClass, "h-20 py-2")} maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} />

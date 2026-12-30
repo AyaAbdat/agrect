@@ -229,7 +229,7 @@ def test_operation_keeps_the_jobs_and_rates_of_its_day(
     people = [sara["id"], full["ali"]["id"], helper["id"]]
     operation = _operation(client, full, labour={"worker_ids": people, "hours_each": "2"})
     heads = _operation(client, full, labour={"headcount": 3, "hours_each": "2"}, machines=[])
-    monday = TODAY - timedelta(days=TODAY.weekday())
+    monday = TODAY - timedelta(days=(TODAY.weekday() + 1) % 7)
 
     def totals() -> tuple[Decimal, Decimal]:
         """The two operations, checked against block, farm and week review totals."""
@@ -427,7 +427,7 @@ def test_finished_task_keeps_the_job_and_rates_of_its_day(
     _wage(client, farm, owner, "400", "2020-01-01", role="mechanic")
     _wage(client, farm, owner, "100", "2020-01-01", role="scout")
     task = _full_job(client, full, done_by_worker_id=sara["id"])
-    monday = TODAY - timedelta(days=TODAY.weekday())
+    monday = TODAY - timedelta(days=(TODAY.weekday() + 1) % 7)
 
     def totals() -> set[Decimal]:
         listed = client.get(f"/v1/farms/{farm.id}/tasks", headers=owner).json()["tasks"]
@@ -733,7 +733,7 @@ def test_switches_leave_labour_and_equipment_out_of_every_total(
     # 2 h x 300 + 2 h x 1000 + 10 L x 30.
     assert D(operation["cost_dzd"]) == 2900
     block_path, farm_path = f"/v1/blocks/{full['block']}/costs", f"/v1/farms/{farm.id}/costs"
-    monday = TODAY - timedelta(days=TODAY.weekday())
+    monday = TODAY - timedelta(days=(TODAY.weekday() + 1) % 7)
 
     def totals() -> list[Decimal]:
         block, whole = _costs(client, owner, block_path), _costs(client, owner, farm_path)
@@ -926,7 +926,7 @@ def test_amounts_hidden_without_the_money_switch(client: TestClient, full: dict)
         week = client.get(
             f"{base}/week-review",
             headers=headers,
-            params={"week_start": (TODAY - timedelta(days=TODAY.weekday())).isoformat()},
+            params={"week_start": (TODAY - timedelta(days=(TODAY.weekday() + 1) % 7)).isoformat()},
         ).json()["farm"]["cost"]
         by_source = _costs(client, headers, f"{base}/costs")["without_block"]
         assert by_source is None

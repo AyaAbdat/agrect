@@ -32,9 +32,9 @@ ZONE = ZoneInfo("Africa/Algiers")
 
 
 def _weeks() -> tuple[date, date]:
-    """Monday of the last complete farm-local week (the default) and of the week before."""
+    """Sunday of the last complete farm-local week (the default) and of the week before."""
     today = datetime.now(UTC).astimezone(ZONE).date()
-    current = today - timedelta(days=today.weekday()) - timedelta(days=7)
+    current = today - timedelta(days=(today.weekday() + 1) % 7) - timedelta(days=7)
     return current, current - timedelta(days=7)
 
 
@@ -404,7 +404,7 @@ def test_week_review_two_blocks(
     assert D(farm_change["alerts.raised"]) == D("1")
 
 
-def test_week_review_empty_week_not_monday_and_scoping(
+def test_week_review_empty_week_not_sunday_and_scoping(
     client: TestClient,
     make_user: Callable[[str, str], AppUser],
     make_farm: Callable[..., Farm],
@@ -417,13 +417,13 @@ def test_week_review_empty_week_not_monday_and_scoping(
     empty = client.get(
         f"/v1/farms/{farm.id}/week-review",
         headers=headers,
-        params={"week_start": "2026-06-01"},
+        params={"week_start": "2026-05-31"},
     )
     assert empty.status_code == 200, empty.text
     body = empty.json()
-    assert body["week_start"] == "2026-06-01"
-    assert body["week_end"] == "2026-06-07"
-    assert body["previous_week"]["week_start"] == "2026-05-25"
+    assert body["week_start"] == "2026-05-31"
+    assert body["week_end"] == "2026-06-06"
+    assert body["previous_week"]["week_start"] == "2026-05-24"
     block = body["blocks"][0]
     # Counted from records: zero.
     for section, field in (
@@ -458,13 +458,13 @@ def test_week_review_empty_week_not_monday_and_scoping(
     assert D(body["change"]["farm"]["operations.count"]) == D("0")
     assert body["change"]["farm"]["water.rain_mm"] is None
 
-    not_monday = client.get(
+    not_sunday = client.get(
         f"/v1/farms/{farm.id}/week-review",
         headers=headers,
-        params={"week_start": "2026-06-02"},
+        params={"week_start": "2026-06-01"},  # a Monday
     )
-    assert not_monday.status_code == 422
-    assert not_monday.json()["fields"] == {"week_start": "week_review.not_monday"}
+    assert not_sunday.status_code == 422
+    assert not_sunday.json()["fields"] == {"week_start": "week_review.not_sunday"}
 
     hidden = client.get(f"/v1/farms/{farm.id}/week-review", headers=other_headers)
     assert hidden.status_code == 404
@@ -522,17 +522,17 @@ def test_week_review_chill_uses_the_season_of_the_week_reviewed(
     # A January week of the 2025-26 season, whatever today's season is.
     for offset in range(14):
         _weather(
-            db, farm, date(2025, 12, 29) + timedelta(days=offset), tmax="12", rain="0", frost=0
+            db, farm, date(2025, 12, 28) + timedelta(days=offset), tmax="12", rain="0", frost=0
         )
-    # Week of 26 Oct 2026: the 2026-27 season starts on its Sunday (1 Nov).
-    # Week of 27 Oct 2025: rows Monday to Friday only, before that season's start (Sat 1 Nov).
+    # Week of Sun 26 Oct 2025: the 2025-26 season starts on its Saturday (1 Nov).
+    # Week of Sun 29 Oct 2023: rows Sunday to Tuesday only, before that season's start (Wed 1 Nov).
     for offset in range(7):
         _weather(
-            db, farm, date(2026, 10, 26) + timedelta(days=offset), tmax="20", rain="0", frost=0
+            db, farm, date(2025, 10, 26) + timedelta(days=offset), tmax="20", rain="0", frost=0
         )
-    for offset in range(5):
+    for offset in range(3):
         _weather(
-            db, farm, date(2025, 10, 27) + timedelta(days=offset), tmax="20", rain="0", frost=0
+            db, farm, date(2023, 10, 29) + timedelta(days=offset), tmax="20", rain="0", frost=0
         )
     db.commit()
 
@@ -551,17 +551,17 @@ def test_week_review_chill_uses_the_season_of_the_week_reviewed(
             body["change"]["farm"]["climate.chill.portions"],
         )
 
-    current, previous, change = chill("2026-01-05")
+    current, previous, change = chill("2026-01-04")
     assert _value(current) == D("3.5")
     assert current["source"] == "calculated"
     assert _value(previous) == D("3.5")
     assert change is not None and D(change) == D("0")
 
-    # Only the Sunday counts; the week before has no rows.
-    current, previous, _ = chill("2026-10-26")
+    # Only the Saturday counts; the week before has no rows.
+    current, previous, _ = chill("2025-10-26")
     assert _value(current) == D("0.5")
     assert previous == {"value": None, "unit": "portions", "source": None}
 
-    # 27-31 Oct 2025 fall before that week's season start (1 Nov 2025): null, not 0.
-    current, _, _ = chill("2025-10-27")
+    # 29-31 Oct 2023 fall before that week's season start (1 Nov 2023): null, not 0.
+    current, _, _ = chill("2023-10-29")
     assert current == {"value": None, "unit": "portions", "source": None}
