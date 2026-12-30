@@ -57,6 +57,8 @@ class CropPlanOut(ApiModel):
     id: uuid.UUID
     block_id: uuid.UUID
     season_year: int
+    season_start: date | None = None
+    season_end: date | None = None
     target_yield_kg_ha: Decimal | None = None
     nutrient_basis: Literal["n_p2o5_k2o"] = "n_p2o5_k2o"
     weeks: list[CropPlanWeekOut]
@@ -157,6 +159,9 @@ class SeasonDeviationOut(ApiModel):
 class SeasonReviewOut(ApiModel):
     block_id: uuid.UUID
     season_year: int
+    # First and last day of the block's season (D-142).
+    season_start: date | None = None
+    season_end: date | None = None
     has_plan: bool
     yield_kg_ha: Decimal | None
     target_yield_kg_ha: Decimal | None

@@ -38,6 +38,8 @@ export const blockNav: BlockNavItem[] = [
   { segment: "pests", labelKey: "nav.pests", phase: "mvp", part: "pests_spraying" },
   { segment: "maps", labelKey: "nav.maps", phase: "mvp", part: "blocks_maps" },
   { segment: "journal", labelKey: "nav.journal", phase: "mvp", part: null },
+  // Build 2 (D-142): the block's own season timeline and crop plan.
+  { segment: "plan-season", labelKey: "nav.planSeason", phase: "mvp", part: "growth_harvest" },
   { segment: "setup", labelKey: "nav.setup", phase: "mvp", part: "blocks_maps" },
 ]
 
@@ -85,6 +87,7 @@ export const settingsNav = [
       { id: "workspace", labelKey: "settings.workspace" },
       { id: "farm-details", labelKey: "settings.farmDetails" },
       { id: "farm-logo", labelKey: "settings.farmLogo" },
+      { id: "seasons", labelKey: "settings.seasons" },
       { id: "blocks", labelKey: "settings.blocks" },
       { id: "alerts", labelKey: "settings.alerts" },
     ],

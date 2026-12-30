@@ -2,6 +2,7 @@ import { formatNumber } from "../../lib/format"
 import type { Operation, OperationType } from "../journal/types"
 import { asNumber } from "../weather/format"
 import type { HarvestBasis, HarvestEntry, HarvestUnit, PreharvestWarning } from "./types"
+import { seasonOf, type SeasonStart } from "../seasons/seasons"
 
 const SPRAY_TYPES = new Set<OperationType>([
   "crop_protection_spray",
@@ -93,8 +94,9 @@ export function seasonYears(current: number): number[] {
   return [current, current - 1, current - 2, current - 3, current - 4]
 }
 
-export function entryInSeason(entry: HarvestEntry, season: number): boolean {
-  return entry.date.startsWith(`${season}-`)
+/** Whether an entry belongs to a season of its block's crop (D-142). */
+export function entryInSeason(entry: HarvestEntry, season: number, start: SeasonStart): boolean {
+  return seasonOf(entry.date, start) === season
 }
 
 export function needsUnitWeight(unit: HarvestUnit): boolean {

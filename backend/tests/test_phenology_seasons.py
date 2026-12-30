@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.core.events import subscribe, unsubscribe
+from app.core.seasons import label_of
 from app.modules.auth.models import AppUser
 from app.modules.catalog.loader import load_catalog
 from app.modules.farms.models import Farm
@@ -122,7 +123,8 @@ def test_predictions_follow_calc_and_move_with_observations(
     today = _today(farm)
     start = today - timedelta(days=2)
     _weather(db, farm, start, 20)
-    year = today.year
+    # The season today falls in for the block's crop (D-142: default start 1 September).
+    year = label_of(today)
     missing = client.get(f"/v1/blocks/{block_id}/seasons/{year}", headers=headers)
     assert missing.status_code == 404
     both = client.put(

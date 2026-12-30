@@ -6,15 +6,15 @@ Source: AGRECT system design — Labour.
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from decimal import Decimal
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import any_, select
 from sqlalchemy.orm import Session
 
 from app.core.access import farm_allowed
 from app.core.errors import AppError
+from app.core.seasons import DEFAULT_START, FarmSeasons, bounds, contains
 from app.modules.auth.models import AppUser
 from app.modules.catalog.models import Crop
 from app.modules.farms.models import Farm
@@ -311,25 +311,30 @@ def operation_labour_warnings(db: Session, operation_id: uuid.UUID) -> list[Oper
 # --- norms -----------------------------------------------------------------
 
 
-def _season_year(farm: Farm) -> int:
-    return datetime.now(UTC).astimezone(ZoneInfo(farm.timezone)).date().year
-
-
 def labour_norms(db: Session, farm: Farm, season: int | None) -> LabourNormListOut:
-    year = season if season is not None else _season_year(farm)
+    # Each operation counts in its crop's season (D-142).
+    seasons = FarmSeasons.load(db, farm)
+    year = season if season is not None else seasons.current()
+    starts = {DEFAULT_START, *seasons.starts.values()}
+    ranges = [bounds(year, start) for start in starts]
+    first, last = min(r[0] for r in ranges), max(r[1] for r in ranges)
     rows = db.execute(
-        select(LabourLog.total_hours, Operation.type, Operation.area_ha, Block.crop_id)
+        select(
+            LabourLog.total_hours, Operation.type, Operation.area_ha, Block.crop_id, Operation.date
+        )
         .join(Operation, Operation.id == LabourLog.operation_id)
         .join(Block, Block.id == Operation.block_id)
         .where(
             LabourLog.farm_id == farm.id,
             Operation.farm_id == farm.id,
-            Operation.date >= date(year, 1, 1),
-            Operation.date <= date(year, 12, 31),
+            Operation.date >= first,
+            Operation.date <= last,
         )
     ).all()
     groups: dict[tuple[OperationType, uuid.UUID | None], list[tuple[Decimal, Decimal]]] = {}
-    for total_hours, op_type, area_ha, crop_id in rows:
+    for total_hours, op_type, area_ha, crop_id, on in rows:
+        if not contains(year, on, seasons.for_crop(crop_id)):
+            continue
         groups.setdefault((op_type, crop_id), []).append((total_hours, area_ha))
     crop_ids = {crop_id for _type, crop_id in groups if crop_id is not None}
     crops = (

@@ -119,6 +119,7 @@ ROUTE_PARTS: _R = [
     # Farm settings.
     (r"/v1/farms/\*/weather-source", "farm_settings", None),
     (r"/v1/farms/\*/thresholds", ANY_MEMBER, "farm_settings"),
+    (r"/v1/farms/\*/season-starts", ANY_MEMBER, "farm_settings"),
     (r"/v1/farms/\*/gdd-settings(/.*)?", ANY_MEMBER, "farm_settings"),
     (r"/v1/blocks/\*/gdd-setting", ANY_MEMBER, "farm_settings"),
     (r"/v1/farms/\*/alert-settings", "farm_settings", None),

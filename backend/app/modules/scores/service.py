@@ -79,7 +79,7 @@ def farm_scores(db: Session, farm: Farm) -> ScoresOut:
                 WaterBalanceDaily.date <= last_day,
             )
         ).all():
-            statuses[day - timedelta(days=day.weekday())].append(str(status.value))
+            statuses[day - timedelta(days=(day.weekday() + 1) % 7)].append(str(status.value))
         water_weeks, crop_weeks, all_status = [], [], []
         for week in weeks:
             plan = plans.get(week)

@@ -12,6 +12,7 @@ from sqlalchemy import select, text, update
 from sqlalchemy.orm import Session
 
 from app.core.access import route_rule
+from app.modules.catalog.loader import load_catalog
 from app.modules.pivots import calc
 from app.modules.pivots.models import PivotLog
 from app.modules.registry.models import Block, BlockStatus
@@ -40,9 +41,20 @@ def _price(client: TestClient, farm, headers, amount: str, since: str, **what: o
 
 
 def _pivot(client: TestClient, farm, owner, name: str, genset: dict | None, net: str = "40") -> str:
+    """A ready pivot block growing wheat (the fixture farm sets wheat's season to calendar
+    years, D-142)."""
     settings = {} if genset is None else {"genset_machine_id": genset["id"]}
     block = _ready_pivot(client, farm, owner, name, **settings)
-    _patch(client, owner, f"/v1/blocks/{block['id']}", block["version"], {"net_area_ha": net})
+    load_catalog()
+    crops = client.get("/v1/catalog/crops", headers=owner).json()
+    wheat = next(row["id"] for row in crops if row["code"] == "wheat")
+    _patch(
+        client,
+        owner,
+        f"/v1/blocks/{block['id']}",
+        block["version"],
+        {"net_area_ha": net, "crop_id": wheat},
+    )
     return block["id"]
 
 
@@ -99,6 +111,14 @@ def season(client: TestClient, make_user, make_farm, auth_header: OWN) -> dict:
     tractor = _machine(client, farm, owner, "Tractor")
     ali = _worker(client, farm, owner, "Ali")
     block = _pivot(client, farm, owner, "Pivot 1", genset)
+    # Wheat on this farm runs on calendar years, a season start the farmer can set (D-142).
+    crop = client.get(f"/v1/blocks/{block}", headers=owner).json()["crop"]["id"]
+    starts = client.put(
+        f"/v1/farms/{farm.id}/season-starts",
+        headers=owner,
+        json={"crops": [{"crop_id": crop, "month": 1, "day": 1}]},
+    )
+    assert starts.status_code == 200, starts.text
     urea = _product(client, farm, owner, name="Urea", kind="fertiliser", unit="kg")
     seed = _product(client, farm, owner, name="Seed", kind="seed", unit="kg")
     fungicide = _product(client, farm, owner, name="Fungicide", kind="crop_protection", unit="l")

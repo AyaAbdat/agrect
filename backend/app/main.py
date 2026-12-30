@@ -64,6 +64,7 @@ from app.modules.records.router import farm_router as records_farm_router
 from app.modules.registry.block_router import blocks_router, farm_blocks_router
 from app.modules.registry.router import router as registry_router
 from app.modules.scores.router import farm_router as scores_farm_router
+from app.modules.seasons.router import farm_router as seasons_farm_router
 from app.modules.soilwater.router import calc_router as soilwater_calc_router
 from app.modules.soilwater.router import farm_router as soilwater_farm_router
 from app.modules.soilwater.router import router as soilwater_router
@@ -134,6 +135,7 @@ def create_app() -> FastAPI:
     app.include_router(soilwater_farm_router, prefix="/v1")
     app.include_router(soilwater_calc_router, prefix="/v1")
     app.include_router(weather_router, prefix="/v1")
+    app.include_router(seasons_farm_router, prefix="/v1")
     app.include_router(weather_blocks_router, prefix="/v1")
     app.include_router(station_farm_router, prefix="/v1")
     app.include_router(station_pump_router, prefix="/v1")

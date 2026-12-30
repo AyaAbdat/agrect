@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.access import visible_blocks_clause
 from app.core.errors import AppError
+from app.core.seasons import DEFAULT_START, bounds, label_of
 from app.modules.equipment.models import Machine, MachineUse
 from app.modules.farms.models import Farm
 from app.modules.labour.models import LabourLog, Worker
@@ -63,8 +64,10 @@ def _zone(farm: Farm) -> ZoneInfo:
 
 def _range(farm: Farm, date_from: date | None, date_to: date | None) -> tuple[date, date]:
     today = datetime.now(UTC).astimezone(_zone(farm)).date()
-    start = date_from or date(today.year, 1, 1)
-    end = date_to or date(today.year, 12, 31)
+    # Default: this farm season (D-142).
+    first, last = bounds(label_of(today, DEFAULT_START), DEFAULT_START)
+    start = date_from or first
+    end = date_to or last
     if end < start:
         raise AppError("validation_error", 422, {"to": "records.range_invalid"})
     if (end - start).days > _MAX_DAYS:

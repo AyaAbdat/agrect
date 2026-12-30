@@ -6,6 +6,7 @@ import { formatNumber } from "../../lib/format"
 import type { BlockListItem } from "../blocks/types"
 import { asNumber, formatMediumDate } from "../weather/format"
 import { LoadError, PageSkeleton, cardClass, primaryBtn } from "../weather/ui"
+import { seasonText, type SeasonStart } from "../seasons/seasons"
 
 type Review = {
   has_plan: boolean
@@ -27,10 +28,12 @@ type Review = {
 export function SeasonReviewTab({
   block,
   currentYear,
+  seasonStart,
   lang,
 }: {
   block: BlockListItem | null
   currentYear: number
+  seasonStart: SeasonStart
   lang: string
 }) {
   const { t } = useTranslation()
@@ -100,7 +103,7 @@ export function SeasonReviewTab({
             }`}
             dir="ltr"
           >
-            {option}
+            {seasonText(option, seasonStart)}
           </button>
         ))}
       </div>

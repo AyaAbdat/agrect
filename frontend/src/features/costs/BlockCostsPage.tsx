@@ -10,20 +10,21 @@ import type { BlockCosts } from "../inventories/types"
 import { formatMediumDate } from "../weather/format"
 import { LoadError, PageSkeleton, cardClass } from "../weather/ui"
 import { Tag } from "../pivots/ui"
+import { useAuth } from "../../app/auth"
+import { SeasonPicker } from "../seasons/SeasonPicker"
+import { startForCrop, useSeasonStarts } from "../seasons/seasons"
 import { FixedCostNotes, MissingPricesPanel, PartialTag, UnitMismatchesPanel } from "./panels"
 
 const SOURCES = ["product", "water", "labour", "machine", "fuel", "diesel", "genset", "energy"] as const
-
-function seasonYears(): number[] {
-  const current = new Date().getFullYear()
-  return [current, current - 1, current - 2, current - 3]
-}
 
 export function BlockCostsPage() {
   const { t, i18n } = useTranslation()
   const lang = activeLang(i18n.resolvedLanguage ?? i18n.language)
   const { blockId } = useParams()
-  const [season, setSeason] = useState<number>(new Date().getFullYear())
+  // null = the season today falls in for this block's crop (D-142).
+  const [season, setSeason] = useState<number | null>(null)
+  const { currentFarmId } = useAuth()
+  const startsQuery = useSeasonStarts(currentFarmId)
 
   const blockQuery = useQuery({
     queryKey: ["block", blockId],
@@ -32,11 +33,15 @@ export function BlockCostsPage() {
   })
   const costsQuery = useQuery({
     queryKey: ["block-costs", blockId, season],
-    queryFn: () => apiGet<BlockCosts>(`/v1/blocks/${blockId}/costs?season=${season}`),
+    queryFn: () =>
+      apiGet<BlockCosts>(`/v1/blocks/${blockId}/costs${season === null ? "" : `?season=${season}`}`),
     enabled: blockId !== undefined,
   })
 
   if (blockId === undefined) return null
+  const cropStart = startForCrop(startsQuery.data, blockQuery.data?.crop?.id)
+  const cropCurrent = startsQuery.data?.crops.find((c) => c.crop_id === blockQuery.data?.crop?.id)?.current
+  const shownSeason = season ?? costsQuery.data?.season ?? null
 
   return (
     <div className="flex flex-col gap-4">
@@ -52,21 +57,15 @@ export function BlockCostsPage() {
             {t("costs.allBlocks")}
           </Link>
         </div>
-        <label className="flex items-center gap-2 text-[13px]">
-          <span className="font-semibold text-mut">{t("costs.season")}</span>
-          <select
-            className="h-9 rounded-full border border-line bg-white px-3 text-[13px]"
-            dir="ltr"
-            value={season}
-            onChange={(change) => setSeason(Number(change.target.value))}
-          >
-            {seasonYears().map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </label>
+        {shownSeason !== null ? (
+          <SeasonPicker
+            label={t("costs.season")}
+            value={shownSeason}
+            current={cropCurrent ?? startsQuery.data?.default_current ?? shownSeason}
+            start={cropStart}
+            onChange={setSeason}
+          />
+        ) : null}
       </div>
 
       {costsQuery.isLoading ? <PageSkeleton /> : null}

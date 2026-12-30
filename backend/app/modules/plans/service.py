@@ -16,6 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
+from app.core.seasons import FarmSeasons
 from app.modules.alerts.trigger import schedule_evaluation
 from app.modules.auth.models import AppUser
 from app.modules.catalog.models import StageDef
@@ -176,8 +177,12 @@ def create_crop_plan(
     if exists is not None:
         raise AppError("crop_plan.already_exists", 409)
     season = _season(db, block, body.season_year)
+    # The plan covers the block's season (D-142): from its start (or the season's
+    # recorded start date, when one is set inside it) to its last day.
+    first_day, last_day = _season_window(db, block, body.season_year)
     start = season.start_date if season is not None and season.start_date else None
-    start = start or date(body.season_year, 1, 1)
+    if start is None or not first_day <= start <= last_day:
+        start = first_day
     plan = CropPlan(farm_id=block.farm_id, block_id=block.id, season_year=body.season_year)
     if body.start == "copy_last":
         last = db.scalar(
@@ -188,9 +193,10 @@ def create_crop_plan(
         if last is None:
             raise AppError("crop_plan.no_last_season", 422)
         taken: set[date] = set()
+        season_rows = set(calc.season_weeks(first_day, last_day))
         for old in last.weeks:
-            target = calc.same_iso_week(old.week_start, body.season_year)
-            if target is None or target in taken:
+            target = calc.same_week_next_season(old.week_start)
+            if target in taken or target not in season_rows:
                 continue
             taken.add(target)
             plan.weeks.append(
@@ -206,12 +212,19 @@ def create_crop_plan(
         if body.start == "stages":
             for on, code in _stage_marks(db, season):
                 codes[calc.monday_of(on)] = code
-        for week in calc.season_weeks(start, body.season_year):
+        for week in calc.season_weeks(start, last_day):
             plan.weeks.append(CropPlanWeek(week_start=week, stage_code=codes.get(week)))
     db.add(plan)
     db.commit()
     db.refresh(plan)
     return _plan_out(db, block, plan)
+
+
+def _season_window(db: Session, block: Block, season_year: int) -> tuple[date, date]:
+    farm = db.get(Farm, block.farm_id)
+    if farm is None:
+        return date(season_year, 1, 1), date(season_year, 12, 31)
+    return FarmSeasons.load(db, farm).block_bounds(block, season_year)
 
 
 def get_crop_plan(db: Session, block: Block, season_year: int) -> CropPlanOut:
@@ -304,10 +317,13 @@ def _actuals(
 def _plan_out(db: Session, block: Block, plan: CropPlan) -> CropPlanOut:
     weeks = [row.week_start for row in plan.weeks]
     actuals = _actuals(db, block, weeks, plan.season_year)
+    season_start, season_end = _season_window(db, block, plan.season_year)
     return CropPlanOut(
         id=plan.id,
         block_id=plan.block_id,
         season_year=plan.season_year,
+        season_start=season_start,
+        season_end=season_end,
         target_yield_kg_ha=plan.target_yield_kg_ha,
         version=plan.version,
         weeks=[
@@ -745,7 +761,7 @@ def update_crop_plan(
 
 def season_review(db: Session, block: Block, season_year: int) -> SeasonReviewOut:
     """Season totals for one block, from stored records only (D-112)."""
-    start, end = date(season_year, 1, 1), date(season_year, 12, 31)
+    start, end = _season_window(db, block, season_year)
     plan = db.scalar(
         select(CropPlan).where(CropPlan.block_id == block.id, CropPlan.season_year == season_year)
     )
@@ -817,6 +833,8 @@ def season_review(db: Session, block: Block, season_year: int) -> SeasonReviewOu
     return SeasonReviewOut(
         block_id=block.id,
         season_year=season_year,
+        season_start=start,
+        season_end=end,
         has_plan=plan is not None,
         yield_kg_ha=yield_kg_ha,
         target_yield_kg_ha=plan.target_yield_kg_ha if plan is not None else None,

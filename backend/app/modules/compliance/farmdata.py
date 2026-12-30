@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.core.seasons import DEFAULT_START, bounds, label_of
 from app.modules.captures.files import media_path, remove_file
 from app.modules.compliance.files import store_document
 from app.modules.compliance.models import (
@@ -86,10 +87,12 @@ def _served(row: object, prefix: str) -> tuple[Path, str, str]:
 
 
 def _period(per: str | None, today: date) -> tuple[date, date] | None:
-    """Year and season = calendar year to date (AGRECT seasons are calendar years); month =
+    """Year = calendar year to date; season = this farm season to date (D-142); month =
     calendar month to date."""
-    if per in ("year", "season"):
+    if per == "year":
         return date(today.year, 1, 1), today
+    if per == "season":
+        return bounds(label_of(today, DEFAULT_START), DEFAULT_START)[0], today
     if per == "month":
         return today.replace(day=1), today
     return None
@@ -449,10 +452,12 @@ def certificate_file(db: Session, farm: Farm, qual_id: uuid.UUID) -> tuple[Path,
 
 
 def _season_range(farm: Farm, season: int) -> tuple[date, date]:
+    """The pack covers one farm season (the default Sep–Aug one, D-142), up to today."""
     today = _today(farm)
-    if season < 2000 or season > today.year + 1:
+    if season < 2000 or season > label_of(today, DEFAULT_START) + 1:
         raise AppError("validation_error", 422, {"season": "audit.season_invalid"})
-    return date(season, 1, 1), min(date(season, 12, 31), today)
+    first, last = bounds(season, DEFAULT_START)
+    return first, min(last, today)
 
 
 def _qualifications(db: Session, farm: Farm, today: date) -> list[AuditQualificationOut]:

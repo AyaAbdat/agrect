@@ -13,6 +13,7 @@ import { COST_SOURCES, usePivotCompare, type Period, type PivotCompare, type Piv
 import { PeriodPicker } from "./PeriodPicker"
 import { Tag, cardClass, primaryButton, useNumber } from "./ui"
 import { ExportButton } from "../exports/ExportButton"
+import { DEFAULT_START, useSeasonStarts } from "../seasons/seasons"
 
 const head = "min-w-16 px-2 py-2 text-end align-bottom font-semibold"
 const cell = "px-2 py-3 text-end tabular-nums whitespace-nowrap"
@@ -130,8 +131,12 @@ function CompareBody({ period }: { period: Period | null }) {
 /** Compare pivots (D-132): one row per pivot the person may see. */
 export function ComparePivotsPage() {
   const { t } = useTranslation()
-  const { access } = useAuth()
-  const [period, setPeriod] = useState<Period | null>({ season: new Date().getFullYear() })
+  const { access, currentFarmId } = useAuth()
+  const startsQuery = useSeasonStarts(currentFarmId)
+  // Farm page: seasons in the farm default; each pivot is read in its crop's season (D-142).
+  const [picked, setPeriod] = useState<Period | null | undefined>(undefined)
+  const current = startsQuery.data?.default_current ?? null
+  const period: Period | null = picked !== undefined ? picked : current === null ? null : { season: current }
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -143,7 +148,14 @@ export function ComparePivotsPage() {
       </header>
       {canSee(access, "pivots_gensets") ? (
         <>
-          <PeriodPicker onChange={setPeriod} />
+          {current !== null ? (
+            <PeriodPicker
+              key={current}
+              onChange={setPeriod}
+              current={current}
+              start={startsQuery.data?.default ?? DEFAULT_START}
+            />
+          ) : null}
           <CompareBody period={period} />
         </>
       ) : (

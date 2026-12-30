@@ -26,6 +26,7 @@ import { activeLang } from "../blocks/types"
 import type { FarmClock } from "../soilwater/types"
 import { asNumber, farmToday } from "./format"
 import { ChoiceChip, LoadError, PageHeader, PageSkeleton, cardClass, outlineBtn, primaryBtn } from "./ui"
+import { seasonBounds, seasonOf } from "../seasons/seasons"
 
 type Stats = { count: number; min: string | null; max: string | null; mean: string | null }
 type Series = {
@@ -58,7 +59,8 @@ function shift(day: string, days: number): string {
 function range(anchor: string, span: Span): { from: string; to: string } {
   if (span === "day") return { from: anchor, to: anchor }
   if (span === "week") return { from: shift(anchor, -6), to: anchor }
-  return { from: `${anchor.slice(0, 4)}-01-01`, to: anchor }
+  // Season: from the start of this farm season (September, D-142) to the anchor day.
+  return { from: seasonBounds(seasonOf(anchor)).from, to: anchor }
 }
 
 export function ParameterDetailPage() {

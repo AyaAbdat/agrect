@@ -16,6 +16,7 @@ import { activeLang, type BlockListItem } from "../blocks/types"
 import type { FarmClock } from "../soilwater/types"
 import { farmToday } from "../weather/format"
 import { LoadError, PageHeader, PageSkeleton, cardClass } from "../weather/ui"
+import { seasonOf, startForCrop, useSeasonStarts } from "../seasons/seasons"
 import { CropPlanTab } from "./CropPlanTab"
 import { IpmTab } from "./IpmTab"
 import { MaintenanceTab } from "./MaintenanceTab"
@@ -47,6 +48,7 @@ export function PlansPage() {
   const farmId = currentFarmId
   const tab = readTab(searchParams.get("tab"))
 
+  const startsQuery = useSeasonStarts(farmId)
   const farmQuery = useQuery({
     queryKey: ["farm", farmId],
     queryFn: () => apiGet<FarmClock>(`/v1/farms/${farmId}`),
@@ -100,7 +102,9 @@ export function PlansPage() {
   }
 
   const today = farmToday(farmQuery.data.timezone)
-  const currentYear = Number(today.slice(0, 4)) || new Date().getFullYear()
+  // The season today falls in for the chosen block's crop (D-142).
+  const seasonStart = startForCrop(startsQuery.data, selectedBlock?.crop?.id)
+  const currentYear = seasonOf(today, seasonStart)
 
   return (
     <div className="flex flex-col gap-4">
@@ -157,8 +161,10 @@ export function PlansPage() {
 
       {tab === "crop-plan" ? (
         <CropPlanTab
+          key={`${selectedBlock?.id}-${currentYear}`}
           block={selectedBlock}
           currentYear={currentYear}
+          seasonStart={seasonStart}
           lang={lang}
         />
       ) : tab === "ipm" ? (
@@ -173,7 +179,13 @@ export function PlansPage() {
       ) : tab === "protocols" ? (
         <ProtocolsTab farmId={farmId} block={selectedBlock} lang={lang} />
       ) : tab === "season-review" ? (
-        <SeasonReviewTab block={selectedBlock} currentYear={currentYear} lang={lang} />
+        <SeasonReviewTab
+          key={`${selectedBlock?.id}-${currentYear}`}
+          block={selectedBlock}
+          currentYear={currentYear}
+          seasonStart={seasonStart}
+          lang={lang}
+        />
       ) : (
         <section className={cardClass}>
           <EmptyState phase="phase2" />

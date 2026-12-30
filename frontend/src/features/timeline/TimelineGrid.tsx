@@ -11,6 +11,7 @@ import {
   dateToAxisPct,
   irrigationOpacity,
   monthLabels,
+  SEASON_START_MONTH,
   type TimelineRowData,
 } from "./model"
 import { TimelineLegend } from "./TimelineLegend"
@@ -39,19 +40,25 @@ export function TimelineGrid({
   years,
   todayIso,
   lang,
+  startMonth = SEASON_START_MONTH,
+  seasonLabel,
 }: {
   rows: TimelineRowData[]
   years: number[]
   todayIso: string
   lang: string
+  /** First month of each season on the axis (D-142). */
+  startMonth?: number
+  /** How a season is named in the header, e.g. "2027 (2026-2027)". */
+  seasonLabel?: (year: number) => string
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [activeTip, setActiveTip] = useState<ActiveTip | null>(null)
   const isRtl = lang === "ar"
-  const months = monthLabels(lang)
+  const months = monthLabels(lang, startMonth)
   const totalMonths = years.length * 12
-  const todayPct = dateToAxisPct(todayIso, years)
+  const todayPct = dateToAxisPct(todayIso, years, startMonth)
   const minTrackWidth = years.length > 1 ? "min-w-[1280px]" : "min-w-[760px]"
 
   return (
@@ -79,7 +86,7 @@ export function TimelineGrid({
                       idx > 0 ? "border-l border-line" : ""
                     }`}
                   >
-                    {year}
+                    {seasonLabel === undefined ? year : seasonLabel(year)}
                   </div>
                 ))}
               </div>

@@ -8,6 +8,7 @@ import { FarmDetailsPage } from "../features/settings/FarmDetailsPage"
 import { FarmLogoPage } from "../features/settings/FarmLogoPage"
 import { ProfilePage } from "../features/settings/ProfilePage"
 import { UnitsPage } from "../features/settings/UnitsPage"
+import { SeasonStartsPage } from "../features/seasons/SeasonStartsPage"
 
 export function SettingsSectionPage() {
   const { section } = useParams()
@@ -18,5 +19,6 @@ export function SettingsSectionPage() {
   if (section === "farm-logo") return <FarmLogoPage />
   if (section === "farm-border") return <FarmBorderPage />
   if (section === "alerts") return <AlertSettingsPage />
+  if (section === "seasons") return <SeasonStartsPage />
   return <PlaceholderPage titleKey={settingsTitleKey(section)} phase="phase2" />
 }

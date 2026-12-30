@@ -59,6 +59,7 @@ from app.modules.plans.models import (
     ProtocolSignoff,
 )
 from app.modules.registry.models import Block, IrrigationLayout, Planting, RecordVersion, Valve
+from app.modules.seasons.models import FarmCropSeason
 from app.modules.soilwater.models import (
     IrrigationEvent,
     IrrigationSettings,
@@ -119,6 +120,7 @@ __all__ = [
     "FarmTask",
     "FarmStagePref",
     "FarmThresholds",
+    "FarmCropSeason",
     "GddSetting",
     "GddSettingBlock",
     "ForageCut",

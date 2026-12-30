@@ -6,34 +6,38 @@ from decimal import Decimal
 from app.modules.operations.calc import nutrient_applied_kg_ha
 
 
-def monday_of(day: date) -> date:
-    """Monday of the ISO week that contains ``day``."""
-    return day - timedelta(days=day.weekday())
+def week_of(day: date) -> date:
+    """Sunday that starts the farm week containing ``day`` (weeks run Sunday–Saturday, D-140)."""
+    return day - timedelta(days=(day.weekday() + 1) % 7)
 
 
-def season_weeks(start: date, season_year: int) -> list[date]:
-    """Mondays from the week of ``start`` to the last week that starts in ``season_year``.
+# Kept for callers that still name it by its old meaning.
+monday_of = week_of
 
-    The first row is the Monday of the start's week (it may fall in December of the previous
-    year); the last row is the last Monday on or before 31 December of ``season_year``.
+
+def season_weeks(start: date, last_day: date) -> list[date]:
+    """Week starts (Sundays) of the weeks from ``start`` to ``last_day`` (the block's season).
+
+    A week belongs to the season its middle day (Wednesday) falls in (D-142), so two seasons
+    never share a week.
     """
-    first = monday_of(start)
-    last_day = date(season_year, 12, 31)
     weeks: list[date] = []
-    current = first
-    while current <= last_day:
+    current = week_of(start)
+    if current + timedelta(days=3) < start:
+        current += timedelta(days=7)
+    while current + timedelta(days=3) <= last_day:
         weeks.append(current)
         current += timedelta(days=7)
     return weeks
 
 
-def same_iso_week(week_start: date, season_year: int) -> date | None:
-    """Monday of the same ISO week number in ``season_year``; None when that year lacks the week."""
-    iso_week = week_start.isocalendar().week
+def same_week_next_season(week_start: date) -> date:
+    """The week holding the same calendar day one year later (29 February → 28 February)."""
     try:
-        return date.fromisocalendar(season_year, iso_week, 1)
+        moved = week_start.replace(year=week_start.year + 1)
     except ValueError:
-        return None
+        moved = week_start.replace(year=week_start.year + 1, day=28)
+    return week_of(moved)
 
 
 def product_kg(

@@ -81,7 +81,6 @@ export function GettingStartedCard({
 }) {
   const { t } = useTranslation()
   const forceShow = useChecklistForceShow(farmId)
-  const season = new Date().getFullYear()
 
   const farmQuery = useQuery({
     queryKey: ["farm", farmId],
@@ -127,8 +126,9 @@ export function GettingStartedCard({
   })
   const costQueries = useQueries({
     queries: activeBlocks.map((block) => ({
-      queryKey: ["block-costs", block.id, season],
-      queryFn: () => apiGet<BlockCosts>(`/v1/blocks/${block.id}/costs?season=${season}`),
+      // No season: the server uses the one today falls in for the block's crop (D-142).
+      queryKey: ["block-costs", block.id, null],
+      queryFn: () => apiGet<BlockCosts>(`/v1/blocks/${block.id}/costs`),
     })),
   })
 

@@ -32,9 +32,10 @@ def quantize(value: Decimal | None) -> Decimal | None:
 
 
 def weeks_before(today: date, count: int = WEEKS) -> list[date]:
-    """Mondays of the ``count`` complete weeks before the current week, oldest first."""
-    this_monday = today - timedelta(days=today.weekday())
-    return [this_monday - timedelta(weeks=n) for n in range(count, 0, -1)]
+    """Sundays of the ``count`` complete weeks before the current week, oldest first."""
+    # Farm weeks start on Sunday (D-140), like the crop-plan rows they are compared with.
+    this_sunday = today - timedelta(days=(today.weekday() + 1) % 7)
+    return [this_sunday - timedelta(weeks=n) for n in range(count, 0, -1)]
 
 
 def week_score(planned: Decimal | None, actual: Decimal | None) -> Decimal | None:

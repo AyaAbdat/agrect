@@ -54,6 +54,7 @@ import {
 } from "../weather/ui"
 import { IfCanAdd } from "../../components/IfCanAdd"
 import { PivotOverviewPage } from "../pivots/PivotOverviewPage"
+import { seasonOf, seasonText, startForCrop, useCropSeason, useSeasonStarts } from "../seasons/seasons"
 
 const CHART_FROM_OFFSET_DAYS = 21
 const ACTION_HORIZON_DAYS = 6
@@ -277,7 +278,15 @@ function StageTile({ blockId, farmId, lang }: { blockId: string; farmId: string;
     queryFn: () => apiGet<FarmClock>(`/v1/farms/${farmId}`),
   })
   const today = farmQuery.data === undefined ? null : farmToday(farmQuery.data.timezone)
-  const year = today === null ? null : Number(today.slice(0, 4))
+  const blockCropQuery = useQuery({
+    queryKey: ["block", blockId],
+    queryFn: () => apiGet<BlockDetail>(`/v1/blocks/${blockId}`),
+  })
+  const year = useCropSeason(
+    farmId,
+    blockCropQuery.data?.crop?.id,
+    blockCropQuery.isSuccess ? today : null,
+  )
   const stagesQuery = useQuery({
     queryKey: ["block-stages", blockId, year],
     queryFn: () => readBlockStages(blockId, year ?? 0),
@@ -385,7 +394,16 @@ function YieldTile({
     queryFn: () => apiGet<FarmClock>(`/v1/farms/${farmId}`),
   })
   const today = farmQuery.data === undefined ? null : farmToday(farmQuery.data.timezone)
-  const year = today === null ? null : Number(today.slice(0, 4))
+  const blockCropQuery = useQuery({
+    queryKey: ["block", blockId],
+    queryFn: () => apiGet<BlockDetail>(`/v1/blocks/${blockId}`),
+  })
+  // The farm summary reads each block in its crop's season (D-142); ask for this crop's.
+  const year = useCropSeason(
+    farmId,
+    blockCropQuery.data?.crop?.id,
+    blockCropQuery.isSuccess ? today : null,
+  )
   const summaryQuery = useQuery({
     queryKey: ["harvest-summary", farmId, year],
     queryFn: () =>
@@ -517,7 +535,15 @@ function TodayCard({
     queryFn: () => apiGet<FarmClock>(`/v1/farms/${farmId}`),
   })
   const today = farmQuery.data === undefined ? null : farmToday(farmQuery.data.timezone)
-  const year = today === null ? null : Number(today.slice(0, 4))
+  const blockCropQuery = useQuery({
+    queryKey: ["block", blockId],
+    queryFn: () => apiGet<BlockDetail>(`/v1/blocks/${blockId}`),
+  })
+  const year = useCropSeason(
+    farmId,
+    blockCropQuery.data?.crop?.id,
+    blockCropQuery.isSuccess ? today : null,
+  )
   const adviceQuery = useQuery({
     queryKey: ["irrigation-today", blockId],
     queryFn: () => apiGet<IrrigationToday>(`/v1/blocks/${blockId}/irrigation-today`),
@@ -731,7 +757,11 @@ function PlanCard({
   lang: string
 }) {
   const { t } = useTranslation()
-  const season = today === null ? null : Number(today.slice(0, 4))
+  const { currentFarmId } = useAuth()
+  const starts = useSeasonStarts(currentFarmId)
+  // The season today falls in for this block's crop (D-142).
+  const cropStart = startForCrop(starts.data, cropId)
+  const season = today === null || starts.data === undefined ? null : seasonOf(today, cropStart)
   const costsQuery = useQuery({
     queryKey: ["block-costs", blockId, "overview"],
     queryFn: () => apiGet<BlockCosts>(`/v1/blocks/${blockId}/costs`),
@@ -790,7 +820,7 @@ function PlanCard({
         </p>
       ) : (
         <div className="mt-2 text-[13px]">
-          <p className="mb-1 text-[12px] text-mut">{t("overview.planToDate", { season })}</p>
+          <p className="mb-1 text-[12px] text-mut">{t("overview.planToDate", { season: season === null ? "" : seasonText(season, cropStart) })}</p>
           {line(t("overview.planWater"), num(rows.water.plan), num(rows.water.actual), "mm")}
           {line(t("overview.planFertiliser"), triple(rows.nutrients.plan), triple(rows.nutrients.actual), "kg/ha")}
           {line(t("overview.planStage"), stageName(rows.stage.plan), stageName(rows.stage.actual))}

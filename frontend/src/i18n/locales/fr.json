@@ -38,7 +38,8 @@
     "pivotLogs": "Journal du pivot",
     "pivotCosts": "Coûts du pivot",
     "pivotSettings": "Réglages du pivot",
-    "catalog": "Catalogue produits"
+    "catalog": "Catalogue produits",
+    "planSeason": "Plan et saison"
   },
   "top": {
     "allBlocks": "Tous les blocs",
@@ -124,7 +125,8 @@
       "staff": "Personnel",
       "admin": "Admin Agrect"
     },
-    "farmLogo": "Logo de l'exploitation"
+    "farmLogo": "Logo de l'exploitation",
+    "seasons": "Saisons"
   },
   "blocks": {
     "sub": "Chaque bloc de l'exploitation",
@@ -1903,7 +1905,7 @@
     }
   },
   "timeline": {
-    "sub": "Une ligne par parcelle, par semaine",
+    "sub": "Une ligne par parcelle, par semaine. Les mois suivent la saison, pas l’année civile.",
     "thisSeason": "Cette saison",
     "twoSeasons": "Deux saisons",
     "addCrop": "Ajouter une culture",
@@ -4453,5 +4455,53 @@
     "et0Short": "ET₀",
     "dewShort": "Point de rosée",
     "frostShort": "Gel"
+  },
+  "seasons": {
+    "season": "Saison",
+    "current": "en cours",
+    "title": "Saisons",
+    "sub": "Quand commence la saison de chaque culture sur cette exploitation",
+    "explain": "Une saison appartient à une culture. Indiquez le jour où commence la saison de chaque culture ; une culture laissée par défaut commence le 1er septembre. Une saison porte le nom de l’année où elle se termine, avec la période à côté, par exemple {{example}}.",
+    "startsOn": "Commence le",
+    "day": "Jour",
+    "month": "Mois",
+    "default": "Par défaut",
+    "entered": "Défini",
+    "currentLine": "Saison en cours : {{season}} · {{from}} – {{to}}",
+    "showAll": "Afficher toutes les cultures",
+    "onlyFarm": "Seulement les cultures de mes parcelles",
+    "noCrops": "Aucune culture sur vos parcelles pour l’instant. Affichez toutes les cultures pour en définir une.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "error": "Échec de l’enregistrement. Réessayez."
+  },
+  "planSeason": {
+    "sub": "La saison de cette parcelle, réalisé face au prévu, et son plan cultural",
+    "timelineTitle": "Calendrier de la saison",
+    "timelineSub": "Saison {{season}} · {{from}} – {{to}} · une colonne par semaine",
+    "planned": "Prévu",
+    "done": "Réalisé",
+    "today": "Aujourd’hui",
+    "rows": {
+      "stages": "Stades",
+      "irrigation": "Irrigation",
+      "fertiliser": "Fertilisation",
+      "protection": "Protection",
+      "harvest": "Récolte"
+    },
+    "irrigations": "{{count}} irrigation(s)",
+    "nextTitle": "À venir",
+    "weekOf": "Semaine du {{date}}",
+    "next": {
+      "stage": "stade {{stage}}",
+      "irrigation": "irrigation {{mm}} mm",
+      "fertiliser": "fertilisation N · P₂O₅ · K₂O {{npk}} kg/ha",
+      "treatment": "traitement {{what}}",
+      "predictedStage": "prochain stade prévu : {{stage}}"
+    },
+    "nothingNext": "Rien de prévu pour les semaines à venir.",
+    "noPlanNext": "Pas encore de plan cultural pour cette saison. Créez-en un ci-dessous.",
+    "planTitle": "Plan cultural"
   }
 }

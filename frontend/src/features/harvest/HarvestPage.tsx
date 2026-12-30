@@ -41,6 +41,7 @@ import { harvestErrorState } from "./errors"
 import { RegisterHarvestDrawer } from "./RegisterHarvestDrawer"
 import type { HarvestEntry, HarvestFarmSummary, HarvestList } from "./types"
 import { IfCanAdd } from "../../components/IfCanAdd"
+import { DEFAULT_START, seasonOf, seasonText, startForCrop, useSeasonStarts } from "../seasons/seasons"
 
 type Tab = "registration" | "forecast"
 
@@ -72,7 +73,9 @@ export function HarvestPage() {
     enabled: farmId !== null,
   })
   const today = farmQuery.data === undefined ? null : farmToday(farmQuery.data.timezone)
-  const currentYear = today === null ? null : Number(today.slice(0, 4))
+  // Farm page: the default farm season; each block's entries follow its crop's season (D-142).
+  const startsQuery = useSeasonStarts(farmId)
+  const currentYear = today === null ? null : seasonOf(today, startsQuery.data?.default ?? DEFAULT_START)
   const selectedSeason = season ?? currentYear
   const blocksQuery = useQuery({
     queryKey: ["blocks", farmId],
@@ -192,7 +195,8 @@ export function HarvestPage() {
   for (const query of harvestQueries) {
     if (query.data === undefined) continue
     for (const entry of query.data.entries) {
-      if (entryInSeason(entry, selectedSeason)) entries.push(entry)
+      const crop = detailQueries.find((q) => q.data?.id === entry.block_id)?.data?.crop?.id
+      if (entryInSeason(entry, selectedSeason, startForCrop(startsQuery.data, crop))) entries.push(entry)
     }
   }
   entries.sort((left, right) => {
@@ -242,7 +246,7 @@ export function HarvestPage() {
     setPendingDelete(null)
   }
 
-  const years = seasonYears(selectedSeason)
+  const years = seasonYears(Math.max(selectedSeason, currentYear ?? selectedSeason) + 1)
   const farmKg = massText(summary.farm.kg_total, lang)
   const farmDensity =
     summary.farm.kg_ha === null ? missing : densityText(summary.farm.kg_ha, lang)
@@ -316,8 +320,8 @@ export function HarvestPage() {
               onChange={(change) => setSeason(Number(change.target.value))}
             >
               {years.map((year) => (
-                <option key={year} value={year}>
-                  {year}
+                <option key={year} value={year} dir="ltr">
+                  {seasonText(year, startsQuery.data?.default ?? DEFAULT_START)}
                 </option>
               ))}
             </select>

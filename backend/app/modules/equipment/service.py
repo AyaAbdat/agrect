@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core.access import farm_allowed, require_money
 from app.core.errors import AppError
+from app.core.seasons import DEFAULT_START, bounds, label_of
 from app.modules.alerts.trigger import schedule_evaluation
 from app.modules.auth.models import AppUser
 from app.modules.equipment import calc
@@ -443,13 +444,15 @@ def _engine_hours(db: Session, machine: Machine) -> Decimal | None:
 
 
 def _season_use(db: Session, machine: Machine, season: int) -> MachineSeasonUseOut:
+    # A machine works across the farm: its season is the farm's default one (D-142).
+    first, last = bounds(season, DEFAULT_START)
     rows = db.execute(
         select(MachineUse.hours, MachineUse.fuel_l, Operation.area_ha)
         .join(Operation, Operation.id == MachineUse.operation_id)
         .where(
             MachineUse.machine_id == machine.id,
-            Operation.date >= date(season, 1, 1),
-            Operation.date <= date(season, 12, 31),
+            Operation.date >= first,
+            Operation.date <= last,
         )
     ).all()
     hours = sum((row[0] for row in rows), Decimal(0))
@@ -458,8 +461,8 @@ def _season_use(db: Session, machine: Machine, season: int) -> MachineSeasonUseO
     job_hours = db.scalars(
         select(FarmTask.hours).where(
             (FarmTask.tractor_id == machine.id) | (FarmTask.implement_id == machine.id),
-            FarmTask.job_date >= date(season, 1, 1),
-            FarmTask.job_date <= date(season, 12, 31),
+            FarmTask.job_date >= first,
+            FarmTask.job_date <= last,
         )
     ).all()
     return MachineSeasonUseOut(
@@ -491,7 +494,9 @@ def get_machine(
         current_engine_hours=current,
         current_engine_hours_source=None if current is None else "calculated",
         next_service_due=_service_due(row, current),
-        uses_this_season=_season_use(db, row, season if season is not None else today.year),
+        uses_this_season=_season_use(
+            db, row, season if season is not None else label_of(today, DEFAULT_START)
+        ),
         maintenance=[_maintenance_out(task, row, current, today) for task in tasks],
     )
 

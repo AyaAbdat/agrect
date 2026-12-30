@@ -44,9 +44,9 @@ def test_crop_soil_weighting_and_bands() -> None:
         "amber",
         "red",
     ]
-    weeks = calc.weeks_before(date(2026, 6, 17))  # a Wednesday
-    assert weeks[-1] == date(2026, 6, 8)
-    assert weeks[0] == date(2026, 4, 20)
+    weeks = calc.weeks_before(date(2026, 6, 17))  # a Wednesday; weeks start on Sunday (D-140)
+    assert weeks[-1] == date(2026, 6, 7)
+    assert weeks[0] == date(2026, 4, 19)
     assert len(weeks) == 8
 
 

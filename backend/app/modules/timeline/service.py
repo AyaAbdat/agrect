@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.core.access import visible_blocks_clause
 from app.core.errors import AppError
+from app.core.seasons import DEFAULT_START, bounds, label_of
 from app.core.weeks import sunday_of
 from app.modules.catalog.models import Crop, StageDef
 from app.modules.farms.models import Farm
@@ -44,9 +45,11 @@ def _names(row: Crop | StageDef) -> dict[str, str]:
 
 
 def _range(farm: Farm, date_from: date | None, date_to: date | None) -> tuple[date, date]:
-    year = datetime.now(UTC).astimezone(ZoneInfo(farm.timezone)).date().year
-    start = date_from if date_from is not None else date(year, 1, 1)
-    end = date_to if date_to is not None else date(year, 12, 31)
+    today = datetime.now(UTC).astimezone(ZoneInfo(farm.timezone)).date()
+    # Default: this farm season, September to August (D-142).
+    first, last = bounds(label_of(today, DEFAULT_START), DEFAULT_START)
+    start = date_from if date_from is not None else first
+    end = date_to if date_to is not None else last
     if end < start:
         raise AppError("validation_error", 422, {"to": "timeline.range_invalid"})
     if (end - start).days + 1 > MAX_RANGE_DAYS:
@@ -180,19 +183,22 @@ def _irrigation_weeks(
     }
 
 
-def timeline(db: Session, farm: Farm, date_from: date | None, date_to: date | None) -> TimelineOut:
+def timeline(
+    db: Session,
+    farm: Farm,
+    date_from: date | None,
+    date_to: date | None,
+    block_id: uuid.UUID | None = None,
+) -> TimelineOut:
+    """Every finished block the person may see, or one block whatever its status (its Plan &
+    season page, D-142)."""
     start, end = _range(farm, date_from, date_to)
-    blocks = list(
-        db.scalars(
-            select(Block)
-            .where(
-                Block.farm_id == farm.id,
-                Block.status == BlockStatus.complete,
-                visible_blocks_clause(Block.id),
-            )
-            .order_by(Block.name, Block.id)
-        ).all()
-    )
+    stmt = select(Block).where(Block.farm_id == farm.id, visible_blocks_clause(Block.id))
+    if block_id is not None:
+        stmt = stmt.where(Block.id == block_id)
+    else:
+        stmt = stmt.where(Block.status == BlockStatus.complete)
+    blocks = list(db.scalars(stmt.order_by(Block.name, Block.id)).all())
     if not blocks:
         return TimelineOut(date_from=start, date_to=end, blocks=[])
     ids = [block.id for block in blocks]

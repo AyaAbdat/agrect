@@ -1,10 +1,13 @@
 """Inputs and cost API: prices, stock moves, automatic posting, cost rollups."""
 
 from collections.abc import Callable
+from datetime import UTC, date, datetime
+from zoneinfo import ZoneInfo
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.core.seasons import label_of
 from app.modules.auth.models import AppUser
 from app.modules.farms.models import Farm
 from tests.test_operations_api import _ops_block, _owner, _valve_ids
@@ -111,7 +114,10 @@ def test_operation_posts_stock_and_cost(
     assert item is not None
     assert D(str(item["on_hand"])) == D("-2.25")
     assert item["unit"] == "l"
-    assert D(str(item["uses_this_season"])) == D("2.25")
+    # "This season" is the farm season today falls in (D-142): 1 August 2026 is in season 2026.
+    today = datetime.now(UTC).astimezone(ZoneInfo("Africa/Algiers")).date()
+    in_current = label_of(date(2026, 8, 1)) == label_of(today)
+    assert D(str(item["uses_this_season"])) == (D("2.25") if in_current else D("0"))
 
     costs = client.get(f"/v1/blocks/{block_id}/costs", headers=headers, params={"season": 2026})
     assert costs.status_code == 200, costs.text

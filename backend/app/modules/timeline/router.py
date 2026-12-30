@@ -1,3 +1,4 @@
+import uuid
 from datetime import date as Date
 from typing import Annotated
 
@@ -16,5 +17,6 @@ def get_timeline(
     db: Db,
     date_from: Annotated[Date | None, Query(alias="from")] = None,
     date_to: Annotated[Date | None, Query(alias="to")] = None,
+    block_id: Annotated[uuid.UUID | None, Query()] = None,
 ) -> TimelineOut:
-    return timeline(db, farm, date_from, date_to)
+    return timeline(db, farm, date_from, date_to, block_id)

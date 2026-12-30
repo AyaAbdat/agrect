@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.access import current_access, farm_allowed, visible_blocks_clause
 from app.core.errors import AppError
 from app.core.events import publish, subscribe
+from app.core.seasons import DEFAULT_START, FarmSeasons, bounds, season_groups
 from app.modules.auth.models import AppUser
 from app.modules.equipment.models import MachineUse
 from app.modules.farms.models import Farm
@@ -794,10 +795,6 @@ def delete_stock_move(db: Session, user: AppUser, move_id: uuid.UUID) -> None:
     db.commit()
 
 
-def _season_year(farm: Farm) -> int:
-    return datetime.now(UTC).astimezone(_zone(farm)).date().year
-
-
 def _mismatch_counts(db: Session, farm_id: uuid.UUID) -> dict[uuid.UUID, int]:
     lines = db.scalars(
         select(OperationProduct)
@@ -827,7 +824,7 @@ def get_stock(db: Session, farm: Farm) -> StockOut:
         select(Product).where(Product.farm_id == farm.id).order_by(Product.name, Product.id)
     ).all()
     moves = db.scalars(select(StockMove).where(StockMove.farm_id == farm.id)).all()
-    season = _season_year(farm)
+    season_first, season_last = bounds(FarmSeasons.load(db, farm).current(), DEFAULT_START)
     mismatch_counts = _mismatch_counts(db, farm.id)
     by_product: dict[uuid.UUID, list[StockMove]] = {}
     for move in moves:
@@ -840,7 +837,7 @@ def get_stock(db: Session, farm: Farm) -> StockOut:
             (
                 -move.qty
                 for move in product_moves
-                if move.kind == StockMoveKind.use and move.date.year == season
+                if move.kind == StockMoveKind.use and season_first <= move.date <= season_last
             ),
             Decimal(0),
         )
@@ -863,12 +860,7 @@ def get_stock(db: Session, farm: Farm) -> StockOut:
 # --- costs -----------------------------------------------------------------
 
 
-def _season_bounds(season: int) -> tuple[date, date]:
-    return date(season, 1, 1), date(season, 12, 31)
-
-
-def _block_cost_lines(db: Session, block_id: uuid.UUID, season: int) -> list[CostLine]:
-    start, end = _season_bounds(season)
+def _block_cost_lines(db: Session, block_id: uuid.UUID, start: date, end: date) -> list[CostLine]:
     return list(
         db.scalars(
             select(CostLine).where(
@@ -1011,8 +1003,10 @@ def add_log_costs(by_source: dict[str, Decimal], amounts: PivotAmounts) -> None:
         by_source[key] = by_source.get(key, Decimal(0)) + dzd
 
 
-def _season_log_costs(db: Session, farm: Farm, prices: PriceBook, season: int) -> LogCosts:
-    return load_log_costs(db, farm, prices, *_season_bounds(season))
+def _season_log_costs(
+    db: Session, farm: Farm, prices: PriceBook, start: date, end: date
+) -> LogCosts:
+    return load_log_costs(db, farm, prices, start, end)
 
 
 def _formatted(by_source: dict[str, Decimal]) -> dict[str, str]:
@@ -1020,10 +1014,9 @@ def _formatted(by_source: dict[str, Decimal]) -> dict[str, str]:
 
 
 def _season_jobs(
-    db: Session, farm: Farm, season: int, block_id: uuid.UUID | None = None
+    db: Session, farm: Farm, start: date, end: date, block_id: uuid.UUID | None = None
 ) -> list[FarmTask]:
     """Finished tasks with hours in the season: one block's, or every one the person may see."""
-    start, end = _season_bounds(season)
     stmt = select(FarmTask).where(
         FarmTask.farm_id == farm.id, FarmTask.job_date >= start, FarmTask.job_date <= end
     )
@@ -1039,9 +1032,9 @@ def _season_operations(
     *,
     farm_id: uuid.UUID,
     block_id: uuid.UUID | None,
-    season: int,
+    start: date,
+    end: date,
 ) -> list[Operation]:
-    start, end = _season_bounds(season)
     stmt = (
         select(Operation)
         .options(selectinload(Operation.products).selectinload(OperationProduct.product))
@@ -1062,13 +1055,17 @@ def block_costs(db: Session, block: Block, season: int | None) -> BlockCostsOut:
     farm = db.get(Farm, block.farm_id)
     if farm is None:
         raise AppError("farm.not_found", 404)
-    year = season if season is not None else _season_year(farm)
-    lines = [row for row in _block_cost_lines(db, block.id, year) if farm_counts(farm, row.source)]
+    seasons = FarmSeasons.load(db, farm)
+    year = season if season is not None else seasons.current(block)
+    first, last = seasons.block_bounds(block, year)
+    lines = [
+        row for row in _block_cost_lines(db, block.id, first, last) if farm_counts(farm, row.source)
+    ]
     by_source: dict[str, Decimal] = {}
     for line in lines:
         by_source[line.source.value] = by_source.get(line.source.value, Decimal(0)) + line.dzd
     prices = load_price_book(db, farm.id)
-    own = _season_log_costs(db, farm, prices, year).blocks.get(block.id, PivotAmounts())
+    own = _season_log_costs(db, farm, prices, first, last).blocks.get(block.id, PivotAmounts())
     add_log_costs(by_source, own)
     total = sum(by_source.values(), Decimal(0))
     per_ha: Decimal | None = None
@@ -1085,8 +1082,10 @@ def block_costs(db: Session, block: Block, season: int | None) -> BlockCostsOut:
         by_operation = [
             CostByOperationOut(date=row.date, type=row.type, dzd=ops[row.id]) for row in operations
         ]
-    season_ops = _season_operations(db, farm_id=block.farm_id, block_id=block.id, season=year)
-    jobs = _season_jobs(db, farm, year, block.id)
+    season_ops = _season_operations(
+        db, farm_id=block.farm_id, block_id=block.id, start=first, end=last
+    )
+    jobs = _season_jobs(db, farm, first, last, block.id)
     scans = _scan_by_block(db, farm, prices, season_ops, jobs)
     missing, mismatches = scans.get(block.id, ([], []))
     missing_prices = merge_missing(missing, own.missing)
@@ -1096,6 +1095,8 @@ def block_costs(db: Session, block: Block, season: int | None) -> BlockCostsOut:
             job_dzd[line.ref_id] = job_dzd.get(line.ref_id, Decimal(0)) + line.dzd
     return BlockCostsOut(
         season=year,
+        season_start=first,
+        season_end=last,
         total_dzd=total,
         per_ha_dzd=per_ha,
         by_source=_formatted(by_source),
@@ -1116,24 +1117,52 @@ def block_costs(db: Session, block: Block, season: int | None) -> BlockCostsOut:
 
 
 def farm_costs(db: Session, farm: Farm, season: int | None) -> FarmCostsOut:
-    year = season if season is not None else _season_year(farm)
-    start, end = _season_bounds(year)
+    seasons = FarmSeasons.load(db, farm)
+    year = season if season is not None else seasons.current()
     blocks = db.scalars(
         select(Block)
         .where(Block.farm_id == farm.id, visible_blocks_clause(Block.id))
         .order_by(Block.name, Block.id)
     ).all()
-    lines = db.scalars(
-        select(CostLine).where(
-            CostLine.farm_id == farm.id,
-            CostLine.date >= start,
-            CostLine.date <= end,
-        )
-    ).all()
     prices = load_price_book(db, farm.id)
-    log_costs = _season_log_costs(db, farm, prices, year)
-    season_ops = _season_operations(db, farm_id=farm.id, block_id=None, season=year)
-    scans = _scan_by_block(db, farm, prices, season_ops, _season_jobs(db, farm, year))
+    # Each block counts in its own crop's season; records with no block in the default one.
+    lines: list[CostLine] = []
+    log_blocks: dict[uuid.UUID, PivotAmounts] = {}
+    log_unsplit = PivotAmounts()
+    scans: dict[uuid.UUID | None, tuple[list[str], list[UnitMismatchOut]]] = {}
+    for group in season_groups(seasons, blocks, year):
+        lines += [
+            row
+            for row in db.scalars(
+                select(CostLine).where(
+                    CostLine.farm_id == farm.id,
+                    CostLine.date >= group.start,
+                    CostLine.date <= group.end,
+                )
+            ).all()
+            if group.holds(row.block_id)
+        ]
+        group_logs = _season_log_costs(db, farm, prices, group.start, group.end)
+        for block_id, amounts in group_logs.blocks.items():
+            if group.holds(block_id):
+                log_blocks[block_id] = amounts
+        if group.farm_wide:
+            log_unsplit = group_logs.unsplit
+        group_ops = [
+            op
+            for op in _season_operations(
+                db, farm_id=farm.id, block_id=None, start=group.start, end=group.end
+            )
+            if group.holds(op.block_id)
+        ]
+        group_jobs = [
+            job
+            for job in _season_jobs(db, farm, group.start, group.end)
+            if group.holds(job.block_id)
+        ]
+        for key, value in _scan_by_block(db, farm, prices, group_ops, group_jobs).items():
+            if group.holds(key):
+                scans[key] = value
     # Key None: jobs done without a block, and genset costs that cannot be split.
     sources: dict[uuid.UUID | None, dict[str, Decimal]] = defaultdict(dict)
     for line in lines:
@@ -1141,7 +1170,7 @@ def farm_costs(db: Session, farm: Farm, season: int | None) -> FarmCostsOut:
             continue
         by_src = sources[line.block_id]
         by_src[line.source.value] = by_src.get(line.source.value, Decimal(0)) + line.dzd
-    from_logs = {**log_costs.blocks, None: log_costs.unsplit}
+    from_logs = {**log_blocks, None: log_unsplit}
     for key, amounts in from_logs.items():
         add_log_costs(sources[key], amounts)
 

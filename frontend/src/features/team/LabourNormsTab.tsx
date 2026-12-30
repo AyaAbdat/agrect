@@ -9,22 +9,24 @@ import { operationTypeKey } from "../journal/display"
 import { asNumber } from "../weather/format"
 import { LoadError, PageSkeleton, SourceTag, cardClass } from "../weather/ui"
 import type { LabourNormList } from "./types"
-
-function seasonYears(): number[] {
-  const current = new Date().getFullYear()
-  return [current, current - 1, current - 2, current - 3]
-}
+import { SeasonPicker } from "../seasons/SeasonPicker"
+import { useSeasonStarts } from "../seasons/seasons"
 
 export function LabourNormsTab() {
   const { t, i18n } = useTranslation()
   const lang = activeLang(i18n.resolvedLanguage ?? i18n.language)
   const { currentFarmId } = useAuth()
   const farmId = currentFarmId
-  const [season, setSeason] = useState<number>(new Date().getFullYear())
+  // null = this farm season (D-142); a machine or a norm reads the farm's default season.
+  const [season, setSeason] = useState<number | null>(null)
+  const seasonStarts = useSeasonStarts(useAuth().currentFarmId)
 
   const normsQuery = useQuery({
     queryKey: ["labour-norms", farmId, season],
-    queryFn: () => apiGet<LabourNormList>(`/v1/farms/${farmId}/labour-norms?season=${season}`),
+    queryFn: () =>
+      apiGet<LabourNormList>(
+        `/v1/farms/${farmId}/labour-norms${season === null ? "" : `?season=${season}`}`,
+      ),
     enabled: farmId !== null,
   })
 
@@ -33,21 +35,15 @@ export function LabourNormsTab() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-end">
-        <label className="flex items-center gap-2 text-[13px]">
-          <span className="font-semibold text-mut">{t("costs.season")}</span>
-          <select
-            className="h-9 rounded-full border border-line bg-white px-3 text-[13px]"
-            dir="ltr"
-            value={season}
-            onChange={(change) => setSeason(Number(change.target.value))}
-          >
-            {seasonYears().map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </label>
+        {seasonStarts.data !== undefined ? (
+          <SeasonPicker
+            label={t("costs.season")}
+            value={season ?? seasonStarts.data.default_current}
+            current={seasonStarts.data.default_current}
+            start={seasonStarts.data.default}
+            onChange={setSeason}
+          />
+        ) : null}
       </div>
 
       {normsQuery.isLoading ? (

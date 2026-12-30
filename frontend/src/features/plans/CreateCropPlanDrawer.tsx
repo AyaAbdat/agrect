@@ -5,6 +5,7 @@ import { apiSend } from "../../lib/api"
 import { outlineBtn, primaryBtn } from "../weather/ui"
 import { planErrorState } from "./errors"
 import type { CropPlanOut, CropPlanStart } from "./types"
+import { seasonText, type SeasonStart } from "../seasons/seasons"
 
 const START_OPTIONS: {
   id: CropPlanStart
@@ -120,6 +121,7 @@ export function CreateCropPlanDrawer({
   onOpenChange,
   blockId,
   blockName,
+  seasonStart,
   seasonYear,
   onCreated,
 }: {
@@ -127,6 +129,7 @@ export function CreateCropPlanDrawer({
   onOpenChange: (open: boolean) => void
   blockId: string
   blockName: string
+  seasonStart?: SeasonStart
   seasonYear: number
   onCreated: () => void
 }) {
@@ -137,7 +140,9 @@ export function CreateCropPlanDrawer({
       onOpenChange={onOpenChange}
       crumb={blockName}
       title={t("plans.cropPlan.createAction")}
-      sub={t("plans.cropPlan.create.sub", { year: String(seasonYear) })}
+      sub={t("plans.cropPlan.create.sub", {
+        year: seasonStart === undefined ? String(seasonYear) : seasonText(seasonYear, seasonStart),
+      })}
     >
       {open ? (
         <CreateCropPlanForm

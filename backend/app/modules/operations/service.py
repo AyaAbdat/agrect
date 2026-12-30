@@ -14,6 +14,7 @@ from app.core import doneby
 from app.core.access import farm_allowed
 from app.core.errors import AppError
 from app.core.events import publish
+from app.core.seasons import FarmSeasons, label_of
 from app.modules.alerts.trigger import schedule_evaluation
 from app.modules.auth.models import AppUser
 from app.modules.captures.models import Capture, CaptureKind
@@ -1280,12 +1281,16 @@ def _capture_items(
 
 def stage_at(db: Session, block: Block, on: date) -> StageAtOut:
     """Observed stage on or before ``on``, else predicted stage for that date."""
+    farm = db.get(Farm, block.farm_id)
+    label = (
+        label_of(on, FarmSeasons.load(db, farm).for_block(block)) if farm is not None else on.year
+    )
     seasons = list(
         db.scalars(
             select(BlockSeason).where(
                 BlockSeason.block_id == block.id,
                 BlockSeason.farm_id == block.farm_id,
-                BlockSeason.year == on.year,
+                BlockSeason.year == label,
             )
         ).all()
     )

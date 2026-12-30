@@ -8,26 +8,26 @@ import { activeLang } from "../blocks/types";
 import { shownMoney } from "../inventories/money";
 import type { FarmCosts } from "../inventories/types";
 import { LoadError, PageSkeleton, cardClass, outlineBtn } from "../weather/ui";
+import { SeasonPicker } from "../seasons/SeasonPicker";
+import { DEFAULT_START, useSeasonStarts } from "../seasons/seasons";
 import { FixedCostNotes, MissingPricesPanel, PartialTag, UnitMismatchesPanel } from "./panels";
-
-function seasonYears(): number[] {
-  const current = new Date().getFullYear();
-  return [current, current - 1, current - 2, current - 3];
-}
 
 export function FarmCostsPage() {
   const { t, i18n } = useTranslation();
   const lang = activeLang(i18n.resolvedLanguage ?? i18n.language);
   const { currentFarmId } = useAuth();
   const farmId = currentFarmId;
-  const [season, setSeason] = useState<number>(new Date().getFullYear());
+  // null = the farm season today falls in (D-142); the server says which one it used.
+  const [season, setSeason] = useState<number | null>(null);
+  const startsQuery = useSeasonStarts(farmId);
 
   const costsQuery = useQuery({
     queryKey: ["farm-costs", farmId, season],
     queryFn: () =>
-      apiGet<FarmCosts>(`/v1/farms/${farmId}/costs?season=${season}`),
+      apiGet<FarmCosts>(`/v1/farms/${farmId}/costs${season === null ? "" : `?season=${season}`}`),
     enabled: farmId !== null,
   });
+  const shownSeason = season ?? costsQuery.data?.season ?? startsQuery.data?.default_current ?? null;
 
   /** No line of this source is 0; an amount the server hid stays "Hidden". */
   const sourceMoney = (block: FarmCosts["blocks"][number], source: string) =>
@@ -54,21 +54,15 @@ export function FarmCostsPage() {
           >
             {t("costs.openStock")}
           </Link>
-          <label className="flex items-center gap-2 text-[13px]">
-            <span className="font-semibold text-mut">{t("costs.season")}</span>
-            <select
-              className="h-9 rounded-full border border-line bg-white px-3 text-[13px]"
-              dir="ltr"
-              value={season}
-              onChange={(change) => setSeason(Number(change.target.value))}
-            >
-              {seasonYears().map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </label>
+          {shownSeason !== null ? (
+            <SeasonPicker
+              label={t("costs.season")}
+              value={shownSeason}
+              current={startsQuery.data?.default_current ?? shownSeason}
+              start={startsQuery.data?.default ?? DEFAULT_START}
+              onChange={setSeason}
+            />
+          ) : null}
         </div>
       </div>
 

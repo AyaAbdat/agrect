@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core import doneby
 from app.core.access import block_allowed, visible_blocks_clause
 from app.core.errors import AppError
+from app.core.seasons import FarmSeasons, contains
 from app.modules.auth.models import AppUser
 from app.modules.catalog.models import Crop
 from app.modules.farms.models import Farm
@@ -495,8 +496,6 @@ def harvest_fields(db: Session, crop_id: uuid.UUID) -> HarvestFieldsOut:
 def farm_summary(db: Session, farm: Farm, season: int) -> HarvestFarmSummaryOut:
     if season < 1:
         raise AppError("validation_error", 422, {"season": "harvest.season_invalid"})
-    start = datetime(season, 1, 1, tzinfo=UTC).date()
-    end = datetime(season, 12, 31, tzinfo=UTC).date()
     blocks = list(
         db.scalars(
             select(Block)
@@ -504,15 +503,21 @@ def farm_summary(db: Session, farm: Farm, season: int) -> HarvestFarmSummaryOut:
             .order_by(Block.name, Block.id)
         ).all()
     )
-    entries = list(
-        db.scalars(
+    # Each block's harvest counts in its crop's season (D-142).
+    seasons = FarmSeasons.load(db, farm)
+    start, end = seasons.union_bounds(blocks, season)
+    blocks_by_id = {block.id: block for block in blocks}
+    entries = [
+        entry
+        for entry in db.scalars(
             select(HarvestEntry).where(
                 HarvestEntry.farm_id == farm.id,
                 HarvestEntry.date >= start,
                 HarvestEntry.date <= end,
             )
         ).all()
-    )
+        if contains(season, entry.date, seasons.for_block(blocks_by_id.get(entry.block_id)))
+    ]
     by_block: dict[uuid.UUID, list[HarvestEntry]] = {block.id: [] for block in blocks}
     for entry in entries:
         by_block.setdefault(entry.block_id, []).append(entry)

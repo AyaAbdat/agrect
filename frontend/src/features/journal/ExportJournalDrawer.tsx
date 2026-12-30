@@ -6,6 +6,11 @@ import { activeLang } from "../blocks/types"
 import { outlineBtn, primaryBtn } from "../weather/ui"
 import type { JournalKind } from "./types"
 import { DateInput } from "../../components/DateInput"
+import { useQuery } from "@tanstack/react-query"
+import { useAuth } from "../../app/auth"
+import { apiGet } from "../../lib/api"
+import type { BlockDetail } from "../blocks/types"
+import { seasonBounds, seasonOf, startForCrop, useSeasonStarts, type SeasonStart } from "../seasons/seasons"
 
 const KIND_OPTIONS: { kind: JournalKind; labelKey: string }[] = [
   { kind: "operation", labelKey: "journal.print.includeOperations" },
@@ -15,10 +20,10 @@ const KIND_OPTIONS: { kind: JournalKind; labelKey: string }[] = [
   { kind: "capture", labelKey: "journal.print.includeCaptures" },
 ]
 
-function seasonStart(today: string): string {
-  const year = today.slice(0, 4)
-  if (/^\d{4}$/.test(year)) return `${year}-01-01`
-  return `${new Date().getFullYear()}-01-01`
+/** First day of the season today falls in for the block's crop (D-142). */
+function seasonStart(today: string, start: SeasonStart): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) return today
+  return seasonBounds(seasonOf(today, start), start).from
 }
 
 function langLabelKey(lang: string): string {
@@ -39,7 +44,15 @@ function ExportJournalForm({
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const lang = activeLang(i18n.resolvedLanguage ?? i18n.language)
-  const [from, setFrom] = useState(() => seasonStart(today))
+  const { currentFarmId } = useAuth()
+  const starts = useSeasonStarts(currentFarmId)
+  const blockQuery = useQuery({
+    queryKey: ["block", blockId],
+    queryFn: () => apiGet<BlockDetail>(`/v1/blocks/${blockId}`),
+  })
+  const start = startForCrop(starts.data, blockQuery.data?.crop?.id)
+  const [picked, setFrom] = useState<string | null>(null)
+  const from = picked ?? seasonStart(today, start)
   const [to, setTo] = useState(() => today)
   const [selected, setSelected] = useState<Record<JournalKind, boolean>>({
     operation: true,

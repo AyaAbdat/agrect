@@ -29,6 +29,7 @@ import { SourcePill, StatusTag } from "./tags"
 import type { StageRow, StageSetting } from "./types"
 import { useBlockSeason } from "./useBlockSeason"
 import { IfCanAdd } from "../../components/IfCanAdd"
+import { seasonText } from "../seasons/seasons"
 
 function settingFor(
   cropId: string | null,
@@ -197,7 +198,7 @@ export function StagesPage() {
       <PageHeader
         crumb={t("stages.crumbBlock", { block: block.name })}
         title={t("nav.stages")}
-        sub={t("stages.sub", { crop: cropName, variety, year: String(season.year) })}
+        sub={t("stages.sub", { crop: cropName, variety, year: season.year === null ? "" : seasonText(season.year, season.seasonStart) })}
         actions={
           <>
             <Link to="/stages" className={`inline-flex items-center ${outlineBtn}`}>

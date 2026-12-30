@@ -12,6 +12,7 @@ import { asNumber, formatMediumDate } from "../weather/format";
 import { LoadError, PageSkeleton, primaryBtn } from "../weather/ui";
 import { AUDIT_SECTIONS } from "./AuditTab";
 import type { AuditPack } from "./auditTypes";
+import { DEFAULT_START, seasonBounds, seasonOf, seasonText } from "../seasons/seasons";
 
 type Product = {
   name: string;
@@ -152,14 +153,14 @@ export function AuditPrintPage() {
   const [params] = useSearchParams();
   const { currentFarmId } = useAuth();
   const farmId = currentFarmId ?? "";
-  const season = Number(params.get("season") ?? new Date().getFullYear());
+  const season = Number(params.get("season") ?? seasonOf(new Date().toISOString().slice(0, 10)));
   const lang = ["ar", "fr", "en"].includes(params.get("lang") ?? "")
     ? (params.get("lang") as string)
     : "fr";
   const ggn = params.get("ggn");
   const t = i18n.getFixedT(lang);
-  const from = `${season}-01-01`;
-  const to = `${season}-12-31`;
+  // The farm season September–August (D-142), as the pack itself.
+  const { from, to } = seasonBounds(season, DEFAULT_START);
   const on = farmId !== "";
   const pack = useQuery({
     queryKey: ["audit-pack", farmId, season],
@@ -284,7 +285,7 @@ export function AuditPrintPage() {
           </p>
           <h1 className="text-[26px] font-bold">{p.farm_name}</h1>
           <p className="text-[14px]">
-            {t("compliance.audit.print.season", { season: p.season })} ·{" "}
+            {t("compliance.audit.print.season", { season: seasonText(p.season, DEFAULT_START) })} ·{" "}
             {date(p.date_from)} → {date(p.date_to)}
           </p>
           {ggn ? (

@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.access import visible_blocks_clause
 from app.core.errors import AppError
+from app.core.seasons import DEFAULT_START, FarmSeasons, SeasonStart, bounds, label_of
 from app.modules.equipment.models import MachineUse
 from app.modules.farms.models import Farm
 from app.modules.inputs import calc as inputs_calc
@@ -73,12 +74,17 @@ def _two(value: Decimal | None) -> Decimal | None:
 
 
 def period(
-    farm: Farm, season: int | None, date_from: date | None, date_to: date | None
+    farm: Farm,
+    season: int | None,
+    date_from: date | None,
+    date_to: date | None,
+    start: SeasonStart = DEFAULT_START,
 ) -> tuple[date, date]:
-    """The days asked for: from and to together, or a calendar-year season (default: this one)."""
+    """The days asked for: from and to together, or a season of the block's crop (D-142),
+    by default the one today falls in."""
     if date_from is None and date_to is None:
-        year = season or datetime.now(UTC).astimezone(ZoneInfo(farm.timezone)).year
-        return date(year, 1, 1), date(year, 12, 31)
+        today = datetime.now(UTC).astimezone(ZoneInfo(farm.timezone)).date()
+        return bounds(season or label_of(today, start), start)
     errors: dict[str, str] = {}
     if season is not None:
         errors["season"] = "pivot_costs.season_or_dates"
@@ -222,7 +228,8 @@ def pivot_costs(
     farm = db.get(Farm, block.farm_id)
     if farm is None:
         raise AppError("farm.not_found", 404)
-    start, end = period(farm, season, date_from, date_to)
+    seasons = FarmSeasons.load(db, farm)
+    start, end = period(farm, season, date_from, date_to, seasons.for_block(block))
     figures, mismatches = _figures(_load(db, farm, [block.id], start, end), pivot, block)
     return PivotCostsOut(
         **figures.model_dump(),
@@ -251,7 +258,26 @@ def compare_pivots(
         .where(Pivot.farm_id == farm.id, visible_blocks_clause(Block.id))
         .order_by(Block.name, Block.id)
     ).all()
-    data = _load(db, farm, [block.id for _pivot, block in rows], start, end)
+    figures: dict[uuid.UUID, Any] = {}
+    if date_from is None and date_to is None:
+        # By season: each pivot block in its crop's season (D-142).
+        seasons = FarmSeasons.load(db, farm)
+        label = season or seasons.current()
+        groups: dict[SeasonStart, list[tuple[Pivot, Block]]] = {}
+        for pivot, block in rows:
+            groups.setdefault(seasons.for_block(block), []).append((pivot, block))
+        ranges = [bounds(label, DEFAULT_START)]
+        for group_start, members in groups.items():
+            first, last = bounds(label, group_start)
+            ranges.append((first, last))
+            data = _load(db, farm, [block.id for _pivot, block in members], first, last)
+            for pivot, block in members:
+                figures[block.id] = _figures(data, pivot, block)[0]
+        start, end = min(r[0] for r in ranges), max(r[1] for r in ranges)
+    else:
+        data = _load(db, farm, [block.id for _pivot, block in rows], start, end)
+        for pivot, block in rows:
+            figures[block.id] = _figures(data, pivot, block)[0]
     return PivotCompareOut(
         period_from=start,
         period_to=end,
@@ -259,7 +285,7 @@ def compare_pivots(
         equipment_counted=farm.count_equipment,
         pivots=[
             PivotCompareRow(
-                **_figures(data, pivot, block)[0].model_dump(),
+                **figures[block.id].model_dump(),
                 block_id=block.id,
                 block_name=block.name,
                 pivot_name=pivot.name,

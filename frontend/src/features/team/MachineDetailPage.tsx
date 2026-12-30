@@ -33,11 +33,8 @@ import { UpkeepSection } from "../pivots/GensetUpkeep"
 import type { MachineDetail, MaintenanceItem } from "./types"
 import { IfCanAdd } from "../../components/IfCanAdd"
 import { DateInput } from "../../components/DateInput"
-
-function seasonYears(): number[] {
-  const current = new Date().getFullYear()
-  return [current, current - 1, current - 2, current - 3]
-}
+import { SeasonPicker } from "../seasons/SeasonPicker"
+import { DEFAULT_START, seasonText, useSeasonStarts } from "../seasons/seasons"
 
 function intervalText(
   item: MaintenanceItem,
@@ -143,7 +140,9 @@ export function MachineDetailPage() {
   const { currentFarmId } = useAuth()
   const queryClient = useQueryClient()
   const farmId = currentFarmId
-  const [season, setSeason] = useState<number>(new Date().getFullYear())
+  // null = this farm season (D-142); a machine or a norm reads the farm's default season.
+  const [season, setSeason] = useState<number | null>(null)
+  const seasonStarts = useSeasonStarts(useAuth().currentFarmId)
   const [editMachineOpen, setEditMachineOpen] = useState(false)
   const [maintDrawerOpen, setMaintDrawerOpen] = useState(false)
   const [editingMaint, setEditingMaint] = useState<MaintenanceItem | null>(null)
@@ -164,7 +163,8 @@ export function MachineDetailPage() {
   })
   const detailQuery = useQuery({
     queryKey: ["machine", machineId, season],
-    queryFn: () => apiGet<MachineDetail>(`/v1/machines/${machineId}?season=${season}`),
+    queryFn: () =>
+      apiGet<MachineDetail>(`/v1/machines/${machineId}${season === null ? "" : `?season=${season}`}`),
     enabled: machineId !== undefined,
   })
 
@@ -279,21 +279,15 @@ export function MachineDetailPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <label className="flex items-center gap-2 text-[13px]">
-            <span className="font-semibold text-mut">{t("costs.season")}</span>
-            <select
-              className="h-9 rounded-full border border-line bg-white px-3 text-[13px]"
-              dir="ltr"
-              value={season}
-              onChange={(change) => setSeason(Number(change.target.value))}
-            >
-              {seasonYears().map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </label>
+          {seasonStarts.data !== undefined ? (
+            <SeasonPicker
+              label={t("costs.season")}
+              value={season ?? seasonStarts.data.default_current}
+              current={seasonStarts.data.default_current}
+              start={seasonStarts.data.default}
+              onChange={setSeason}
+            />
+          ) : null}
           <button
             type="button"
             className={outlineBtn}
@@ -347,7 +341,9 @@ export function MachineDetailPage() {
         <section className={cardClass}>
           <div className="flex items-center justify-between gap-2">
             <p className="text-[12px] font-semibold text-mut">
-              {t("team.machines.usesThisSeason", { season: String(uses.season) })}
+              {t("team.machines.usesThisSeason", {
+                season: seasonText(uses.season, seasonStarts.data?.default ?? DEFAULT_START),
+              })}
             </p>
             <SourceTag kind="calculated" />
           </div>

@@ -11,6 +11,7 @@ from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
 from app.core.db import engine
+from app.core.seasons import bounds, label_of
 from app.modules.auth.models import AppUser
 from app.modules.catalog.models import Crop, StageDef
 from app.modules.farms.models import Farm
@@ -234,12 +235,13 @@ def test_timeline_default_range_errors_and_scoping(
 ) -> None:
     farm, headers, _user = _owner(make_user, make_farm, auth_header, "timeline-r@agrect.app")
     _other, other_headers, _ = _owner(make_user, make_farm, auth_header, "timeline-o@agrect.app")
-    year = datetime.now(ZONE).year
+    # Default: this farm season, 1 September to 31 August (D-142).
+    first, last = bounds(label_of(datetime.now(ZONE).date()))
 
     default = client.get(f"/v1/farms/{farm.id}/timeline", headers=headers)
     assert default.status_code == 200
-    assert default.json()["date_from"] == f"{year}-01-01"
-    assert default.json()["date_to"] == f"{year}-12-31"
+    assert default.json()["date_from"] == first.isoformat()
+    assert default.json()["date_to"] == last.isoformat()
     assert default.json()["blocks"] == []
 
     # 731 days is allowed (two years including a leap day); 732 is not.
@@ -334,3 +336,27 @@ def test_machine_list_details_without_per_row_queries(
     three, machines = measure()
     assert len(machines) == 3
     assert one == three
+
+
+def test_timeline_of_one_block_whatever_its_status(
+    client: TestClient,
+    make_user: Callable[[str, str], AppUser],
+    make_farm: Callable[..., Farm],
+    auth_header: Callable[[AppUser], dict[str, str]],
+) -> None:
+    """The block Plan & season page (D-142) reads its block's row even before setup is done."""
+    farm, headers, _user = _owner(make_user, make_farm, auth_header, "timeline-one@agrect.app")
+    created = client.post(
+        f"/v1/farms/{farm.id}/blocks",
+        headers=headers,
+        json={"name": "Draft block"},
+    )
+    assert created.status_code == 201, created.text
+    block_id = created.json()["id"]
+    every = client.get(f"/v1/farms/{farm.id}/timeline", headers=headers).json()
+    assert every["blocks"] == []  # the farm timeline lists finished blocks only
+    one = client.get(
+        f"/v1/farms/{farm.id}/timeline", headers=headers, params={"block_id": block_id}
+    )
+    assert one.status_code == 200, one.text
+    assert [row["block"]["id"] for row in one.json()["blocks"]] == [block_id]

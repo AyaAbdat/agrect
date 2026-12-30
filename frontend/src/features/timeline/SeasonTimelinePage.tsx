@@ -18,11 +18,14 @@ import {
 import {
   mapTimelineRow,
   monthLabels,
+  seasonAxisBounds,
   type TimelineResponse,
   type TimelineRowData,
   type TimelineSpan,
 } from "./model"
 import { TimelineGrid } from "./TimelineGrid"
+import { SeasonPicker } from "../seasons/SeasonPicker"
+import { DEFAULT_START, seasonOf, seasonText } from "../seasons/seasons"
 
 export function SeasonTimelinePage() {
   const { t, i18n } = useTranslation()
@@ -39,14 +42,17 @@ export function SeasonTimelinePage() {
   })
 
   const todayIso = farmQuery.data === undefined ? null : farmToday(farmQuery.data.timezone)
-  const currentYear = todayIso === null ? null : Number(todayIso.slice(0, 4))
+  // Farm timeline: seasons run September to August, named by the year they end (D-142).
+  const currentYear = todayIso === null ? null : seasonOf(todayIso)
+  const [picked, setPicked] = useState<number | null>(null)
+  const chosen = picked ?? currentYear
   const years = useMemo(() => {
-    if (currentYear === null) return []
-    return span === "this" ? [currentYear] : [currentYear - 1, currentYear]
-  }, [currentYear, span])
+    if (chosen === null) return []
+    return span === "this" ? [chosen] : [chosen - 1, chosen]
+  }, [chosen, span])
 
-  const fromDate = years.length > 0 ? `${years[0]}-01-01` : ""
-  const toDate = years.length > 0 ? `${years[years.length - 1]}-12-31` : ""
+  const fromDate = years.length > 0 ? seasonAxisBounds(years[0]).from : ""
+  const toDate = years.length > 0 ? seasonAxisBounds(years[years.length - 1]).to : ""
 
   const timelineQuery = useQuery({
     queryKey: ["timeline", farmId, fromDate, toDate],
@@ -113,6 +119,14 @@ export function SeasonTimelinePage() {
         <ChoiceChip selected={span === "two"} onClick={() => setSpan("two")}>
           {t("timeline.twoSeasons")}
         </ChoiceChip>
+        {chosen !== null && currentYear !== null ? (
+          <SeasonPicker
+            value={chosen}
+            current={currentYear}
+            start={DEFAULT_START}
+            onChange={setPicked}
+          />
+        ) : null}
       </div>
 
       {rows.length === 0 ? (
@@ -149,7 +163,13 @@ export function SeasonTimelinePage() {
           </div>
         </section>
       ) : (
-        <TimelineGrid rows={rows} years={years} todayIso={todayIso} lang={lang} />
+        <TimelineGrid
+          rows={rows}
+          years={years}
+          todayIso={todayIso}
+          lang={lang}
+          seasonLabel={(year) => seasonText(year)}
+        />
       )}
     </div>
   )

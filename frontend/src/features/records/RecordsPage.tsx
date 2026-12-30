@@ -23,6 +23,7 @@ import {
 import { IfCanAdd } from "../../components/IfCanAdd"
 import { ExportButton } from "../exports/ExportButton"
 import { DateInput } from "../../components/DateInput"
+import { seasonBounds, seasonOf } from "../seasons/seasons"
 
 type Tab = "spray" | "fertiliser" | "irrigation" | "products"
 type Period = "this" | "last" | "custom"
@@ -195,12 +196,13 @@ export function RecordsPage() {
     enabled: farmId !== "",
   })
   const today = farmQuery.data !== undefined ? farmToday(farmQuery.data.timezone) : null
-  const year = today !== null ? Number(today.slice(0, 4)) : null
+  // This and last season: the farm season, September to August (D-142).
+  const year = today !== null ? seasonOf(today) : null
 
   const range = useMemo(() => {
     if (year === null) return null
-    if (period === "this") return { from: `${year}-01-01`, to: `${year}-12-31` }
-    if (period === "last") return { from: `${year - 1}-01-01`, to: `${year - 1}-12-31` }
+    if (period === "this") return seasonBounds(year)
+    if (period === "last") return seasonBounds(year - 1)
     if (customFrom === "" || customTo === "") return null
     return { from: customFrom, to: customTo }
   }, [year, period, customFrom, customTo])

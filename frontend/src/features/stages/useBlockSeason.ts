@@ -6,6 +6,7 @@ import type { GddSettingListItem } from "../weather/types"
 import { farmToday } from "../weather/format"
 import { readBlockStages } from "./load"
 import type { CropStages, StagePrefs } from "./types"
+import { startForCrop, useCropSeason, useSeasonStarts } from "../seasons/seasons"
 
 type FarmClock = {
   timezone: string
@@ -25,8 +26,10 @@ export function useBlockSeason(blockId: string | undefined) {
   })
   const timezone = farmQuery.data?.timezone ?? null
   const today = timezone === null ? null : farmToday(timezone)
-  const year = today === null ? null : Number(today.slice(0, 4))
   const cropId = blockQuery.data?.crop?.id ?? null
+  // The season today falls in for the block's crop (D-142).
+  const year = useCropSeason(currentFarmId, blockQuery.isSuccess ? cropId : undefined, blockQuery.isSuccess ? today : null)
+  const seasonStart = startForCrop(useSeasonStarts(currentFarmId).data, cropId)
   const catalogQuery = useQuery({
     queryKey: ["catalog", "stages", cropId],
     queryFn: () => apiGet<CropStages>(`/v1/catalog/crops/${cropId}/stages`),
@@ -59,6 +62,7 @@ export function useBlockSeason(blockId: string | undefined) {
     blockQuery,
     today,
     year,
+    seasonStart,
     cropId,
     catalogQuery,
     varietiesQuery,

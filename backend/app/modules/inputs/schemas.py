@@ -154,6 +154,9 @@ class UnitMismatchOut(ApiModel):
 
 class BlockCostsOut(ApiModel):
     season: int
+    # First and last day of the block's season (D-142).
+    season_start: Date | None = None
+    season_end: Date | None = None
     total_dzd: Decimal
     per_ha_dzd: Decimal | None
     by_source: dict[str, str]

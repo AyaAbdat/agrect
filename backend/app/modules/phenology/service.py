@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from app.core.access import farm_allowed, visible_blocks_clause
 from app.core.errors import AppError
 from app.core.events import publish, subscribe
+from app.core.seasons import FarmSeasons
 from app.modules.auth.models import AppUser
 from app.modules.catalog.models import Crop, StageDd, StageDef
 from app.modules.farms.models import Farm
@@ -246,7 +247,7 @@ def read_block_stages(db: Session, block: Block, year: int) -> BlockStagesOut:
 def read_farm_summary(db: Session, farm: Farm, crop_id: uuid.UUID) -> StageSummaryOut:
     if db.get(Crop, crop_id) is None:
         raise AppError("catalog.crop_not_found", 404)
-    year = _farm_today(farm).year
+    seasons = FarmSeasons.load(db, farm)
     blocks = list(
         db.scalars(
             select(Block)
@@ -260,6 +261,8 @@ def read_farm_summary(db: Session, farm: Farm, crop_id: uuid.UUID) -> StageSumma
     )
     items: list[SummaryBlockOut] = []
     for block in blocks:
+        # Each block's season follows its crop's start (D-142).
+        year = seasons.current(block)
         season = _find_season(db, block.id, year)
         if season is None:
             items.append(

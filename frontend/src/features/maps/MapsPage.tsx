@@ -25,6 +25,7 @@ import {
   outlineBtn,
   primaryBtn,
 } from "../weather/ui"
+import { useCropSeason } from "../seasons/seasons"
 
 type Layer = "layout" | "pests" | "weeds" | "soil_water" | "stage"
 type PatchStatus = "infested" | "controlled" | "partial" | "not_controlled"
@@ -82,7 +83,12 @@ export function MapsPage() {
     queryFn: () => apiGet<FarmClock>(`/v1/farms/${currentFarmId}`),
     enabled: currentFarmId !== null,
   })
-  const year = farmQuery.data === undefined ? null : Number(farmToday(farmQuery.data.timezone).slice(0, 4))
+  // Growth stage layer: the season today falls in for the block's crop (D-142).
+  const year = useCropSeason(
+    currentFarmId,
+    blockQuery.data?.crop?.id,
+    farmQuery.data === undefined || !blockQuery.isSuccess ? null : farmToday(farmQuery.data.timezone),
+  )
   const stagesQuery = useQuery({
     queryKey: ["block-stages", blockId, year],
     queryFn: () => readBlockStages(blockId, year ?? 0),

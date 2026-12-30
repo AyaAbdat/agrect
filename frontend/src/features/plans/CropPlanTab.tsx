@@ -18,6 +18,7 @@ import {
   type CropPlanWeek,
   type PlanDeviationsResponse,
 } from "./types"
+import { seasonText, type SeasonStart } from "../seasons/seasons"
 
 function formatMetric(value: string | null | undefined, lang: string): string | null {
   const parsed = asNumber(value)
@@ -78,11 +79,16 @@ async function fetchDeviations(
 export function CropPlanTab({
   block,
   currentYear,
+  seasonStart,
   lang,
+  hideSeasons = false,
 }: {
-  block: BlockListItem | null
+  block: Pick<BlockListItem, "id" | "name" | "crop"> | null
   currentYear: number
+  seasonStart: SeasonStart
   lang: string
+  /** The block Plan & season page has its own season picker (D-142). */
+  hideSeasons?: boolean
 }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -161,14 +167,14 @@ export function CropPlanTab({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={`flex flex-wrap items-center gap-2 ${hideSeasons ? "hidden" : ""}`}>
           {seasonOptions.map((year) => (
             <ChoiceChip
               key={year}
               selected={seasonYear === year}
               onClick={() => setSeasonYear(year)}
             >
-              {formatNumber(year, 0, lang)}
+              {seasonText(year, seasonStart)}
             </ChoiceChip>
           ))}
         </div>
@@ -365,6 +371,7 @@ export function CropPlanTab({
         blockId={blockId}
         blockName={block.name}
         seasonYear={seasonYear}
+        seasonStart={seasonStart}
         onCreated={refreshAll}
       />
 

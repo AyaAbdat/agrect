@@ -17,6 +17,7 @@ import { COST_SOURCES, usePivotCosts, type Period, type PivotCosts } from "./cos
 import { PeriodPicker } from "./PeriodPicker"
 import { Tag, cardClass, outlineButton, primaryButton, useNumber } from "./ui"
 import { ExportButton } from "../exports/ExportButton"
+import { startForCrop, useSeasonStarts } from "../seasons/seasons"
 
 function Tile({
   label,
@@ -235,13 +236,22 @@ export function PivotCostsPage() {
   const { blockId } = useParams()
   const { access } = useAuth()
   const sees = canSee(access, "pivots_gensets")
-  const [period, setPeriod] = useState<Period | null>({ season: new Date().getFullYear() })
+  const { currentFarmId } = useAuth()
+  const startsQuery = useSeasonStarts(currentFarmId)
+  // undefined = this crop's current season, until the person picks another period.
+  const [picked, setPeriod] = useState<Period | null | undefined>(undefined)
   const blockQuery = useQuery({
     queryKey: ["block", blockId],
     queryFn: () => apiGet<BlockDetail>(`/v1/blocks/${blockId}`),
     enabled: blockId !== undefined && sees,
   })
   if (blockId === undefined) return null
+  const start = startForCrop(startsQuery.data, blockQuery.data?.crop?.id)
+  const current =
+    startsQuery.data?.crops.find((crop) => crop.crop_id === blockQuery.data?.crop?.id)?.current ??
+    startsQuery.data?.default_current ??
+    null
+  const period: Period | null = picked !== undefined ? picked : current === null ? null : { season: current }
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -262,7 +272,9 @@ export function PivotCostsPage() {
       </header>
       {sees ? (
         <>
-          <PeriodPicker onChange={setPeriod} />
+          {current !== null ? (
+            <PeriodPicker key={`${blockId}-${current}`} onChange={setPeriod} current={current} start={start} />
+          ) : null}
           <CostsBody key={blockId} blockId={blockId} period={period} />
         </>
       ) : (

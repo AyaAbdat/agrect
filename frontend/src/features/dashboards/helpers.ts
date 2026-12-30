@@ -21,6 +21,7 @@ import type {
   SeriesPoint,
   SeriesSource,
 } from "./types"
+import { seasonBounds, seasonOf } from "../seasons/seasons"
 
 type TranslateFn = (key: string, opts?: Record<string, unknown>) => string
 
@@ -154,7 +155,8 @@ export function resolveChartRange(
   if (range.preset === "last_30d") {
     return { from: shiftIsoDate(todayIso, -29), to: todayIso }
   }
-  return { from: `${todayIso.slice(0, 4)}-01-01`, to: todayIso }
+  // Season: from the start of this farm season (September, D-142) to today.
+  return { from: seasonBounds(seasonOf(todayIso)).from, to: todayIso }
 }
 
 export function formatRangeSubtitle(

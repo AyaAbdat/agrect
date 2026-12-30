@@ -2,7 +2,7 @@
 
 ## Current state
 
-Other updates of 30 Dec: builds 3 and 4 done (D-141); builds 1 and 2 next
+Other updates of 30 Dec: all four builds done (D-141, D-142)
 
 ## Done
 
@@ -82,6 +82,7 @@ Other updates of 30 Dec: builds 3 and 4 done (D-141); builds 1 and 2 next
 - Fixes after the 28 Dec run: export links end after 24 h, owner log and revoke, amounts only when ticked; Profert doses only from its own documents; darker grey text; going back slides the left screen out; drip overview hides sections without access; week review costs include pivot logs and gensets; genset cost labelled estimated without start times; liquid products count in nutrients with their density
 - Urgent fixes of 30 Dec: no scores in open field (plain plan-vs-actual rows), photos and voice notes allowed by the CSP, journal and alerts refresh without reload, new login subtitle, Sunday–Saturday weeks with Friday–Saturday shaded in AGRECT's own calendar, Journal by operation with Period and Operation filters, phone layout checked from links (D-140)
 - Other updates, builds 3 and 4: Today Blocks card first with List / Satellite (alert, notification and capture markers), Weather card below with Edit (up to 5 values), top bar strip that never overlaps (+N chip, Météo · N chip below 1152 px) with its own Edit; minimum desktop width 1024 px (migration 0056, D-141)
+- Other updates, builds 1 and 2: seasons named by harvest year with the span, each crop's start day set by the farmer in Settings › Seasons (default 1 September), season pickers everywhere, farm timeline September–August, crop-plan weeks on Sunday, Plan & season page per block with done vs planned timeline, today line, what's next and crop plan (migration 0057, D-142)
 
 ## Next
 

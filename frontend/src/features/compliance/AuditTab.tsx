@@ -14,6 +14,7 @@ import {
   primaryBtn,
 } from "../weather/ui";
 import type { AuditPack } from "./auditTypes";
+import { DEFAULT_START, seasonOf, seasonText } from "../seasons/seasons";
 
 export const AUDIT_SECTIONS = [
   "cover",
@@ -41,7 +42,8 @@ export function AuditTab({
   lang: string;
 }) {
   const { t } = useTranslation();
-  const year = Number(today.slice(0, 4));
+  // The pack covers a farm season, September to August (D-142).
+  const year = seasonOf(today, DEFAULT_START);
   const [season, setSeason] = useState(year);
   const [language, setLanguage] = useState(lang);
   const [ggn, setGgn] = useState("");
@@ -125,7 +127,7 @@ export function AuditTab({
               >
                 {[year, year - 1, year - 2, year - 3].map((y) => (
                   <option key={y} value={y}>
-                    {y}
+                    {seasonText(y, DEFAULT_START)}
                   </option>
                 ))}
               </select>

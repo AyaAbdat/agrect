@@ -14,6 +14,7 @@ from sqlalchemy import delete, select, text, update
 from sqlalchemy.orm import Session
 
 from app.core.access import route_rule
+from app.core.seasons import label_of
 from app.modules.equipment.models import MachineUse
 from app.modules.inputs.models import CostLine
 from app.modules.labour.models import LabourLog, OperationWage, WorkerRole
@@ -23,7 +24,8 @@ from tests.test_access_api import OWN, _invite, _join, _setup
 from tests.test_operations_api import _ops_block
 
 TODAY = datetime.now(UTC).astimezone(ZoneInfo("Africa/Algiers")).date()
-YEAR = TODAY.year
+# The season today falls in (D-142: default season 1 September – 31 August).
+YEAR = label_of(TODAY)
 
 
 def D(value: object) -> Decimal:

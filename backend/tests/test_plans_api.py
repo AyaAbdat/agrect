@@ -90,12 +90,15 @@ def _operation(
 
 
 def test_calc_weeks_and_nutrient() -> None:
-    weeks = calc.season_weeks(date(2026, 3, 4), 2026)
-    assert weeks[0] == date(2026, 3, 2)
-    assert weeks[-1] == date(2026, 12, 28)
-    assert all(week.weekday() == 0 for week in weeks)
-    assert calc.same_iso_week(date(2025, 3, 3), 2026) == date(2026, 3, 2)
-    assert calc.same_iso_week(date(2026, 12, 28), 2027) is None  # 2027 has no ISO week 53
+    # Sunday weeks (D-140) of a season ending 31 August 2026 (D-142); a week goes to the season
+    # of its Wednesday, so the week of Sunday 30 August (Wednesday 2 September) is not in it.
+    weeks = calc.season_weeks(date(2026, 3, 4), date(2026, 8, 31))
+    assert weeks[0] == date(2026, 3, 1)
+    assert weeks[-1] == date(2026, 8, 23)
+    assert all(week.weekday() == 6 for week in weeks)
+    assert calc.season_weeks(date(2026, 3, 5), date(2026, 8, 31))[0] == date(2026, 3, 8)
+    assert calc.same_week_next_season(date(2025, 3, 2)) == date(2026, 3, 1)
+    assert calc.same_week_next_season(date(2024, 2, 25)) == date(2025, 2, 23)
     # 30 kg of a 46 % N product over 1.5 ha → 20 kg product/ha × 0.46 = 9.2 kg N/ha.
     assert calc.line_nutrient_kg_ha(D("30"), "kg", D("1.5"), D("46")) == D("9.2")
     assert calc.line_nutrient_kg_ha(D("30000"), "g", D("1.5"), D("46")) == D("9.2")
@@ -143,7 +146,7 @@ def test_plan_actuals_count_a_liquid_fertiliser(
         plan = client.get(
             f"/v1/blocks/{block_id}/crop-plan?season_year=2026", headers=headers
         ).json()
-        week = next(row for row in plan["weeks"] if row["week_start"] == "2026-03-16")
+        week = next(row for row in plan["weeks"] if row["week_start"] == "2026-03-15")
         found = client.get(
             f"/v1/farms/{farm.id}/records/fertiliser?from=2026-01-01&to=2026-12-31",
             headers=headers,
@@ -196,29 +199,30 @@ def test_crop_plan_from_stages_plan_vs_actual_and_deviations(
     created = _create(client, block_id, headers, "stages", 2026)
     assert created.status_code == 201, created.text
     plan = created.json()
-    assert plan["weeks"][0]["week_start"] == "2026-03-02"
+    assert plan["weeks"][0]["week_start"] == "2026-03-01"  # Sunday of the season start week
+    assert plan["season_start"] == "2025-09-01" and plan["season_end"] == "2026-08-31"
     by_week = {row["week_start"]: row for row in plan["weeks"]}
-    assert by_week["2026-03-16"]["plan"]["stage_code"] == codes[0]
-    assert by_week["2026-04-20"]["plan"]["stage_code"] == codes[1]  # predicted stage
+    assert by_week["2026-03-15"]["plan"]["stage_code"] == codes[0]
+    assert by_week["2026-04-19"]["plan"]["stage_code"] == codes[1]  # predicted stage
     # Plan values are never generated.
     assert all(
         row["plan"][key] is None
         for row in plan["weeks"]
         for key in ("irrigation_mm", "n_kg_ha", "p_kg_ha", "k_kg_ha", "treatments")
     )
-    actual = by_week["2026-03-16"]["actual"]
+    actual = by_week["2026-03-15"]["actual"]
     assert D(actual["irrigation_mm"]) == D("10")
     assert D(actual["n_kg_ha"]) == D("9.2")
     assert actual["p_kg_ha"] is None
     assert actual["treatments"] == ["Copper"]
     assert actual["stage_confirmed"] == codes[0]
-    assert by_week["2026-03-09"]["actual"]["irrigation_mm"] is None
+    assert by_week["2026-03-08"]["actual"]["irrigation_mm"] is None
 
     again = _create(client, block_id, headers, "stages", 2026)
     assert again.status_code == 409
     assert again.json()["code"] == "crop_plan.already_exists"
 
-    path = f"/v1/blocks/{block_id}/crop-plan/weeks/2026-03-16"
+    path = f"/v1/blocks/{block_id}/crop-plan/weeks/2026-03-15"
     no_reason = client.patch(
         path, headers={**headers, "If-Match": "1"}, json={"irrigation_mm": "12"}
     )
@@ -237,7 +241,7 @@ def test_crop_plan_from_stages_plan_vs_actual_and_deviations(
     )
     assert saved.status_code == 200, saved.text
     assert saved.headers["ETag"] == "2"
-    row = next(w for w in saved.json()["weeks"] if w["week_start"] == "2026-03-16")
+    row = next(w for w in saved.json()["weeks"] if w["week_start"] == "2026-03-15")
     assert D(row["plan"]["irrigation_mm"]) == D("12")
     stale = client.patch(
         path, headers={**headers, "If-Match": "1"}, json={"notes": "x", "reason": "r"}
@@ -251,10 +255,10 @@ def test_crop_plan_from_stages_plan_vs_actual_and_deviations(
     assert deviations[0]["what_changed"] == ["irrigation_mm", "n_kg_ha"]
     assert deviations[0]["changes"][0] == {"field": "irrigation_mm", "old": None, "new": "12"}
     assert deviations[0]["reason"] == "Heat wave forecast"
-    assert deviations[0]["week_start"] == "2026-03-16"
+    assert deviations[0]["week_start"] == "2026-03-15"
 
     missing_week = client.patch(
-        f"/v1/blocks/{block_id}/crop-plan/weeks/2026-03-17",
+        f"/v1/blocks/{block_id}/crop-plan/weeks/2026-03-16",
         headers={**headers, "If-Match": "2"},
         json={"notes": "x", "reason": "r"},
     )
@@ -281,15 +285,16 @@ def test_crop_plan_copy_last_empty_and_errors(
 
     empty = _create(client, block_id, headers, "empty", 2025)
     assert empty.status_code == 201
-    assert empty.json()["weeks"][0]["week_start"] == "2024-12-30"  # week of 1 January 2025
+    # Season 2025 runs 1 September 2024 – 31 August 2025 (D-142); 1 September 2024 is a Sunday.
+    assert empty.json()["weeks"][0]["week_start"] == "2024-09-01"
     client.patch(
-        f"/v1/blocks/{block_id}/crop-plan/weeks/2025-03-03",
+        f"/v1/blocks/{block_id}/crop-plan/weeks/2025-03-02",
         headers={**headers, "If-Match": "1"},
         json={"irrigation_mm": "8", "treatments": "Sulphur", "reason": "Initial plan"},
     )
     copied = _create(client, block_id, headers, "copy_last", 2026)
     assert copied.status_code == 201
-    week = next(w for w in copied.json()["weeks"] if w["week_start"] == "2026-03-02")
+    week = next(w for w in copied.json()["weeks"] if w["week_start"] == "2026-03-01")
     assert D(week["plan"]["irrigation_mm"]) == D("8")
     assert week["plan"]["treatments"] == "Sulphur"
 

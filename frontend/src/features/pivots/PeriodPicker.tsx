@@ -3,18 +3,25 @@ import { useTranslation } from "react-i18next"
 import type { Period } from "./costs"
 import { Field, FormError, inputClass } from "./ui"
 import { DateInput } from "../../components/DateInput"
+import { seasonChoices, seasonText, type SeasonStart } from "../seasons/seasons"
 
 const CUSTOM = "custom"
 
-function seasonYears(): number[] {
-  const current = new Date().getFullYear()
-  return [current, current - 1, current - 2, current - 3]
-}
-
-/** A season, or free dates. Gives null while the dates are missing or in the wrong order. */
-export function PeriodPicker({ onChange }: { onChange: (period: Period | null) => void }) {
+/**
+ * A season (by harvest year, D-142) or free dates. Gives null while the dates are missing or in
+ * the wrong order. ``current`` is the season today falls in; ``start`` the crop's season start.
+ */
+export function PeriodPicker({
+  onChange,
+  current,
+  start,
+}: {
+  onChange: (period: Period | null) => void
+  current: number
+  start: SeasonStart
+}) {
   const { t } = useTranslation()
-  const [choice, setChoice] = useState(String(new Date().getFullYear()))
+  const [choice, setChoice] = useState(String(current))
   const [from, setFrom] = useState("")
   const [to, setTo] = useState("")
   const wrongOrder = from !== "" && to !== "" && from > to
@@ -34,12 +41,17 @@ export function PeriodPicker({ onChange }: { onChange: (period: Period | null) =
 
   return (
     <div className="flex w-full flex-wrap items-start gap-3 sm:w-auto">
-      <div className="w-full sm:w-40">
+      <div className="w-full sm:w-56">
         <Field label={t("pivotCosts.period")}>
-          <select className={inputClass} value={choice} onChange={(event) => changeChoice(event.target.value)}>
-            {seasonYears().map((year) => (
-              <option key={year} value={year}>
-                {t("pivotCosts.seasonYear", { year })}
+          <select
+            className={inputClass}
+            value={choice}
+            onChange={(event) => changeChoice(event.target.value)}
+            data-testid="season-picker"
+          >
+            {seasonChoices(current).map((year) => (
+              <option key={year} value={year} dir="ltr">
+                {t("pivotCosts.seasonYear", { year: seasonText(year, start) })}
               </option>
             ))}
             <option value={CUSTOM}>{t("pivotCosts.customDates")}</option>

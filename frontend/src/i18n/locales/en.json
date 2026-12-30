@@ -38,7 +38,8 @@
     "pivotLogs": "Pivot logs",
     "pivotCosts": "Pivot costs",
     "pivotSettings": "Pivot settings",
-    "catalog": "Product catalog"
+    "catalog": "Product catalog",
+    "planSeason": "Plan & season"
   },
   "top": {
     "allBlocks": "All blocks",
@@ -124,7 +125,8 @@
       "staff": "Staff",
       "admin": "Agrect admin"
     },
-    "farmLogo": "Farm logo"
+    "farmLogo": "Farm logo",
+    "seasons": "Seasons"
   },
   "blocks": {
     "sub": "Every block on the farm",
@@ -1903,7 +1905,7 @@
     }
   },
   "timeline": {
-    "sub": "One row per block, by week",
+    "sub": "One row per block, by week. Months follow the season, not the calendar year.",
     "thisSeason": "This season",
     "twoSeasons": "Two seasons",
     "addCrop": "Add crop",
@@ -4453,5 +4455,53 @@
     "et0Short": "ET₀",
     "dewShort": "Dew point",
     "frostShort": "Frost"
+  },
+  "seasons": {
+    "season": "Season",
+    "current": "current",
+    "title": "Seasons",
+    "sub": "When each crop's season starts on this farm",
+    "explain": "A season belongs to a crop. Set the day each crop's season starts; a crop left on the default starts on 1 September. Seasons are named by the year they end, with the span beside it, for example {{example}}.",
+    "startsOn": "Starts on",
+    "day": "Day",
+    "month": "Month",
+    "default": "Default",
+    "entered": "Set",
+    "currentLine": "This season: {{season}} · {{from}} – {{to}}",
+    "showAll": "Show every crop",
+    "onlyFarm": "Only crops on my blocks",
+    "noCrops": "No crop on your blocks yet. Show every crop to set one.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Could not save. Try again."
+  },
+  "planSeason": {
+    "sub": "This block's season, done against planned, and its crop plan",
+    "timelineTitle": "Season timeline",
+    "timelineSub": "Season {{season}} · {{from}} – {{to}} · one column per week",
+    "planned": "Planned",
+    "done": "Done",
+    "today": "Today",
+    "rows": {
+      "stages": "Growth stages",
+      "irrigation": "Irrigation",
+      "fertiliser": "Fertiliser",
+      "protection": "Protection",
+      "harvest": "Harvest"
+    },
+    "irrigations": "{{count}} irrigation run(s)",
+    "nextTitle": "What's next",
+    "weekOf": "Week of {{date}}",
+    "next": {
+      "stage": "stage {{stage}}",
+      "irrigation": "irrigation {{mm}} mm",
+      "fertiliser": "fertiliser N · P₂O₅ · K₂O {{npk}} kg/ha",
+      "treatment": "treatment {{what}}",
+      "predictedStage": "next stage predicted: {{stage}}"
+    },
+    "nothingNext": "Nothing planned for the coming weeks.",
+    "noPlanNext": "No crop plan for this season yet. Create one below.",
+    "planTitle": "Crop plan"
   }
 }
